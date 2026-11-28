@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { PianoRoll } from '../components/PianoRoll';
 import type { DetectedNote } from '../types';
 import { exportMidi, download } from '../audio/midiExporter';
+import { transcribeToMidi } from '../audio/musicgenToMidi';
 import { useTranslation } from 'react-i18next';
 
 interface LibraryTrack {
@@ -85,24 +86,35 @@ export const StudioPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [isAnalyzing]);
 
-  // 2. LA FONCTION D'ANALYSE
+  // 2. LA FONCTION D'ANALYSE (serveur Render + fallback local Basic Pitch)
   const runTranscription = async (audioBlob: Blob, fileName: string) => {
     setIsAnalyzing(true);
     setDetectedNotes([]);
     setTranscriptionResult(null);
 
     try {
-      const formData = new FormData();
-      formData.append('audio', audioBlob, fileName);
+      let data: any = null;
+      try {
+        const formData = new FormData();
+        formData.append('audio', audioBlob, fileName);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000);
+        const response = await fetch(`${RENDER_SERVER_URL}/analyze-audio`, {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        if (!response.ok) throw new Error("serveur indisponible");
+        data = await response.json();
+      } catch (serverErr) {
+        console.warn("Serveur Render injoignable, bascule en local (Basic Pitch)...", serverErr);
+        const local = await transcribeToMidi(audioBlob);
+        setDetectedNotes(local.notes);
+        setTranscriptionResult({ notes: local.notes, duration: local.duration || 0, noteCount: local.noteCount });
+        return;
+      }
 
-      const response = await fetch(`${RENDER_SERVER_URL}/analyze-audio`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) throw new Error("Erreur serveur lors de l'analyse");
-
-      const data = await response.json();
       if (!data || !data.notes) throw new Error("Réponse invalide du serveur");
 
       setDetectedNotes(data.notes);

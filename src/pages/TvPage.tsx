@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { PageMeta } from '../components/PageMeta';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const getVideoUrlInfo = (url: string) => {
   if (!url) return { type: 'unknown', src: '' };
@@ -27,6 +28,8 @@ export const TvPage: React.FC = () => {
   const { isAdmin } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const isMobile = useIsMobile(768);
+  const headerOffset = isAdmin ? 144 : 116;
   const [clips, setClips] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -36,6 +39,9 @@ export const TvPage: React.FC = () => {
   const [newUrl, setNewUrl] = useState('');
   const [adding, setAdding] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [screenSize, setScreenSize] = useState({ w: 0, h: 0 });
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const colors = {
     textMain: isDark ? '#ffffff' : '#1a1a1a',
@@ -61,6 +67,22 @@ export const TvPage: React.FC = () => {
     fetchClips().finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    const update = () => setScreenSize({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
   const currentClip = clips[currentIndex];
   const currentInfo = currentClip ? getVideoUrlInfo(currentClip.video_url) : null;
 
@@ -78,6 +100,16 @@ export const TvPage: React.FC = () => {
     if (!v) return;
     v.muted = !v.muted;
     setMuted(!v.muted);
+  };
+
+  const toggleFullscreen = () => {
+    const el = screenRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      el.requestFullscreen?.();
+    }
   };
 
   const addVideo = async (e: React.FormEvent) => {
@@ -111,13 +143,31 @@ export const TvPage: React.FC = () => {
     border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, fontSize: 14, outline: 'none', boxSizing: 'border-box' as const,
   };
 
+  // Zoom du recadrage (1 = aucune coupe, >1 = rogne le haut/bas pour cacher les liens YouTube)
+  const zoom = isMobile ? 1 : 1.25;
+  const videoAspect = 16 / 9;
+  const iframeStyle: React.CSSProperties = { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: 'none' };
+  if (screenSize.w && screenSize.h) {
+    const containerAspect = screenSize.w / screenSize.h;
+    if (containerAspect > videoAspect) {
+      iframeStyle.width = screenSize.w * zoom;
+      iframeStyle.height = (screenSize.w / videoAspect) * zoom;
+    } else {
+      iframeStyle.height = screenSize.h * zoom;
+      iframeStyle.width = (screenSize.h * videoAspect) * zoom;
+    }
+  } else {
+    iframeStyle.width = '100%';
+    iframeStyle.height = '100%';
+  }
+
   return (
-    <div style={{ minHeight: 'calc(100vh - 140px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', color: colors.textMain, fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ width: '100%', minHeight: `calc(100vh - ${headerOffset}px)`, color: colors.textMain, fontFamily: 'Inter, sans-serif' }}>
       <PageMeta title="ELEKTRAQ TV" description="La chaîne vidéo ELEKTRAQ en continu : les clips en boucle." />
 
-      <div style={{ width: '100%', maxWidth: 1100 }}>
-        {/* ÉCRAN TV 16:9 */}
-        <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 16, overflow: 'hidden', background: '#000', border: `1px solid ${colors.border}`, boxShadow: isDark ? '0 20px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(0,0,0,0.12)' }}>
+      <div style={{ width: '100%' }}>
+        {/* ÉCRAN TV : plein écran dans la partie centrale */}
+        <div ref={screenRef} style={{ position: 'relative', width: '100%', height: isMobile ? undefined : `calc(100vh - ${headerOffset}px)`, aspectRatio: isMobile ? '16 / 9' : undefined, borderRadius: isMobile ? 16 : 0, overflow: 'hidden', background: '#000', border: isMobile ? `1px solid ${colors.border}` : 'none', boxShadow: isDark ? '0 20px 60px rgba(0,0,0,0.5)' : '0 20px 50px rgba(0,0,0,0.12)' }}>
           {currentInfo?.type === 'video' && currentClip ? (
             <video
               key={currentClip.id}
@@ -135,7 +185,7 @@ export const TvPage: React.FC = () => {
               key={currentClip.id}
               src={currentInfo.src}
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+              style={iframeStyle}
               allowFullScreen
             />
           ) : null}
@@ -174,6 +224,9 @@ export const TvPage: React.FC = () => {
               </button>
             )}
             <button onClick={nextRandom} style={btn}>⏭</button>
+            <button onClick={toggleFullscreen} style={btn} title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
+              {isFullscreen ? '🗗' : '⛶'}
+            </button>
           </div>
 
           {/* États */}
@@ -193,9 +246,10 @@ export const TvPage: React.FC = () => {
           )}
         </div>
 
-        {/* Panneau de gestion (admin) */}
+        {/* Panneau de gestion (admin) — overlay au-dessus de l'écran */}
         {isAdmin && showManager && (
-          <div style={{ marginTop: 20, background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20 }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, backdropFilter: 'blur(4px)' }}>
+            <div style={{ width: '100%', maxWidth: 640, maxHeight: '85%', overflowY: 'auto', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>Gérer la TV</h2>
               <button onClick={() => setShowManager(false)} style={{ background: 'transparent', border: 'none', color: colors.textMuted, fontSize: 20, cursor: 'pointer' }}>✕</button>
@@ -220,6 +274,7 @@ export const TvPage: React.FC = () => {
                 </div>
               ))}
               {clips.length === 0 && <div style={{ textAlign: 'center', color: colors.textMuted, padding: 16 }}>Aucune vidéo.</div>}
+            </div>
             </div>
           </div>
         )}

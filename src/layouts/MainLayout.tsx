@@ -1,5 +1,5 @@
 // src/layouts/MainLayout.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePlayer } from '../contexts/PlayerContext';
@@ -76,6 +76,9 @@ export const MainLayout: React.FC = () => {
   const isDark = theme === 'dark';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const topBarRef = useRef<HTMLDivElement>(null);
+  const navInnerRef = useRef<HTMLDivElement>(null);
+  const [navLeftOffset, setNavLeftOffset] = useState(24);
 
   const colors = {
     bg: isDark ? '#0a0a0a' : '#ffffff',
@@ -90,6 +93,22 @@ export const MainLayout: React.FC = () => {
 
   useEffect(() => { setMobileMenuOpen(false); }, [location.pathname]);
   useEffect(() => { if (user?.id) refreshProfile(); }, [user?.id, refreshProfile]);
+
+  // Aligne le logo sur le début du bouton « Accueil » (barre de liens centrée)
+  useLayoutEffect(() => {
+    const update = () => {
+      if (topBarRef.current && navInnerRef.current) {
+        const offset = navInnerRef.current.getBoundingClientRect().left - topBarRef.current.getBoundingClientRect().left + 24;
+        setNavLeftOffset(offset);
+      }
+    };
+    update();
+    const el = navInnerRef.current;
+    let ro: ResizeObserver | undefined;
+    if (el) { ro = new ResizeObserver(update); ro.observe(el); }
+    window.addEventListener('resize', update);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', update); };
+  }, []);
 
   const displayName = profile?.username || user?.email?.split('@')[0] || 'Artiste';
   const avatarUrl = profile?.avatar_url;
@@ -231,11 +250,11 @@ export const MainLayout: React.FC = () => {
             </Link>
           </div>
         )}
-        <div style={{ maxWidth: 1600, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, padding: '10px 24px' }}>
+        <div ref={topBarRef} style={{ maxWidth: 1600, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', gap: 24, padding: `10px 24px 10px ${navLeftOffset}px` }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0, height: 40 }}>
             <span style={{ fontWeight: 900, fontSize: '1.3rem', letterSpacing: '2px', color: colors.textMain, lineHeight: 1 }}>ELEKTRAQ</span>
           </Link>
-          <div style={{ width: 360, maxWidth: '100%', flexShrink: 1 }}>
+          <div style={{ flex: 1, maxWidth: 380, minWidth: 200 }}>
             <GlobalSearch />
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
@@ -259,7 +278,7 @@ export const MainLayout: React.FC = () => {
 
         {/* NAV LINKS (style Beatport) */}
         <nav style={{ maxWidth: 1600, margin: '0 auto', width: '100%', overflowX: 'auto', borderTop: `1px solid ${colors.border}`, background: isDark ? '#1c1c21' : '#f0f0f3' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 24px', margin: '0 auto', width: 'max-content' }}>
+          <div ref={navInnerRef} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 24px', margin: '0 auto', width: 'max-content' }}>
           {NAV_ITEMS.map(item => {
             const isActive = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path);
             return (

@@ -460,7 +460,7 @@ export const MasteringPage: React.FC = () => {
   }, [engine.audioBuffer, localFileName, activePreset, presetIntensity, gainVal, eq, widthVal]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: colors.bg, color: colors.textMain, fontFamily: 'Inter, sans-serif', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: colors.bg, color: colors.textMain, fontFamily: 'Inter, sans-serif', overflow: 'hidden', position: 'fixed', top: 0, left: 0, zIndex: 9999 }}>
       <style>{`
         .btn-modern { position: relative; overflow: hidden; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); text-transform: uppercase; letter-spacing: 1px; }
         .btn-import { background: linear-gradient(135deg, #ffffff, #b0b0b0); box-shadow: 0 4px 15px rgba(255,255,255,0.3); }

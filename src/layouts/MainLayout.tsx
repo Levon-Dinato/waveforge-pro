@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePlayer } from '../contexts/PlayerContext';
 import { GlobalPlayer } from '../components/GlobalPlayer';
 import { GlobalSearch } from '../components/GlobalSearch'; 
+import { ScrollButtons } from '../components/ScrollButtons';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useTheme } from '../contexts/ThemeContext';
 import { Footer } from '../components/Footer';
@@ -300,6 +301,8 @@ export const MainLayout: React.FC = () => {
       </main>
 
       <Footer />
+
+      <ScrollButtons />
 
       {showGlobalPlayer && <GlobalPlayer currentTrack={currentTrack} isPlaying={isPlaying} onTogglePlay={togglePlay} onStop={stop} />}
     </div>

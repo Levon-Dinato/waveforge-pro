@@ -231,11 +231,11 @@ export const MainLayout: React.FC = () => {
             </Link>
           </div>
         )}
-        <div style={{ maxWidth: 1600, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, padding: '10px 24px', flexWrap: 'wrap' }}>
+        <div style={{ maxWidth: 1600, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', gap: 24, padding: '10px 24px' }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0, height: 40 }}>
             <span style={{ fontWeight: 900, fontSize: '1.3rem', letterSpacing: '2px', color: colors.textMain, lineHeight: 1 }}>ELEKTRAQ</span>
           </Link>
-          <div style={{ width: 360, maxWidth: '100%', flexShrink: 1 }}>
+          <div style={{ flex: 1, maxWidth: 380, minWidth: 200 }}>
             <GlobalSearch />
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
@@ -259,7 +259,7 @@ export const MainLayout: React.FC = () => {
 
         {/* NAV LINKS (style Beatport) */}
         <nav style={{ maxWidth: 1600, margin: '0 auto', width: '100%', overflowX: 'auto', borderTop: `1px solid ${colors.border}`, background: isDark ? '#1c1c21' : '#f0f0f3' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 16px', margin: '0 auto', width: 'max-content' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 24px', width: 'max-content' }}>
           {NAV_ITEMS.map(item => {
             const isActive = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path);
             return (

@@ -119,6 +119,8 @@ export const TvPage: React.FC = () => {
   const nextTrack = () => {
     if (clips.length) setCurrentIndex((p) => (p + 1) % clips.length);
   };
+  const nextTrackRef = useRef(nextTrack);
+  nextTrackRef.current = nextTrack;
 
   // Charge l'API YouTube IFrame (une seule fois)
   useEffect(() => {
@@ -132,23 +134,39 @@ export const TvPage: React.FC = () => {
     }
   }, []);
 
-  // Lecteur YouTube : crée le player du clip courant et enchaîne automatiquement à la fin
+  // Lecteur YouTube : crée le player une seule fois, charge la vidéo courante et enchaîne à la fin
   useEffect(() => {
-    if (!ytReady || !currentClip || !ytRef.current) return;
+    if (!ytReady) return;
+    const isYoutube = currentInfo?.type === 'youtube';
+    if (!isYoutube || !currentClip || !ytRef.current) {
+      if (ytPlayerRef.current) { try { ytPlayerRef.current.destroy(); } catch {} ytPlayerRef.current = null; }
+      return;
+    }
     const videoId = getYoutubeId(currentClip.video_url);
     if (!videoId) return;
-    if (ytPlayerRef.current) { try { ytPlayerRef.current.destroy(); } catch {} ytPlayerRef.current = null; }
+
+    if (ytPlayerRef.current) {
+      try { ytPlayerRef.current.loadVideoById(videoId); } catch {}
+      return;
+    }
+
     const player = new (window as any).YT.Player(ytRef.current, {
       videoId,
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, modestbranding: 1, iv_load_policy: 3 },
       events: {
         onReady: (e: any) => { try { e.target.playVideo(); } catch {} },
-        onStateChange: (e: any) => { if (e.data === 0) nextTrack(); },
+        onStateChange: (e: any) => { if (e.data === 0) nextTrackRef.current(); },
       },
     });
     ytPlayerRef.current = player;
-    return () => { try { player.destroy(); } catch {} ytPlayerRef.current = null; };
-  }, [ytReady, currentClip?.id, clips.length]);
+  }, [ytReady, currentClip?.id]);
+
+  // Détruit le player au démontage
+  useEffect(() => {
+    return () => {
+      if (ytPlayerRef.current) { try { ytPlayerRef.current.destroy(); } catch {} ytPlayerRef.current = null; }
+    };
+  }, []);
 
   const toggleMute = () => {
     const v = videoRef.current;
@@ -236,7 +254,7 @@ export const TvPage: React.FC = () => {
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             />
           ) : currentInfo?.type === 'youtube' && currentClip ? (
-            <div key={currentClip.id} ref={ytRef} className="yt-host" style={iframeStyle} />
+            <div ref={ytRef} className="yt-host" style={iframeStyle} />
           ) : currentInfo?.type === 'iframe' && currentClip ? (
             <iframe
               key={currentClip.id}

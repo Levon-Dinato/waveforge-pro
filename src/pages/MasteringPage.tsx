@@ -3,6 +3,8 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import { useAudioEngineContext } from '../contexts/AudioEngineContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 import { LUFSMeter, MasteringChain, type MasteringPreset, analyzeTrackWeakness, type TrackAnalysis } from '../audio/masteringChain';
 import { Knob } from '../components/ui/Knob';
 import { CurveVisualizer } from '../components/ui/CurveVisualizer';
@@ -58,6 +60,7 @@ export const MasteringPage: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const [localFileName, setLocalFileName] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -78,6 +81,7 @@ export const MasteringPage: React.FC = () => {
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(() => {
     try { return JSON.parse(localStorage.getItem('dz_saved_presets') || '[]'); } catch { return []; }
   });
+  const [cloudPresets, setCloudPresets] = useState<any[]>([]);
   
   const [lufs, setLufs] = useState({ m: -Infinity, s: -Infinity, i: -Infinity });
   const [analysis, setAnalysis] = useState<TrackAnalysis | null>(null);
@@ -135,9 +139,10 @@ export const MasteringPage: React.FC = () => {
   };
 
   // ✅ Sauvegarde de preset
-  const saveCurrentPreset = () => {
+  const saveCurrentPreset = async () => {
     const name = window.prompt("Nom du preset (ex: Master Club Techno) :");
     if (!name || !name.trim()) return;
+    const share = window.confirm("Partager ce preset avec la communauté ?\n\nOK = public (visible par tous)\nAnnuler = privé");
     const newPreset: SavedPreset = {
       id: Date.now().toString(),
       name: name.trim(),
@@ -151,6 +156,14 @@ export const MasteringPage: React.FC = () => {
     const updated = [...savedPresets, newPreset];
     setSavedPresets(updated);
     localStorage.setItem('dz_saved_presets', JSON.stringify(updated));
+    if (user) {
+      const { error } = await supabase.from('mastering_presets').insert({
+        user_id: user.id, name: newPreset.name, preset_id: newPreset.presetId,
+        intensity: newPreset.intensity, gain: newPreset.gain, width: newPreset.width, dyn: newPreset.dyn,
+        eq: newPreset.eq, is_public: share,
+      });
+      if (!error) fetchCloudPresets();
+    }
   };
 
   const loadSavedPreset = (sp: SavedPreset) => {
@@ -167,6 +180,32 @@ export const MasteringPage: React.FC = () => {
     const updated = savedPresets.filter(p => p.id !== id);
     setSavedPresets(updated);
     localStorage.setItem('dz_saved_presets', JSON.stringify(updated));
+  };
+
+  const fetchCloudPresets = async () => {
+    const { data } = await supabase
+      .from('mastering_presets')
+      .select('*')
+      .eq('is_public', true)
+      .order('use_count', { ascending: false })
+      .limit(20);
+    if (data) setCloudPresets(data);
+  };
+
+  useEffect(() => { fetchCloudPresets(); }, []);
+
+  const applyCloudPreset = async (p: any) => {
+    setActivePreset(p.preset_id);
+    setPresetIntensity(p.intensity ?? 50);
+    setGainVal(p.gain ?? 50);
+    setWidthVal(p.width ?? 50);
+    setDynVal(p.dyn ?? 50);
+    if (p.eq && typeof p.eq === 'object') {
+      setEq({ bass: 50, lowMid: 50, mid: 50, highMid: 50, high: 50, ...p.eq });
+    }
+    if (user && p.user_id !== user.id) {
+      supabase.rpc('increment_mastering_preset_use', { preset_id: p.id }).then(() => fetchCloudPresets());
+    }
   };
 
   const previewPreset = (presetId: string) => {
@@ -608,6 +647,28 @@ export const MasteringPage: React.FC = () => {
                 })}
               </div>
             </>
+          )}
+
+          {/* ✅ SECTION COMMUNAUTÉ */}
+          <div style={{ fontSize: 11, color: colors.textMuted, fontWeight: 800, letterSpacing: '1px', marginTop: 8 }}>COMMUNAUTÉ</div>
+          {cloudPresets.length === 0 ? (
+            <div style={{ fontSize: 10, color: colors.textDark, padding: '8px 0' }}>Aucun preset partagé pour l'instant. Sauvegarde le tien avec « partager ».</div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {cloudPresets.map((p) => {
+                const basePreset = PRESETS.find(x => x.id === p.preset_id);
+                return (
+                  <div key={p.id} style={{ background: colors.cardBg, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: basePreset?.color || '#888', flexShrink: 0 }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 12, fontWeight: 800, color: colors.textMain, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                      <div style={{ fontSize: 9, color: colors.textMuted }}>{basePreset?.name} • {p.intensity}% • ⚡ {p.use_count || 0}</div>
+                    </div>
+                    <button onClick={() => applyCloudPreset(p)} style={{ background: `${basePreset?.color || '#888'}20`, border: `1px solid ${basePreset?.color || '#888'}`, color: basePreset?.color || '#888', padding: '4px 8px', borderRadius: 4, fontSize: 9, fontWeight: 800, cursor: 'pointer' }}>APPLIQUER</button>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
 

@@ -120,6 +120,8 @@ export const MasteringPage: React.FC = () => {
     waveBg: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.05)',
     presetCardBg: isDark ? '#111114' : '#f9fafb',
     presetCardHover: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+    accent: '#94c748',
+    accentSoft: isDark ? 'rgba(148,199,72,0.14)' : 'rgba(148,199,72,0.12)',
   };
 
   // ✅ BYPASS handlers
@@ -463,10 +465,10 @@ export const MasteringPage: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: colors.bg, color: colors.textMain, fontFamily: 'Inter, sans-serif', overflow: 'hidden', position: 'fixed', top: 0, left: 0, zIndex: 9999 }}>
       <style>{`
         .btn-modern { position: relative; overflow: hidden; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); text-transform: uppercase; letter-spacing: 1px; }
-        .btn-import { background: linear-gradient(135deg, #ffffff, #b0b0b0); box-shadow: 0 4px 15px rgba(255,255,255,0.3); }
-        .btn-import:hover { box-shadow: 0 6px 20px rgba(255,255,255,0.5); transform: translateY(-1px); }
-        .btn-ai { background: linear-gradient(135deg, #b0b0b0, #b0b0b0); box-shadow: 0 4px 15px rgba(168,85,247,0.4); }
-        .btn-ai:hover { box-shadow: 0 6px 25px rgba(168,85,247,0.6); transform: translateY(-1px); }
+        .btn-import { background: linear-gradient(135deg, #94c748, #7da83c); box-shadow: 0 4px 15px rgba(148,199,72,0.3); }
+        .btn-import:hover { box-shadow: 0 6px 20px rgba(148,199,72,0.5); transform: translateY(-1px); }
+        .btn-ai { background: linear-gradient(135deg, #94c748, #7da83c); box-shadow: 0 4px 15px rgba(148,199,72,0.4); }
+        .btn-ai:hover { box-shadow: 0 6px 25px rgba(148,199,72,0.6); transform: translateY(-1px); }
         .preset-card-grid { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 12px 14px; background: ${colors.presetCardBg}; border: 1px solid ${colors.border}; border-radius: 12px; cursor: pointer; transition: all 0.2s; text-align: left; position: relative; overflow: hidden; }
         .preset-card-grid:hover { background: ${colors.presetCardHover}; border-color: ${colors.borderLight}; transform: translateY(-2px); }
         .preset-card-grid.active { border-color: currentColor; box-shadow: 0 0 20px -4px currentColor; background: ${colors.presetCardHover}; }
@@ -492,7 +494,7 @@ export const MasteringPage: React.FC = () => {
             OUTILS
           </Link>
           <div style={{ width: 1, height: 20, background: colors.borderLight }} />
-          <h1 style={{ fontSize: 16, fontWeight: 900, margin: 0, letterSpacing: '1px', color: colors.textMain }}>ELEKTRAQ <span style={{ color: '#ffffff' }}>MASTERING</span></h1>
+          <h1 style={{ fontSize: 16, fontWeight: 900, margin: 0, letterSpacing: '1px', color: colors.textMain }}>ELEKTRAQ <span style={{ color: colors.accent }}>MASTERING</span></h1>
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
           <button onClick={saveCurrentPreset} style={{ background: 'transparent', border: `1px solid ${colors.border}`, color: colors.textMuted, padding: '10px 16px', borderRadius: 6, fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -517,14 +519,14 @@ export const MasteringPage: React.FC = () => {
       )}
 
       {isAnalyzing && (
-        <div style={{ background: 'linear-gradient(90deg, rgba(168,85,247,0.15), rgba(236,72,153,0.15))', borderBottom: '1px solid rgba(168,85,247,0.3)', padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div className="ai-pulse" style={{ width: 10, height: 10, borderRadius: '50%', background: '#b0b0b0', boxShadow: '0 0 15px #b0b0b0' }} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#b0b0b0' }}>🧠 IA analyse votre morceau en cours...</span>
+        <div style={{ background: 'linear-gradient(90deg, rgba(148,199,72,0.15), rgba(148,199,72,0.08))', borderBottom: '1px solid rgba(148,199,72,0.3)', padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="ai-pulse" style={{ width: 10, height: 10, borderRadius: '50%', background: colors.accent, boxShadow: '0 0 15px #94c748' }} />
+          <span style={{ fontSize: 13, fontWeight: 700, color: colors.accent }}>🧠 IA analyse votre morceau en cours...</span>
         </div>
       )}
 
       {!isAnalyzing && analysis && (
-        <div style={{ background: analysisApplied ? 'linear-gradient(90deg, rgba(176,176,176,0.15), rgba(5,150,105,0.15))' : 'linear-gradient(90deg, rgba(168,85,247,0.15), rgba(236,72,153,0.15))', borderBottom: `1px solid ${analysisApplied ? 'rgba(176,176,176,0.3)' : 'rgba(168,85,247,0.3)'}`, padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+        <div style={{ background: analysisApplied ? 'linear-gradient(90deg, rgba(148,199,72,0.12), rgba(148,199,72,0.06))' : 'linear-gradient(90deg, rgba(148,199,72,0.15), rgba(148,199,72,0.08))', borderBottom: `1px solid rgba(148,199,72,0.3)`, padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1, minWidth: 280 }}>
             <div style={{ fontSize: 28 }}>{analysisApplied ? '✅' : '🧠'}</div>
             <div>
@@ -538,7 +540,7 @@ export const MasteringPage: React.FC = () => {
             </div>
           </div>
           {!analysisApplied && (
-            <button onClick={applyRecommendation} className="btn-modern btn-ai" style={{ color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 8, fontWeight: 900, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+            <button onClick={applyRecommendation} className="btn-modern btn-ai" style={{ color: '#000', border: 'none', padding: '10px 20px', borderRadius: 8, fontWeight: 900, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               Appliquer la recommandation
             </button>

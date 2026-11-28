@@ -258,7 +258,8 @@ export const MainLayout: React.FC = () => {
         </div>
 
         {/* NAV LINKS (style Beatport) */}
-        <nav style={{ maxWidth: 1600, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 24px', overflowX: 'auto', borderTop: `1px solid ${colors.border}`, background: isDark ? '#1c1c21' : '#f0f0f3' }}>
+        <nav style={{ maxWidth: 1600, margin: '0 auto', width: '100%', overflowX: 'auto', borderTop: `1px solid ${colors.border}`, background: isDark ? '#1c1c21' : '#f0f0f3' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px', margin: '0 auto', width: 'max-content' }}>
           {NAV_ITEMS.map(item => {
             const isActive = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path);
             return (
@@ -271,6 +272,7 @@ export const MainLayout: React.FC = () => {
               </NavLink>
             );
           })}
+          </div>
         </nav>
       </header>
 

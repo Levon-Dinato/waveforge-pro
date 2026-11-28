@@ -37,6 +37,7 @@ export const StudioPage: React.FC = () => {
   const [loadingStep, setLoadingStep] = useState(0); // Pour le fake loader
   const [transcriptionResult, setTranscriptionResult] = useState<any>(null);
   const [detectedNotes, setDetectedNotes] = useState<DetectedNote[]>([]);
+  const [sharedMelodies, setSharedMelodies] = useState<any[]>([]);
 
   const colors = {
     bg: isDark ? '#0a0a0a' : '#f5f5f7',
@@ -162,6 +163,46 @@ export const StudioPage: React.FC = () => {
     }
   };
 
+  // ✅ PARTAGE CLOUD (mélodies)
+  const fetchSharedMelodies = async () => {
+    const { data } = await supabase
+      .from('studio_melodies')
+      .select('*')
+      .eq('is_public', true)
+      .order('use_count', { ascending: false })
+      .limit(20);
+    if (data) setSharedMelodies(data);
+  };
+
+  useEffect(() => { fetchSharedMelodies(); }, []);
+
+  const shareMelody = async () => {
+    if (!detectedNotes || detectedNotes.length === 0) { alert("Aucune mélodie à partager."); return; }
+    if (!user) { alert("Connecte-toi pour partager."); return; }
+    const name = window.prompt("Nom de la mélodie (ex: Drop Techno 128bpm) :");
+    if (!name || !name.trim()) return;
+    const share = window.confirm("Partager cette mélodie avec la communauté ?\n\nOK = public\nAnnuler = privé");
+    const { error } = await supabase.from('studio_melodies').insert({
+      user_id: user.id,
+      name: name.trim(),
+      bpm: transcriptionResult?.bpm || 120,
+      notes: detectedNotes,
+      is_public: share,
+    });
+    if (!error) { alert("Mélodie partagée !"); fetchSharedMelodies(); }
+    else { alert("Erreur : " + (error as any).message); }
+  };
+
+  const loadMelody = async (m: any) => {
+    if (Array.isArray(m.notes)) {
+      setDetectedNotes(m.notes);
+      setTranscriptionResult({ ...(transcriptionResult || {}), bpm: m.bpm, duration: transcriptionResult?.duration || 10 });
+    }
+    if (user && m.user_id !== user.id) {
+      supabase.rpc('increment_studio_melody_use', { melody_id: m.id }).then(() => fetchSharedMelodies());
+    }
+  };
+
   const trackCounts = useMemo(() => {
     const notes = detectedNotes || [];
     return {
@@ -244,6 +285,24 @@ export const StudioPage: React.FC = () => {
               {isAnalyzing ? t('studio.analyzing') : t('studio.import_track')}
             </button>
           </div>
+
+          {/* ✅ SECTION COMMUNAUTÉ */}
+          <div style={{ padding: '12px 20px 16px 20px', borderTop: `1px solid ${colors.border}`, maxHeight: 220, overflowY: 'auto' }}>
+            <div style={{ fontSize: 10, fontWeight: 900, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>Communauté</div>
+            {sharedMelodies.length === 0 ? (
+              <div style={{ fontSize: 11, color: colors.textDark }}>Aucune mélodie partagée.</div>
+            ) : (
+              sharedMelodies.map((m) => (
+                <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: `1px solid ${colors.border}` }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
+                    <div style={{ fontSize: 10, color: colors.textMuted }}>{m.bpm} BPM • ⚡ {m.use_count || 0}</div>
+                  </div>
+                  <button onClick={() => loadMelody(m)} style={{ background: `${colors.accent}20`, border: `1px solid ${colors.accent}`, color: colors.accent, padding: '4px 8px', borderRadius: 4, fontSize: 9, fontWeight: 800, cursor: 'pointer', flexShrink: 0 }}>CHARGER</button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
 
         {/* ZONE PRINCIPALE (STUDIO) */}
@@ -281,6 +340,9 @@ export const StudioPage: React.FC = () => {
               <div style={{ height: 20, width: 1, background: colors.border }} />
               <button onClick={handleExportMidi} disabled={detectedNotes.length === 0} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: detectedNotes.length === 0 ? 'transparent' : colors.accentGradient, border: 'none', color: detectedNotes.length === 0 ? colors.textMuted : '#000', borderRadius: 8, fontWeight: 900, cursor: detectedNotes.length === 0 ? 'not-allowed' : 'pointer', fontSize: 13, boxShadow: detectedNotes.length === 0 ? 'none' : '0 4px 15px rgba(255, 255, 255, 0.3)' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> {t('studio.export_midi')}
+              </button>
+              <button onClick={shareMelody} disabled={detectedNotes.length === 0} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'transparent', border: `1px solid ${detectedNotes.length === 0 ? colors.border : colors.accent}`, color: detectedNotes.length === 0 ? colors.textMuted : colors.accent, borderRadius: 8, fontWeight: 900, cursor: detectedNotes.length === 0 ? 'not-allowed' : 'pointer', fontSize: 13 }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> PARTAGER
               </button>
             </div>
           </div>

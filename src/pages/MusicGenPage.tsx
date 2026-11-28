@@ -14,6 +14,8 @@ import { SectionTitle } from '../components/ui/SectionTitle';
 import { useAudioEngineContext } from '../contexts/AudioEngineContext';
 import { addVocalPadToBlob, type VocalVowel } from '../audio/vocalPad';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 // ============================================================
 // PRESETS (avec mode VOIX/INST)
@@ -58,6 +60,7 @@ export const MusicGenPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const engine = useAudioEngineContext();
+  const { user } = useAuth();
 
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
   const [prompt, setPrompt] = useState('');
@@ -72,6 +75,7 @@ export const MusicGenPage: React.FC = () => {
   const [elapsed, setElapsed] = useState(0);
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [history, setHistory] = useState<(MusicGenHistoryEntry & { audioUrl: string })[]>([]);
+  const [sharedTracks, setSharedTracks] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
@@ -111,6 +115,29 @@ export const MusicGenPage: React.FC = () => {
       if (favs) setFavorites(new Set(JSON.parse(favs)));
     } catch {}
   }, []);
+
+  // ✅ PARTAGE CLOUD
+  const fetchSharedTracks = async () => {
+    const { data } = await supabase.from('musicgen_tracks').select('*').eq('is_public', true).order('use_count', { ascending: false }).limit(20);
+    if (data) setSharedTracks(data);
+  };
+
+  useEffect(() => { fetchSharedTracks(); }, []);
+
+  const shareTrack = async (entry: MusicGenHistoryEntry) => {
+    if (!user) { showToast('Connecte-toi pour partager', 'warning'); return; }
+    const name = window.prompt('Titre du morceau :', entry.prompt?.slice(0, 40) || 'Morceau MusicGen');
+    if (!name || !name.trim()) return;
+    const share = window.confirm('Partager ce morceau avec la communauté ?\n\nOK = public\nAnnuler = privé');
+    const path = `musicgen/${user.id}/${Date.now()}.mp3`;
+    const { error: upErr } = await supabase.storage.from('audio').upload(path, entry.audioBlob, { contentType: 'audio/mpeg' });
+    if (upErr) { showToast('Erreur upload : ' + upErr.message, 'error'); return; }
+    const { error } = await supabase.from('musicgen_tracks').insert({
+      user_id: user.id, title: name.trim(), prompt: entry.prompt, duration: entry.duration, audio_path: path, is_public: share,
+    });
+    if (!error) { showToast('Morceau partagé !', 'success'); fetchSharedTracks(); }
+    else { showToast('Erreur : ' + error.message, 'error'); }
+  };
 
   const loadHistory = async () => {
     const entries = await musicgenHistory.getAll();
@@ -1412,6 +1439,13 @@ export const MusicGenPage: React.FC = () => {
                         disabled: isTranscribing,
                       },
                       {
+                        onClick: () => shareTrack(h),
+                        icon: '🌐',
+                        color: '#94c748',
+                        title: 'Partager avec la communauté',
+                        disabled: isTranscribing,
+                      },
+                      {
                         onClick: () => handleDelete(h.id),
                         icon: '✕',
                         color: '#b0b0b0',
@@ -1478,6 +1512,27 @@ export const MusicGenPage: React.FC = () => {
             </div>
           </GlassCard>
         )}
+
+          {/* ✅ COMMUNAUTÉ MUSICGEN */}
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', marginBottom: 12 }}>🌐 Communauté MusicGen</div>
+            {sharedTracks.length === 0 ? (
+              <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', padding: '8px 0' }}>Aucun morceau partagé pour l'instant.</div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+                {sharedTracks.map((track) => {
+                  const url = supabase.storage.from('audio').getPublicUrl(track.audio_path).data.publicUrl;
+                  return (
+                    <GlassCard key={track.id} padding={12}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track.title}</div>
+                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>⚡ {track.use_count || 0} • {track.duration}s</div>
+                      <AudioPlayer src={url} color="#94c748" compact />
+                    </GlassCard>
+                  );
+                })}
+              </div>
+            )}
+          </div>
       </div>
 
       <style>{`

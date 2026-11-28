@@ -15,7 +15,8 @@ const getVideoUrlInfo = (url: string) => {
     if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
     else if (url.includes('shorts/')) videoId = url.split('shorts/')[1].split('?')[0];
     else if (url.includes('watch?v=')) videoId = url.split('watch?v=')[1].split('&')[0];
-    return { type: 'iframe', src: `https://www.youtube.com/embed/${videoId}?autoplay=1` };
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return { type: 'iframe', src: `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&enablejsapi=1&rel=0&origin=${encodeURIComponent(origin)}` };
   }
   if (url.includes('tiktok.com')) {
     const match = url.match(/\/video\/(\d+)/);
@@ -42,6 +43,7 @@ export const TvPage: React.FC = () => {
   const screenRef = useRef<HTMLDivElement>(null);
   const [screenSize, setScreenSize] = useState({ w: 0, h: 0 });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
 
   const colors = {
     textMain: isDark ? '#ffffff' : '#1a1a1a',
@@ -83,17 +85,47 @@ export const TvPage: React.FC = () => {
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
+  // Contrôles éphémères : disparaissent après 3 s, réapparaissent au mouvement
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const show = () => {
+      setControlsVisible(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setControlsVisible(false), 3000);
+    };
+    timer = setTimeout(() => setControlsVisible(false), 3000);
+    const events = ['mousemove', 'mousedown', 'touchstart', 'keydown'] as const;
+    events.forEach((ev) => window.addEventListener(ev, show));
+    return () => {
+      clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, show));
+    };
+  }, []);
+
   const currentClip = clips[currentIndex];
   const currentInfo = currentClip ? getVideoUrlInfo(currentClip.video_url) : null;
 
-  const next = () => { if (clips.length) setCurrentIndex((p) => (p + 1) % clips.length); };
   const nextRandom = () => {
     if (clips.length <= 1) return;
     let n;
     do { n = Math.floor(Math.random() * clips.length); } while (n === currentIndex);
     setCurrentIndex(n);
   };
-  const prev = () => { if (clips.length) setCurrentIndex((p) => (p - 1 + clips.length) % clips.length); };
+
+  // YouTube : détecte la fin du clip (postMessage) et enchaîne le suivant automatiquement
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== 'https://www.youtube.com') return;
+      let data: any;
+      try { data = JSON.parse(e.data); } catch { return; }
+      if (!data || data.event !== 'onStateChange') return;
+      const info = data.info;
+      const state = typeof info === 'number' ? info : (info && info.playerState);
+      if (state === 0) nextRandom();
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [clips, currentIndex]);
 
   const toggleMute = () => {
     const v = videoRef.current;
@@ -194,7 +226,7 @@ export const TvPage: React.FC = () => {
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.05) 28%, rgba(0,0,0,0.05) 55%, rgba(0,0,0,0.7) 100%)', pointerEvents: 'none' }} />
 
           {/* Bandeau EN DIRECT */}
-          <div style={{ position: 'absolute', top: 16, left: 16, display: 'flex', alignItems: 'center', gap: 9, zIndex: 10 }}>
+          <div style={{ position: 'absolute', top: 16, left: 16, display: 'flex', alignItems: 'center', gap: 9, zIndex: 10, opacity: controlsVisible ? 1 : 0, transition: 'opacity 0.4s ease' }}>
             <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#ff2d55', boxShadow: '0 0 10px #ff2d55', animation: 'tvPulse 1.5s infinite' }} />
             <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: '2px', color: '#fff' }}>EN DIRECT</span>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', opacity: 0.85 }}>ELEKTRAQ TV</span>
@@ -202,28 +234,18 @@ export const TvPage: React.FC = () => {
 
           {/* Bouton gérer (admin) */}
           {isAdmin && (
-            <button onClick={() => setShowManager(!showManager)} style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, background: 'rgba(148,199,72,0.25)', color: '#fff', border: '1px solid rgba(148,199,72,0.5)', borderRadius: 40, padding: '8px 14px', fontSize: 12, fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(8px)' }}>
+            <button onClick={() => setShowManager(!showManager)} style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, background: 'rgba(148,199,72,0.25)', color: '#fff', border: '1px solid rgba(148,199,72,0.5)', borderRadius: 40, padding: '8px 14px', fontSize: 12, fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(8px)', opacity: controlsVisible ? 1 : 0, pointerEvents: controlsVisible ? 'auto' : 'none', transition: 'opacity 0.4s ease' }}>
               ⚙ Gérer
             </button>
           )}
 
-          {/* Titre + compteur */}
-          {currentClip && (
-            <div style={{ position: 'absolute', bottom: 64, left: 16, right: 16, zIndex: 10, pointerEvents: 'none' }}>
-              <div style={{ fontSize: 'clamp(15px, 2.4vw, 22px)', fontWeight: 900, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.7)' }}>{currentClip.title}</div>
-              <div style={{ fontSize: 12, color: '#fff', opacity: 0.7, marginTop: 4, fontWeight: 600 }}>Clip {currentIndex + 1} / {clips.length}</div>
-            </div>
-          )}
-
           {/* Contrôles */}
-          <div style={{ position: 'absolute', bottom: 14, right: 14, display: 'flex', gap: 8, zIndex: 10 }}>
-            <button onClick={prev} style={btn}>⏮</button>
+          <div style={{ position: 'absolute', bottom: 14, right: 14, display: 'flex', gap: 8, zIndex: 10, opacity: controlsVisible ? 1 : 0, pointerEvents: controlsVisible ? 'auto' : 'none', transition: 'opacity 0.4s ease' }}>
             {currentInfo?.type === 'video' && (
               <button onClick={toggleMute} style={{ ...btn, background: muted ? 'rgba(148,199,72,0.3)' : 'rgba(0,0,0,0.45)' }} title={muted ? 'Activer le son' : 'Couper le son'}>
                 {muted ? '🔇' : '🔊'}
               </button>
             )}
-            <button onClick={nextRandom} style={btn}>⏭</button>
             <button onClick={toggleFullscreen} style={btn} title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
               {isFullscreen ? '🗗' : '⛶'}
             </button>

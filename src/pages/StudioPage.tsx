@@ -45,8 +45,8 @@ export const StudioPage: React.FC = () => {
     border: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
     textMain: isDark ? '#ffffff' : '#1a1a1a',
     textMuted: isDark ? '#888888' : '#666666',
-    accent: '#ffffff',
-    accentGradient: 'linear-gradient(135deg, #ffffff, #b0b0b0)',
+    accent: '#94c748',
+    accentGradient: 'linear-gradient(135deg, #94c748, #7da83c)',
   };
 
   // 1. CHARGEMENT DE LA BIBLIOTHÈQUE
@@ -182,7 +182,7 @@ export const StudioPage: React.FC = () => {
   if (loading) return <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: colors.bg, color: colors.accent, fontFamily: 'Inter, sans-serif', fontSize: 20, fontWeight: 800 }}>{t('studio.loading')}</div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: colors.bg, color: colors.textMain, fontFamily: 'Inter, sans-serif', overflow: 'hidden' }} onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: colors.bg, color: colors.textMain, fontFamily: 'Inter, sans-serif', overflow: 'hidden', position: 'fixed', top: 0, left: 0, zIndex: 9999 }} onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}>
       
       {isDragging && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `3px dashed ${colors.accent}`, pointerEvents: 'none', backdropFilter: 'blur(4px)' }}>
@@ -272,7 +272,7 @@ export const StudioPage: React.FC = () => {
               <button onClick={() => engine.playMidi && engine.playMidi()} disabled={detectedNotes.length === 0} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: detectedNotes.length === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.1)', border: `1px solid ${detectedNotes.length === 0 ? colors.border : colors.accent}`, color: detectedNotes.length === 0 ? colors.textMuted : colors.accent, borderRadius: 8, cursor: detectedNotes.length === 0 ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 800, transition: 'all 0.2s' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> {t('studio.play')}
               </button>
-              <button onClick={() => engine.stopAll && engine.stopAll()} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'rgba(176, 176, 176, 0.1)', border: '1px solid rgba(176, 176, 176, 0.3)', color: '#b0b0b0', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 800 }}>
+              <button onClick={() => engine.stopAll && engine.stopAll()} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'rgba(148,199,72,0.1)', border: '1px solid rgba(148,199,72,0.3)', color: '#94c748', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 800 }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"></rect></svg> {t('studio.stop')}
               </button>
             </div>
@@ -288,10 +288,10 @@ export const StudioPage: React.FC = () => {
           {/* PISTES */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, padding: '20px 32px' }}>
             {[
-              { label: 'MELODY', count: trackCounts.lead, color: '#b0b0b0' },
-              { label: 'BASS', count: trackCounts.bass, color: '#b0b0b0' },
-              { label: 'CHORDS', count: trackCounts.harmony, color: '#b0b0b0' },
-              { label: 'DRUMS', count: trackCounts.drums, color: '#b0b0b0' }
+              { label: 'MELODY', count: trackCounts.lead, color: '#38bdf8' },
+              { label: 'BASS', count: trackCounts.bass, color: '#94c748' },
+              { label: 'CHORDS', count: trackCounts.harmony, color: '#a78bfa' },
+              { label: 'DRUMS', count: trackCounts.drums, color: '#f59e0b' }
             ].map((track, i) => (
               <div key={i} style={{ background: colors.cardBg, padding: 16, borderRadius: 12, border: `1px solid ${colors.border}`, position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, background: track.color }} />
@@ -337,7 +337,7 @@ export const StudioPage: React.FC = () => {
                   <div style={{ position: 'relative', width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 30 }}>
                      <div style={{ position: 'absolute', inset: 0, border: '3px solid rgba(255, 255, 255, 0.1)', borderRadius: '50%' }} />
                      <div style={{ position: 'absolute', inset: 0, border: '3px solid transparent', borderTopColor: colors.accent, borderRadius: '50%', animation: 'spin 1.5s linear infinite' }} />
-                     <div style={{ position: 'absolute', inset: 10, border: '3px solid transparent', borderBottomColor: '#b0b0b0', borderRadius: '50%', animation: 'spin 2s linear infinite reverse' }} />
+                     <div style={{ position: 'absolute', inset: 10, border: '3px solid transparent', borderBottomColor: '#94c748', borderRadius: '50%', animation: 'spin 2s linear infinite reverse' }} />
                      <div style={{ fontSize: 32 }}>🎵</div>
                   </div>
 
@@ -346,7 +346,7 @@ export const StudioPage: React.FC = () => {
                   </h2>
                   
                   <p style={{ fontSize: 14, color: colors.textMuted, textAlign: 'center', maxWidth: 450, lineHeight: 1.6, background: 'rgba(255,255,255,0.03)', padding: '16px 24px', borderRadius: 12, border: `1px solid ${colors.border}` }}>
-                    <strong style={{ color: '#b0b0b0' }}>⏳ {t('studio.patience')}</strong> L'analyse sur le serveur Render peut prendre <strong>1 à 2 minutes</strong> si le serveur était endormi. <br/> Ne quitte pas cette page.
+                    <strong style={{ color: '#94c748' }}>⏳ {t('studio.patience')}</strong> L'analyse sur le serveur Render peut prendre <strong>1 à 2 minutes</strong> si le serveur était endormi. <br/> Ne quitte pas cette page.
                   </p>
 
                   <style>{`

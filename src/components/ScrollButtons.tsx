@@ -13,8 +13,8 @@ export const ScrollButtons: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const totalHeight = document.documentElement.scrollHeight;
+      const scrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const totalHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
       const viewportHeight = window.innerHeight;
 
       // Affiche le bouton "Haut" si on a scrollé de 300px
@@ -24,17 +24,20 @@ export const ScrollButtons: React.FC = () => {
       setShowBottom(scrollY + viewportHeight < totalHeight - 100);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll(); // Vérification initiale
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   };
 
   const scrollToBottom = () => {
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    document.documentElement.scrollTop = h;
+    document.body.scrollTop = h;
   };
 
   // Style de base pour les boutons
@@ -72,6 +75,7 @@ export const ScrollButtons: React.FC = () => {
     }}>
       {showTop && (
         <button 
+          type="button"
           onClick={scrollToTop}
           style={buttonStyle}
           title="Retour en haut"
@@ -86,6 +90,7 @@ export const ScrollButtons: React.FC = () => {
 
       {showBottom && (
         <button 
+          type="button"
           onClick={scrollToBottom}
           style={buttonStyle}
           title="Aller en bas"

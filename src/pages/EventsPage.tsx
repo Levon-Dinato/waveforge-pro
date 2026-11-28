@@ -56,7 +56,7 @@ export const EventsPage: React.FC = () => {
     textMain: isDark ? '#ffffff' : '#1a1a1a',
     textMuted: isDark ? '#999999' : '#666666',
     textLight: isDark ? '#cccccc' : '#444444',
-    accent: '#ffffff',
+    accent: '#94c748',
     accentText: '#000000', // Le texte sur le bouton accent
     danger: '#b0b0b0',
     cardGradient: isDark ? 'linear-gradient(135deg, #1c1c1c, #2a2a2a)' : 'linear-gradient(135deg, #ffffff, #f3f4f6)',

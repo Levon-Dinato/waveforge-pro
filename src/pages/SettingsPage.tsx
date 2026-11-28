@@ -101,7 +101,7 @@ export const SettingsPage: React.FC = () => {
     parcours_card_title: 'La plateforme qui propulse votre son.',
     show_duo: true, show_prestations: true, show_releases: true, show_sidebar_top: true, show_sidebar_dates: true,
     prestations: [
-      { title: 'Studio & Outils intégrés', desc: 'Mastering, séparation de stems...' },
+      { title: 'Mastering Audio', desc: 'Une chaîne de mastering pro pour donner de la puissance à tes morceaux...' },
       { title: 'Visibilité & Partage', desc: 'Un feed dynamique...' },
       { title: 'Communauté & Connexion', desc: 'Échangez avec d\'autres producteurs...' },
       { title: 'Liberté Créative', desc: 'Un espace pensé pour vous...' },

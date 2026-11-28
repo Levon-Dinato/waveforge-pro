@@ -8,9 +8,7 @@ import { PayPalButton } from '../components/PayPalButton';
 
 const FEATURES = [
   { icon: '✨', title: 'Page Premium', desc: 'Une page artiste personnalisable à ton image, avec modules, galerie et agenda.' },
-  { icon: '🎧', title: 'DJ Auto CUE', desc: 'Analyse les BPM, prépare tes sets et exporte tes pistes pour tes platines.' },
   { icon: '🎛️', title: 'Mastering', desc: 'Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.' },
-  { icon: '🎹', title: 'Studio Audio', desc: 'Crée, édite et remixe avec la station de travail audio intégrée.' },
   { icon: '📻', title: 'Radio ELEKTRAQ', desc: 'Lance ta propre radio en direct, avec programmation et jingles.' },
   { icon: '🔗', title: 'Smart Link', desc: 'Regroupe Spotify, Apple Music et ELEKTRAQ dans un seul lien.' },
   { icon: '📊', title: 'Statistiques', desc: 'Suis tes écoutes, téléchargements et revenus en temps réel.' },
@@ -39,7 +37,7 @@ export const PremiumLandingPage: React.FC = () => {
     <div style={{ minHeight: '100vh', background: c.bg, color: c.textMain, fontFamily: 'Inter, sans-serif', position: 'relative', overflow: 'hidden', transition: 'background 0.3s ease, color 0.3s ease' }}>
       <Helmet>
         <title>ELEKTRAQ Premium — 30 €/an</title>
-        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, DJ Auto CUE, mastering, radio, IA vidéos et plus. 30 €/an." />
+        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, IA vidéos et plus. 30 €/an." />
       </Helmet>
 
       {/* Halo de fond subtil */}
@@ -56,7 +54,7 @@ export const PremiumLandingPage: React.FC = () => {
             <span style={{ background: isDark ? 'linear-gradient(90deg, #ffffff, #b9b9b9)' : 'linear-gradient(90deg, #111111, #555555)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', color: 'transparent' }}>supérieur.</span>
           </h1>
           <p style={{ fontSize: 18, color: c.textMuted, maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
-            Toute la boîte à outils pour propulser ta carrière : page artiste, studio, mastering, radio et plus. Un seul abonnement, tout débloqué.
+            Toute la boîte à outils pour propulser ta carrière : page artiste, mastering pro, radio 24/7 et visibilité. Un seul abonnement, tout débloqué.
           </p>
         </header>
 
@@ -93,7 +91,7 @@ export const PremiumLandingPage: React.FC = () => {
             <div style={{ fontSize: 14, color: c.textMuted, marginBottom: 32 }}>Soit 2,50 € / mois. Sans engagement.</div>
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {['Page artiste Premium personnalisable', 'Tous les outils DJ (Studio, Mastering, Auto CUE)', 'Radio ELEKTRAQ en direct', 'Smart Link & statistiques', 'IA Vidéos & génération musicale', 'Support prioritaire'].map((item) => (
+              {['Page artiste Premium personnalisable', 'Mastering audio pro', 'Radio ELEKTRAQ en direct', 'Smart Link & statistiques', 'IA Vidéos', 'Support prioritaire'].map((item) => (
                 <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14.5, color: c.textMain }}>
                   <span style={{ color: gold, fontWeight: 900, flexShrink: 0 }}>✓</span> {item}
                 </li>

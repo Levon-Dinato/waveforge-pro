@@ -5,53 +5,11 @@ import { useTheme } from '../contexts/ThemeContext';
 
 const TOOLS = [
   {
-    path: '/cdj',
-    title: 'DJ Auto CUE',
-    desc: 'Prépare tes sets, analyse les BPM et exporte tes pistes pour tes platines.',
-    icon: '🎧',
-    color: '#ffffff'
-  },
-  {
     path: '/mastering',
     title: 'Mastering',
     desc: 'Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.',
     icon: '🎛️',
-    color: '#b0b0b0'
-  },
-  {
-    path: '/studio',
-    title: 'Studio Audio → MIDI',
-    desc: 'Crée, édite et remixe tes morceaux avec notre station de travail audio intégrée.',
-    icon: '🎹',
-    color: '#b0b0b0'
-  },
-  {
-    path: '/musicgen',
-    title: 'Génération IA',
-    desc: 'Génère des morceaux par IA à partir de tes descriptions.',
-    icon: '🎵',
     color: '#94c748'
-  },
-  {
-    path: '/stems',
-    title: 'Séparation de Stems',
-    desc: 'Isole voix et instrumental avec Demucs IA.',
-    icon: '✂️',
-    color: '#38bdf8'
-  },
-  {
-    path: '/generator',
-    title: 'Générateur de Mélodies',
-    desc: 'Crée des mélodies par chaînes de Markov, 5 styles.',
-    icon: '🎼',
-    color: '#a78bfa'
-  },
-  {
-    path: '/video',
-    title: 'Générateur de Clip',
-    desc: 'Transforme ton morceau en clip vidéo 1080p synchronisé.',
-    icon: '🎬',
-    color: '#f59e0b'
   },
 ];
 
@@ -75,10 +33,10 @@ export const ToolsPage: React.FC = () => {
       {/* En-tête minimaliste */}
       <div style={{ marginBottom: 48, textAlign: 'left', borderBottom: `1px solid ${colors.border}`, paddingBottom: 24 }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 8px 0', letterSpacing: '-0.5px', color: colors.textMain }}>
-          OUTILS <span style={{ color: '#ffffff' }}>DJ</span>
+          MASTERING <span style={{ color: '#94c748' }}>AUDIO</span>
         </h1>
         <p style={{ color: colors.textMuted, fontSize: '0.9rem', margin: 0 }}>
-          Ta suite de production. Crée, mixe et masterise.
+          Donne de la puissance à tes morceaux avec une chaîne de mastering pro.
         </p>
       </div>
 

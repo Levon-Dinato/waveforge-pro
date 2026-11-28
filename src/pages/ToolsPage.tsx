@@ -25,6 +25,34 @@ const TOOLS = [
     icon: '🎹',
     color: '#b0b0b0'
   },
+  {
+    path: '/musicgen',
+    title: 'Génération IA',
+    desc: 'Génère des morceaux par IA à partir de tes descriptions.',
+    icon: '🎵',
+    color: '#94c748'
+  },
+  {
+    path: '/stems',
+    title: 'Séparation de Stems',
+    desc: 'Isole voix et instrumental avec Demucs IA.',
+    icon: '✂️',
+    color: '#38bdf8'
+  },
+  {
+    path: '/generator',
+    title: 'Générateur de Mélodies',
+    desc: 'Crée des mélodies par chaînes de Markov, 5 styles.',
+    icon: '🎼',
+    color: '#a78bfa'
+  },
+  {
+    path: '/video',
+    title: 'Générateur de Clip',
+    desc: 'Transforme ton morceau en clip vidéo 1080p synchronisé.',
+    icon: '🎬',
+    color: '#f59e0b'
+  },
 ];
 
 export const ToolsPage: React.FC = () => {

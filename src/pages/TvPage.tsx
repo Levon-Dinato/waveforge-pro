@@ -7,16 +7,20 @@ import { useTheme } from '../contexts/ThemeContext';
 import { PageMeta } from '../components/PageMeta';
 import { useIsMobile } from '../hooks/useIsMobile';
 
+const getYoutubeId = (url: string): string => {
+  if (!url) return '';
+  if (url.includes('youtu.be/')) return url.split('youtu.be/')[1].split('?')[0];
+  if (url.includes('shorts/')) return url.split('shorts/')[1].split('?')[0];
+  if (url.includes('watch?v=')) return url.split('watch?v=')[1].split('&')[0];
+  if (url.includes('/embed/')) return url.split('/embed/')[1].split('?')[0];
+  return '';
+};
+
 const getVideoUrlInfo = (url: string) => {
   if (!url) return { type: 'unknown', src: '' };
   if (url.match(/\.(mp4|webm|ogg)$/i)) return { type: 'video', src: url };
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
-    let videoId = '';
-    if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
-    else if (url.includes('shorts/')) videoId = url.split('shorts/')[1].split('?')[0];
-    else if (url.includes('watch?v=')) videoId = url.split('watch?v=')[1].split('&')[0];
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return { type: 'iframe', src: `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&enablejsapi=1&rel=0&origin=${encodeURIComponent(origin)}` };
+    return { type: 'youtube', videoId: getYoutubeId(url) };
   }
   if (url.includes('tiktok.com')) {
     const match = url.match(/\/video\/(\d+)/);
@@ -44,6 +48,9 @@ export const TvPage: React.FC = () => {
   const [screenSize, setScreenSize] = useState({ w: 0, h: 0 });
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+  const ytRef = useRef<HTMLDivElement>(null);
+  const ytPlayerRef = useRef<any>(null);
+  const [ytReady, setYtReady] = useState(false);
 
   const colors = {
     textMain: isDark ? '#ffffff' : '#1a1a1a',
@@ -56,7 +63,11 @@ export const TvPage: React.FC = () => {
     try {
       const { data } = await supabase.from('tv_videos').select('*').order('created_at', { ascending: true });
       if (data && data.length > 0) {
-        const shuffled = [...data].sort(() => Math.random() - 0.5);
+        const shuffled = [...data];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
         setClips(shuffled);
         setCurrentIndex(Math.floor(Math.random() * shuffled.length));
       } else {
@@ -105,27 +116,39 @@ export const TvPage: React.FC = () => {
   const currentClip = clips[currentIndex];
   const currentInfo = currentClip ? getVideoUrlInfo(currentClip.video_url) : null;
 
-  const nextRandom = () => {
-    if (clips.length <= 1) return;
-    let n;
-    do { n = Math.floor(Math.random() * clips.length); } while (n === currentIndex);
-    setCurrentIndex(n);
+  const nextTrack = () => {
+    if (clips.length) setCurrentIndex((p) => (p + 1) % clips.length);
   };
 
-  // YouTube : détecte la fin du clip (postMessage) et enchaîne le suivant automatiquement
+  // Charge l'API YouTube IFrame (une seule fois)
   useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== 'https://www.youtube.com') return;
-      let data: any;
-      try { data = JSON.parse(e.data); } catch { return; }
-      if (!data || data.event !== 'onStateChange') return;
-      const info = data.info;
-      const state = typeof info === 'number' ? info : (info && info.playerState);
-      if (state === 0) nextRandom();
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [clips, currentIndex]);
+    const w = window as any;
+    if (w.YT && w.YT.Player) { setYtReady(true); return; }
+    w.onYouTubeIframeAPIReady = () => setYtReady(true);
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }, []);
+
+  // Lecteur YouTube : crée le player du clip courant et enchaîne automatiquement à la fin
+  useEffect(() => {
+    if (!ytReady || !currentClip || !ytRef.current) return;
+    const videoId = getYoutubeId(currentClip.video_url);
+    if (!videoId) return;
+    if (ytPlayerRef.current) { try { ytPlayerRef.current.destroy(); } catch {} ytPlayerRef.current = null; }
+    const player = new (window as any).YT.Player(ytRef.current, {
+      videoId,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, modestbranding: 1, iv_load_policy: 3 },
+      events: {
+        onReady: (e: any) => { try { e.target.playVideo(); } catch {} },
+        onStateChange: (e: any) => { if (e.data === 0) nextTrack(); },
+      },
+    });
+    ytPlayerRef.current = player;
+    return () => { try { player.destroy(); } catch {} ytPlayerRef.current = null; };
+  }, [ytReady, currentClip?.id, clips.length]);
 
   const toggleMute = () => {
     const v = videoRef.current;
@@ -209,9 +232,11 @@ export const TvPage: React.FC = () => {
               muted={muted}
               playsInline
               controls
-              onEnded={nextRandom}
+              onEnded={nextTrack}
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             />
+          ) : currentInfo?.type === 'youtube' && currentClip ? (
+            <div key={currentClip.id} ref={ytRef} className="yt-host" style={iframeStyle} />
           ) : currentInfo?.type === 'iframe' && currentClip ? (
             <iframe
               key={currentClip.id}
@@ -302,7 +327,7 @@ export const TvPage: React.FC = () => {
         )}
       </div>
 
-      <style>{`@keyframes tvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }`}</style>
+      <style>{`@keyframes tvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } } .yt-host iframe { width: 100% !important; height: 100% !important; }`}</style>
     </div>
   );
 };

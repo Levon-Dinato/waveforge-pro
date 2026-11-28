@@ -114,8 +114,6 @@ function AnimatedRoutes() {
           <Route path="programme" element={<RadioProgramPage />} />
         </Route>
 
-        <Route path="/tv" element={<TvPage />} />
-
         <Route path="/" element={<MainLayout />}>
           
           <Route index element={<PageTransition><HomePage /></PageTransition>} />
@@ -128,6 +126,7 @@ function AnimatedRoutes() {
           <Route path="live" element={<PageTransition><LivePage /></PageTransition>} />
           <Route path="genres" element={<PageTransition><GenresPage /></PageTransition>} />
           <Route path="artists" element={<PageTransition><ArtistsPage /></PageTransition>} />
+          <Route path="tv" element={<PageTransition><TvPage /></PageTransition>} />
           <Route path="help" element={<PageTransition><HelpPage /></PageTransition>} />
           <Route path="mentions-legales" element={<PageTransition><MentionsLegalesPage /></PageTransition>} />
           <Route path="cgu" element={<PageTransition><CGUPage /></PageTransition>} />

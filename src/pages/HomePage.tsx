@@ -234,6 +234,11 @@ export const HomePage = () => {
         <meta property="og:title" content="ELEKTRAQ — La radio des artistes électroniques indépendants" />
         <meta property="og:description" content="Les artistes uploadent leurs nouveautés, les DJs les découvrent à l'antenne 24/7 et les achètent sur les plateformes légales." />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://dropzone-dj.vercel.app/og-image.jpg" />
+        <meta property="og:image:width" content="1672" />
+        <meta property="og:image:height" content="941" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://dropzone-dj.vercel.app/og-image.jpg" />
       </Helmet>
 
       <EventsTicker />

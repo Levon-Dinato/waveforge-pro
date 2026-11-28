@@ -236,7 +236,7 @@ export const TvPage: React.FC = () => {
 
   return (
     <div style={{ width: '100%', minHeight: `calc(100vh - ${headerOffset}px)`, color: colors.textMain, fontFamily: 'Inter, sans-serif' }}>
-      <PageMeta title="ELEKTRAQ TV" description="La chaîne vidéo ELEKTRAQ en continu : les clips en boucle." />
+      <PageMeta title="ELEKTRAQ TV" description="La chaîne vidéo ELEKTRAQ en continu : les clips en boucle." image="og-tv.jpg" imageWidth={1920} imageHeight={1080} />
 
       <div style={{ width: '100%' }}>
         {/* ÉCRAN TV : plein écran dans la partie centrale */}

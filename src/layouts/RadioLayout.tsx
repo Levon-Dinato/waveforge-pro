@@ -508,7 +508,7 @@ export const RadioLayout: React.FC = () => {
         <meta property="og:title" content={`Radio ${profile.username} — ELEKTRAQ`} />
         <meta property="og:description" content={slogan} />
         <meta name="twitter:description" content={slogan} />
-        <meta property="og:image" content={coverImage || 'https://via.placeholder.com/500'} />
+        <meta property="og:image" content={coverImage || 'https://dropzone-dj.vercel.app/radio-og.jpg'} />
       </Helmet>
 
       <style>{`

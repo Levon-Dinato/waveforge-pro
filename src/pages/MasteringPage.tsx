@@ -9,14 +9,14 @@ import { CurveVisualizer } from '../components/ui/CurveVisualizer';
 import { useTranslation } from 'react-i18next';
 
 const PRESETS = [
-  { id: 'universal', name: 'Universel', desc: 'Équilibre parfait', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> },
-  { id: 'fire', name: 'Feu', desc: 'Chaleur & Distorsion', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg> },
-  { id: 'clarity', name: 'Clarté', desc: 'Aigus cristallins', color: '#ffffff', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3L8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> },
-  { id: 'cassette', name: 'Cassette', desc: 'Vintage & Coloration', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><path d="M6 18h12"/></svg> },
-  { id: 'natural', name: 'Naturel', desc: 'Transparence totale', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> },
-  { id: 'spatial', name: 'Spatial', desc: 'Stéréo large', color: '#ffffff', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/><path d="M2 12h20"/></svg> },
-  { id: 'cinematic', name: 'Cinéma', desc: 'Impact & Profondeur', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg> },
-  { id: 'punch', name: 'Punch', desc: 'Frappe percutante', color: '#b0b0b0', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> },
+  { id: 'universal', name: 'Universel', desc: 'Équilibre parfait', color: '#94c748', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> },
+  { id: 'fire', name: 'Feu', desc: 'Chaleur & Distorsion', color: '#ff6b35', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg> },
+  { id: 'clarity', name: 'Clarté', desc: 'Aigus cristallins', color: '#38bdf8', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3L8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> },
+  { id: 'cassette', name: 'Cassette', desc: 'Vintage & Coloration', color: '#f59e0b', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><path d="M6 18h12"/></svg> },
+  { id: 'natural', name: 'Naturel', desc: 'Transparence totale', color: '#34d399', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> },
+  { id: 'spatial', name: 'Spatial', desc: 'Stéréo large', color: '#a78bfa', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/><path d="M2 12h20"/></svg> },
+  { id: 'cinematic', name: 'Cinéma', desc: 'Impact & Profondeur', color: '#f43f5e', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg> },
+  { id: 'punch', name: 'Punch', desc: 'Frappe percutante', color: '#facc15', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> },
 ];
 
 const LUFS_TARGETS = [
@@ -34,11 +34,11 @@ const formatTime = (seconds: number) => {
 };
 
 const getIntensityLabel = (v: number) => {
-  if (v < 20) return { label: 'SUBTIL', color: '#b0b0b0' };
-  if (v < 45) return { label: 'LÉGER', color: '#ffffff' };
-  if (v < 60) return { label: 'NORMAL', color: '#b0b0b0' };
-  if (v < 80) return { label: 'FORT', color: '#b0b0b0' };
-  return { label: 'EXTRÊME', color: '#b0b0b0' };
+  if (v < 20) return { label: 'SUBTIL', color: '#94c748' };
+  if (v < 45) return { label: 'LÉGER', color: '#34d399' };
+  if (v < 60) return { label: 'NORMAL', color: '#facc15' };
+  if (v < 80) return { label: 'FORT', color: '#f59e0b' };
+  return { label: 'EXTRÊME', color: '#f43f5e' };
 };
 
 interface SavedPreset {
@@ -477,12 +477,12 @@ export const MasteringPage: React.FC = () => {
         .preset-icon-wrapper { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 4px; }
         .preset-card-grid.active .preset-icon-wrapper { background: rgba(0,0,0,0.2); box-shadow: inset 0 0 10px currentColor; }
         .eq-slider { -webkit-appearance: none; width: 100%; height: 6px; background: ${colors.sliderBg}; border-radius: 3px; outline: none; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); }
-        .eq-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; cursor: pointer; box-shadow: 0 0 10px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.2); }
+        .eq-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #94c748; cursor: pointer; box-shadow: 0 0 10px rgba(0,0,0,0.3), 0 0 0 2px rgba(148,199,72,0.4); }
         .spectrum-grid { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 20% 25%; }
         @keyframes pulse-ai { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
         .ai-pulse { animation: pulse-ai 2s infinite; }
-        .intensity-zone { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #b0b0b0 0%, #ffffff 25%, #b0b0b0 50%, #b0b0b0 75%, #b0b0b0 100%); position: relative; }
-        .intensity-marker { position: absolute; top: -3px; width: 3px; height: 14px; background: #fff; border-radius: 2px; box-shadow: 0 0 8px #fff; transition: left 0.1s ease; }
+        .intensity-zone { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #94c748 0%, #34d399 25%, #facc15 50%, #f59e0b 75%, #f43f5e 100%); position: relative; }
+        .intensity-marker { position: absolute; top: -3px; width: 3px; height: 14px; background: #94c748; border-radius: 2px; box-shadow: 0 0 8px #94c748; transition: left 0.1s ease; }
         .bypass-btn { user-select: none; -webkit-user-select: none; }
         .bypass-btn:active { transform: scale(0.95); }
       `}</style>
@@ -764,7 +764,7 @@ export const MasteringPage: React.FC = () => {
                 <div key={band.key}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 12 }}>
                     <span style={{ fontWeight: 800, color: colors.textMain }}>{band.label}</span>
-                    <span style={{ color: '#ffffff', fontFamily: 'monospace', fontWeight: 700 }}>{eq[band.key as keyof typeof eq] > 50 ? '+' : ''}{((eq[band.key as keyof typeof eq] - 50) / 50 * 10).toFixed(1)} dB</span>
+                    <span style={{ color: colors.accent, fontFamily: 'monospace', fontWeight: 700 }}>{eq[band.key as keyof typeof eq] > 50 ? '+' : ''}{((eq[band.key as keyof typeof eq] - 50) / 50 * 10).toFixed(1)} dB</span>
                   </div>
                   <input type="range" min="0" max="100" step="1" value={eq[band.key as keyof typeof eq]} onChange={(e) => setEq({ ...eq, [band.key]: Number(e.target.value) })} className="eq-slider" />
                   <div style={{ fontSize: 10, color: colors.textDark, marginTop: 8, fontFamily: 'monospace', textAlign: 'center' }}>{band.freq}</div>
@@ -778,7 +778,7 @@ export const MasteringPage: React.FC = () => {
         <div style={{ width: 280, background: colors.panelBg, borderLeft: `1px solid ${colors.border}`, padding: 24, display: 'flex', flexDirection: 'column', gap: 24, overflowY: 'auto', flexShrink: 0 }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 32 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <Knob value={gainVal} onChange={setGainVal} label="GAIN" color="#b0b0b0" size={80} />
+              <Knob value={gainVal} onChange={setGainVal} label="GAIN" color="#94c748" size={80} />
               <div style={{ fontSize: 11, fontWeight: 800, fontFamily: 'monospace', marginTop: 4, color: parseFloat(knobGainDb) > 0 ? '#b0b0b0' : parseFloat(knobGainDb) < 0 ? '#b0b0b0' : colors.textMuted }}>
                 {parseFloat(knobGainDb) > 0 ? '+' : ''}{knobGainDb} dB
               </div>
@@ -799,11 +799,11 @@ export const MasteringPage: React.FC = () => {
             </div>
             <div style={{ display: 'flex', gap: 20 }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <Knob value={widthVal} onChange={setWidthVal} label="LARGEUR" color="#ffffff" size={65} />
+                <Knob value={widthVal} onChange={setWidthVal} label="LARGEUR" color="#38bdf8" size={65} />
                 <div style={{ fontSize: 10, fontWeight: 800, fontFamily: 'monospace', marginTop: 4, color: colors.textMuted }}>{knobWidth}x</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <Knob value={dynVal} onChange={setDynVal} label="DYNAMIQUE" color="#b0b0b0" size={65} />
+                <Knob value={dynVal} onChange={setDynVal} label="DYNAMIQUE" color="#f59e0b" size={65} />
                 <div style={{ fontSize: 10, fontWeight: 800, fontFamily: 'monospace', marginTop: 4, color: colors.textMuted }}>{knobDynRatio}:1</div>
               </div>
             </div>

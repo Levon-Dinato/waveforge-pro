@@ -636,7 +636,7 @@ export const MasteringPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: hasAudio ? colors.textMain : colors.textDark }}>Prévisualisation</div>
               {hasAudio && (
-                <div style={{ fontSize: 11, color: '#ffffff', fontFamily: 'monospace', background: colors.waveBg, padding: '4px 10px', borderRadius: 6, border: `1px solid ${colors.border}` }}>
+                <div style={{ fontSize: 11, color: colors.accent, fontFamily: 'monospace', background: colors.waveBg, padding: '4px 10px', borderRadius: 6, border: `1px solid ${colors.border}` }}>
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </div>
               )}
@@ -653,15 +653,15 @@ export const MasteringPage: React.FC = () => {
                 title="Maintenir pour entendre le signal original (sans traitement)"
                 style={{
                   padding: '10px 20px',
-                  background: isBypassPressed ? '#b0b0b0' : 'transparent',
-                  border: `2px solid ${isBypassPressed ? '#b0b0b0' : '#b0b0b0'}`,
-                  color: isBypassPressed ? '#fff' : '#b0b0b0',
+                  background: isBypassPressed ? '#94c748' : 'transparent',
+                  border: `2px solid ${isBypassPressed ? '#94c748' : '#94c748'}`,
+                  color: isBypassPressed ? '#000' : '#94c748',
                   borderRadius: 8,
                   fontSize: 11,
                   fontWeight: 900,
                   cursor: 'pointer',
                   letterSpacing: '1px',
-                  boxShadow: isBypassPressed ? '0 0 25px rgba(176,176,176,0.6)' : 'none',
+                  boxShadow: isBypassPressed ? '0 0 25px rgba(148,199,72,0.6)' : 'none',
                   transition: 'all 0.15s',
                   display: 'flex',
                   alignItems: 'center',
@@ -674,7 +674,7 @@ export const MasteringPage: React.FC = () => {
               
               <div style={{ display: 'flex', gap: 4, background: colors.panelBg, padding: 4, borderRadius: 8, border: `1px solid ${colors.border}` }}>
                 <button onClick={() => setAbMode('original')} style={{ padding: '8px 16px', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer', background: abMode === 'original' ? colors.borderLight : 'transparent', color: abMode === 'original' ? colors.textMain : colors.textMuted, border: 'none' }}>ORIGINAL</button>
-                <button onClick={() => setAbMode('mastered')} style={{ padding: '8px 16px', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer', background: abMode === 'mastered' ? '#b0b0b0' : 'transparent', color: abMode === 'mastered' ? '#000' : colors.textMuted, border: 'none', boxShadow: abMode === 'mastered' ? '0 0 15px rgba(160,138,255,0.4)' : 'none' }}>MASTERISÉ</button>
+                <button onClick={() => setAbMode('mastered')} style={{ padding: '8px 16px', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer', background: abMode === 'mastered' ? '#94c748' : 'transparent', color: abMode === 'mastered' ? '#000' : colors.textMuted, border: 'none', boxShadow: abMode === 'mastered' ? '0 0 15px rgba(148,199,72,0.4)' : 'none' }}>MASTERISÉ</button>
               </div>
             </div>
           </div>
@@ -688,18 +688,18 @@ export const MasteringPage: React.FC = () => {
               <div style={{ borderTop: '1px dashed rgba(255,255,255,0.1)', width: '100%', position: 'relative' }}><span style={{ position: 'absolute', right: 0, top: -8, fontSize: 9, color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}>-24 dB</span></div>
             </div>
             <div style={{ flex: 1, padding: '50px 30px 0 30px', minHeight: 150, zIndex: 6 }}>
-              <CurveVisualizer analyser={abAnalyser} isActive={isPlayingAB} height={160} color="#ffffff" />
+              <CurveVisualizer analyser={abAnalyser} isActive={isPlayingAB} height={160} color="#94c748" />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 40px 16px 40px', fontSize: 10, color: colors.textMuted, fontWeight: 800, fontFamily: 'monospace', zIndex: 10 }}>
               <span>20 Hz</span><span>200 Hz</span><span>2 kHz</span><span>20 kHz</span>
             </div>
             <div style={{ padding: '0 24px 24px 24px', display: 'flex', alignItems: 'center', gap: 20, zIndex: 10 }}>
-              <button onClick={() => isPlayingAB ? handlePauseAB() : handlePlayAB(currentTime)} style={{ width: 50, height: 50, borderRadius: '50%', background: isPlayingAB ? 'rgba(176,176,176,0.15)' : 'linear-gradient(135deg, #b0b0b0, #b0b0b0)', border: isPlayingAB ? '2px solid #b0b0b0' : '2px solid transparent', color: isPlayingAB ? '#b0b0b0' : '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: isPlayingAB ? '0 0 20px rgba(176,176,176,0.3)' : '0 0 25px rgba(160,138,255,0.5)', flexShrink: 0 }}>
+              <button onClick={() => isPlayingAB ? handlePauseAB() : handlePlayAB(currentTime)} style={{ width: 50, height: 50, borderRadius: '50%', background: isPlayingAB ? 'rgba(148,199,72,0.15)' : 'linear-gradient(135deg, #94c748, #7da83c)', border: isPlayingAB ? '2px solid #94c748' : '2px solid transparent', color: isPlayingAB ? '#94c748' : '#000', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: isPlayingAB ? '0 0 20px rgba(148,199,72,0.3)' : '0 0 25px rgba(148,199,72,0.5)', flexShrink: 0 }}>
                 {isPlayingAB ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: 2 }}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>}
               </button>
               <div onClick={handleSeek} style={{ flex: 1, height: 12, background: colors.sliderBg, borderRadius: 6, position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.5)' }}>
-                <div style={{ height: '100%', width: `${(currentTime / (duration || 1)) * 100}%`, background: 'linear-gradient(90deg, #0088aa, #b0b0b0)', borderRadius: 6, boxShadow: '0 0 15px rgba(160,138,255,0.5)', position: 'relative' }}>
-                  {hasAudio && <div style={{ position: 'absolute', right: -6, top: -3, width: 18, height: 18, borderRadius: '50%', background: '#fff', boxShadow: '0 0 10px #b0b0b0' }} />}
+                <div style={{ height: '100%', width: `${(currentTime / (duration || 1)) * 100}%`, background: 'linear-gradient(90deg, #94c748, #7da83c)', borderRadius: 6, boxShadow: '0 0 15px rgba(148,199,72,0.5)', position: 'relative' }}>
+                  {hasAudio && <div style={{ position: 'absolute', right: -6, top: -3, width: 18, height: 18, borderRadius: '50%', background: '#94c748', boxShadow: '0 0 10px #94c748' }} />}
                 </div>
               </div>
               <div style={{ fontSize: 12, color: colors.textMuted, fontFamily: 'monospace', fontWeight: 800, width: 45, textAlign: 'right' }}>{formatTime(duration)}</div>
@@ -842,7 +842,7 @@ export const MasteringPage: React.FC = () => {
                 <span style={{ color: colors.textMain, fontWeight: 800, fontFamily: 'monospace' }}>{effectiveValues.width.toFixed(0)}%</span>
               </div>
             </div>
-            <button onClick={handleExport} disabled={!hasAudio} className="btn-modern" style={{ width: '100%', marginTop: 16, padding: '14px', background: 'linear-gradient(135deg, #b0b0b0, #059669)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 900, fontSize: 13, cursor: hasAudio ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 4px 15px rgba(176, 176, 176, 0.3)', opacity: hasAudio ? 1 : 0.5 }}>
+            <button onClick={handleExport} disabled={!hasAudio} className="btn-modern" style={{ width: '100%', marginTop: 16, padding: '14px', background: 'linear-gradient(135deg, #94c748, #7da83c)', color: '#000', border: 'none', borderRadius: 8, fontWeight: 900, fontSize: 13, cursor: hasAudio ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 4px 15px rgba(148,199,72,0.3)', opacity: hasAudio ? 1 : 0.5 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               EXPORT WAV
             </button>

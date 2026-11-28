@@ -10,14 +10,18 @@ import { UploadProgress } from '../components/UploadProgress';
 import { StemPlayer } from '../components/StemPlayer';
 import { ExportWav } from '../components/ExportWav';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 export const StemsPage: React.FC = () => {
   const isMobile = useIsMobile(768);
   const { t } = useTranslation();
   const engine = useAudioEngineContext();
+  const { user } = useAuth();
 
   const [isSeparating, setIsSeparating] = useState(false);
   const [stems, setStems] = useState<{ vocals: string; noVocals: string } | null>(null);
+  const [sharedStems, setSharedStems] = useState<any[]>([]);
   const [demucsOnline, setDemucsOnline] = useState<boolean | null>(null);
   const [uploadProgress, setUploadProgress] = useState({
     visible: false,
@@ -30,6 +34,35 @@ export const StemsPage: React.FC = () => {
   useEffect(() => {
     checkDemucsHealth().then(setDemucsOnline);
   }, []);
+
+  // ✅ PARTAGE CLOUD
+  const fetchSharedStems = async () => {
+    const { data } = await supabase.from('shared_stems').select('*').eq('is_public', true).order('use_count', { ascending: false }).limit(20);
+    if (data) setSharedStems(data);
+  };
+
+  useEffect(() => { fetchSharedStems(); }, []);
+
+  const shareStems = async () => {
+    if (!stems) { alert('Sépare d\'abord un morceau.'); return; }
+    if (!user) { alert('Connecte-toi pour partager.'); return; }
+    const name = window.prompt('Titre de la séparation :', (engine.fileName || 'Ma séparation').replace(/\.[^/.]+$/, ''));
+    if (!name || !name.trim()) return;
+    const share = window.confirm('Partager avec la communauté ?\n\nOK = public\nAnnuler = privé');
+    const vocalsBlob = await fetch(stems.vocals).then(r => r.blob());
+    const instrBlob = await fetch(stems.noVocals).then(r => r.blob());
+    const base = `stems/${user.id}/${Date.now()}`;
+    const vPath = `${base}_vocals.wav`;
+    const iPath = `${base}_instrumental.wav`;
+    const { error: vErr } = await supabase.storage.from('audio').upload(vPath, vocalsBlob, { contentType: 'audio/wav' });
+    const { error: iErr } = await supabase.storage.from('audio').upload(iPath, instrBlob, { contentType: 'audio/wav' });
+    if (vErr || iErr) { alert('Erreur upload : ' + ((vErr || iErr) as any).message); return; }
+    const { error } = await supabase.from('shared_stems').insert({
+      user_id: user.id, title: name.trim(), vocals_path: vPath, instrumental_path: iPath, is_public: share,
+    });
+    if (!error) { alert('Séparation partagée !'); fetchSharedStems(); }
+    else { alert('Erreur : ' + error.message); }
+  };
 
   const handleSeparate = async () => {
     if (!engine.audioBuffer) {
@@ -394,13 +427,41 @@ export const StemsPage: React.FC = () => {
 
           <ExportWav stems={stems} duration={engine.result?.duration ?? 0} />
 
-          <div style={{ textAlign: 'center' }}>
+          <div style={{ textAlign: 'center', display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button className="btn-action" onClick={shareStems} style={{ fontSize: 11 }}>
+              🌐 {t('stems.share') || 'Partager'}
+            </button>
             <button className="btn-action" onClick={() => setStems(null)} style={{ fontSize: 11 }}>
               🔄 {t('stems.new_separation')}
             </button>
           </div>
         </>
       )}
+
+      {/* ✅ COMMUNAUTÉ STEMS */}
+      <div style={{ marginTop: 8 }}>
+        <h3 style={{ fontSize: 14, fontWeight: 700, color: '#b0b0b0', margin: '0 0 12px' }}>🌐 Communauté Stems</h3>
+        {sharedStems.length === 0 ? (
+          <div style={{ fontSize: 12, color: '#888' }}>Aucune séparation partagée pour l'instant.</div>
+        ) : (
+          <div style={{ display: 'grid', gap: 10 }}>
+            {sharedStems.map((s) => {
+              const vUrl = s.vocals_path ? supabase.storage.from('audio').getPublicUrl(s.vocals_path).data.publicUrl : null;
+              const iUrl = s.instrumental_path ? supabase.storage.from('audio').getPublicUrl(s.instrumental_path).data.publicUrl : null;
+              return (
+                <div key={s.id} className="panel" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ flex: 1, minWidth: 140 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.title}</div>
+                    <div style={{ fontSize: 11, color: '#888' }}>⚡ {s.use_count || 0}</div>
+                  </div>
+                  {vUrl && <a href={vUrl} download className="btn-action" style={{ textDecoration: 'none', fontSize: 11 }}>🎤 Voix</a>}
+                  {iUrl && <a href={iUrl} download className="btn-action" style={{ textDecoration: 'none', fontSize: 11 }}>🎸 Instr.</a>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

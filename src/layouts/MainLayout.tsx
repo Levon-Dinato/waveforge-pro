@@ -259,11 +259,11 @@ export const MainLayout: React.FC = () => {
 
         {/* NAV LINKS (style Beatport) */}
         <nav style={{ maxWidth: 1600, margin: '0 auto', width: '100%', overflowX: 'auto', borderTop: `1px solid ${colors.border}`, background: isDark ? '#1c1c21' : '#f0f0f3' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px', margin: '0 auto', width: 'max-content' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '8px 16px', margin: '0 auto', width: 'max-content' }}>
           {NAV_ITEMS.map(item => {
             const isActive = item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path);
             return (
-              <NavLink key={item.path} to={item.path} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 12, fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', whiteSpace: 'nowrap', color: isActive ? '#000' : (item.highlight ? '#94c748' : colors.textMuted), background: isActive ? '#94c748' : 'transparent', border: `1px solid ${isActive ? '#94c748' : 'transparent'}`, boxShadow: isActive ? '0 4px 14px rgba(148,199,72,0.35)' : 'none', transition: 'all 0.2s' }}
+              <NavLink key={item.path} to={item.path} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 11px', borderRadius: 7, textDecoration: 'none', fontSize: 11, fontWeight: 800, letterSpacing: '0.3px', textTransform: 'uppercase', whiteSpace: 'nowrap', color: isActive ? '#000' : (item.highlight ? '#94c748' : colors.textMuted), background: isActive ? '#94c748' : 'transparent', border: `1px solid ${isActive ? '#94c748' : 'transparent'}`, boxShadow: isActive ? '0 4px 14px rgba(148,199,72,0.35)' : 'none', transition: 'all 0.2s' }}
                 onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.background = 'rgba(148,199,72,0.1)'; e.currentTarget.style.color = '#94c748'; e.currentTarget.style.borderColor = 'rgba(148,199,72,0.4)'; } }}
                 onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = item.highlight ? '#94c748' : colors.textMuted; e.currentTarget.style.borderColor = 'transparent'; } }}
               >

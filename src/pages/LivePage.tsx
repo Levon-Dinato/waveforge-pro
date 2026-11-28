@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { LiveChat } from '../components/LiveChat';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 export const LivePage = () => {
   const isMobile = useIsMobile(768);
@@ -18,6 +19,7 @@ export const LivePage = () => {
 
   const [chatVisible, setChatVisible] = useState(true);
   const [showSetup, setShowSetup] = useState(false);
+  const [liveDJs, setLiveDJs] = useState<any[]>([]);
 
   // ✅ PLANNING DES LIVES
   const { user, profile } = useAuth();
@@ -38,6 +40,13 @@ export const LivePage = () => {
   };
 
   useEffect(() => { fetchLiveSlots(); }, []);
+
+  const fetchLiveDJs = async () => {
+    const { data } = await supabase.from('profiles').select('id, username, avatar_url').eq('is_live', true);
+    if (data) setLiveDJs(data);
+  };
+
+  useEffect(() => { fetchLiveDJs(); }, []);
 
   const addLiveSlot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,6 +223,38 @@ export const LivePage = () => {
               {t('live.subtitle')}
             </p>
 
+            {/* DJ actuellement en live */}
+            {liveDJs.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
+                {liveDJs.map((dj) => (
+                  <Link
+                    key={dj.id}
+                    to={`/profil/${dj.id}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      alignSelf: 'flex-start',
+                      padding: '12px 18px',
+                      background: isDark ? '#1a1a1a' : '#ffffff',
+                      border: `1px solid ${colors.accent}`,
+                      borderRadius: 8,
+                      textDecoration: 'none',
+                      color: colors.textMain,
+                      fontWeight: 700,
+                      fontSize: 14,
+                      transition: 'transform 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'none')}
+                  >
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ff2d55', boxShadow: '0 0 10px #ff2d55', animation: 'pulse 1.5s infinite', flexShrink: 0 }} />
+                    <span>{dj.username || 'DJ'} est en live — voir sa page</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
             {/* Boutons d'action */}
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <button
@@ -261,6 +302,33 @@ export const LivePage = () => {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 {t('live.share')}
               </button>
+
+              {/* Groupe Facebook */}
+              <a
+                href="https://www.facebook.com/groups/djcontrolradio?locale=fr_FR"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  padding: '12px 24px',
+                  background: 'transparent',
+                  color: colors.textMain,
+                  border: `1px solid ${colors.border}`,
+                  borderRadius: 4,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'background 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textDecoration: 'none',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = colors.hoverBg)}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>
+                Groupe Facebook
+              </a>
             </div>
           </div>
 

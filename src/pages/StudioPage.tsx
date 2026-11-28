@@ -110,8 +110,13 @@ export const StudioPage: React.FC = () => {
       } catch (serverErr) {
         console.warn("Serveur Render injoignable, bascule en local (Basic Pitch)...", serverErr);
         const local = await transcribeToMidi(audioBlob);
-        setDetectedNotes(local.notes);
-        setTranscriptionResult({ notes: local.notes, duration: local.duration || 0, noteCount: local.noteCount });
+        // Classification basique par hauteur (le modèle local ne fournit pas les stems)
+        const classified = local.notes.map((n: DetectedNote) => ({
+          ...n,
+          track: (n.midi < 48 ? 'bass' : n.midi < 72 ? 'harmony' : 'lead') as DetectedNote['track'],
+        }));
+        setDetectedNotes(classified);
+        setTranscriptionResult({ notes: classified, duration: local.duration || 0, noteCount: local.noteCount });
         return;
       }
 

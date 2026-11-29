@@ -6,11 +6,13 @@ import { parseBlob } from 'music-metadata-browser';
 import { supabase, AUDIO_BUCKET } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 export const RadioManagerPage: React.FC = () => {
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const { t: translate } = useTranslation();
   const navigate = useNavigate();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -153,18 +155,18 @@ export const RadioManagerPage: React.FC = () => {
 
   const toggleLiveStatus = async () => {
     if (!user) return;
-    if (!isLive && !liveUrl.trim()) return alert("Renseigne un lien de flux audio.");
+    if (!isLive && !liveUrl.trim()) return alert(translate('radioManager.enterStreamUrl'));
     setSaving(true);
     const { error } = await supabase.from('profiles').update({ is_live: !isLive, live_url: liveUrl }).eq('id', user.id);
     setSaving(false);
-    if (!error) { setIsLive(!isLive); alert(isLive ? "Direct terminé." : "Tu es EN DIRECT ! 🎙️"); }
+    if (!error) { setIsLive(!isLive); alert(isLive ? translate('radioManager.liveEnded') : translate('radioManager.liveStarted')); }
   };
 
   const toggleRadioStatus = async (trackId: string, currentStatus: boolean) => {
     const track = myTracks.find(t => t.id === trackId);
     // ✅ Les promos sans fichier audio ne peuvent pas être diffusées à la radio
     if (!currentStatus && track && !track.audio_url) {
-      alert("Ce titre n'a pas de fichier audio — il ne peut pas être diffusé à la radio.");
+      alert(translate('radioManager.noAudioFile'));
       return;
     }
     const { error } = await supabase.from('tracks').update({ in_radio: !currentStatus }).eq('id', trackId);
@@ -172,21 +174,21 @@ export const RadioManagerPage: React.FC = () => {
   };
 
   const applyPlaylistToRadio = async (status: boolean) => {
-    if (!radioPlaylistId) return alert("Sélectionne une playlist.");
+    if (!radioPlaylistId) return alert(translate('radioManager.selectPlaylist'));
     setSaving(true);
     const { data: pt } = await supabase.from('playlist_tracks').select('track_id').eq('playlist_id', radioPlaylistId);
     const ids = (pt || []).map((r: any) => r.track_id);
-    if (ids.length === 0) { setSaving(false); return alert("Cette playlist est vide."); }
+    if (ids.length === 0) { setSaving(false); return alert(translate('radioManager.emptyPlaylist')); }
     const { error } = await supabase.from('tracks').update({ in_radio: status }).in('id', ids);
     if (!error) {
       setMyTracks(prev => prev.map(t => ids.includes(t.id) ? { ...t, in_radio: status } : t));
-      alert(status ? "Playlist mise à l'antenne ! 📻" : "Playlist retirée de l'antenne.");
+      alert(status ? translate('radioManager.playlistOnAir') : translate('radioManager.playlistOffAir'));
     }
     setSaving(false);
   };
 
   const handleDeleteTrack = async (trackId: string) => {
-    if (!window.confirm("Supprimer ce son ?")) return;
+    if (!window.confirm(translate('radioManager.confirmDeleteTrack'))) return;
     await supabase.from('tracks').delete().eq('id', trackId);
     setMyTracks(myTracks.filter(t => t.id !== trackId));
   };
@@ -280,7 +282,7 @@ export const RadioManagerPage: React.FC = () => {
     setUploading(false);
     setUploadProgress(0);
     e.target.value = '';
-    if (successCount > 0) alert(`${successCount} ${isJingleMode ? 'jingle(s)' : 'son(s)'} ajouté(s) ! 🎵`);
+    if (successCount > 0) alert(translate('radioManager.uploadSuccess', { count: successCount, type: isJingleMode ? 'jingle(s)' : 'son(s)' }));
   };
 
   const toggleSelectAll = () => {
@@ -308,7 +310,7 @@ export const RadioManagerPage: React.FC = () => {
 
   const bulkDelete = async () => {
     if (selectedTracks.length === 0) return;
-    if (!window.confirm(`Supprimer ${selectedTracks.length} élément(s) ?`)) return;
+    if (!window.confirm(translate('radioManager.confirmBulkDelete', { count: selectedTracks.length }))) return;
     setSaving(true);
     const { error } = await supabase.from('tracks').delete().in('id', selectedTracks);
     if (!error) {
@@ -338,12 +340,12 @@ export const RadioManagerPage: React.FC = () => {
         setRadioTab('jingles');
       }
       setShowJingleModal(false); setJingleForm({ title: '', audioFile: null });
-    } catch (err: any) { alert("Erreur : " + err.message); } finally { setUploading(false); }
+    } catch (err: any) { alert(translate('radioManager.errorPrefix') + err.message); } finally { setUploading(false); }
   };
 
   const handleAddSchedule = async (e: React.FormEvent) => {
     e.preventDefault(); if (!user || !scheduleForm.playlist_id || !scheduleForm.title) return;
-    if (scheduleForm.days.length === 0) return alert("Sélectionne au moins un jour.");
+    if (scheduleForm.days.length === 0) return alert(translate('radioManager.selectDay'));
     setUploading(true);
     try {
       const { data, error } = await supabase.from('radio_schedules').insert({
@@ -353,11 +355,11 @@ export const RadioManagerPage: React.FC = () => {
       if (error) throw error;
       if (data) setSchedules([...schedules, data].sort((a,b) => a.start_time.localeCompare(b.start_time)));
       setShowScheduleModal(false); setScheduleForm({ title: '', start_time: '08:00', end_time: '10:00', playlist_id: '', days: [] });
-    } catch (err: any) { alert("Erreur : " + err.message); } finally { setUploading(false); }
+    } catch (err: any) { alert(translate('radioManager.errorPrefix') + err.message); } finally { setUploading(false); }
   };
 
   const handleDeleteSchedule = async (id: string) => {
-    if (!window.confirm("Supprimer ce programme ?")) return;
+    if (!window.confirm(translate('radioManager.confirmDeleteSchedule'))) return;
     await supabase.from('radio_schedules').delete().eq('id', id);
     setSchedules(schedules.filter(s => s.id !== id));
   };
@@ -430,8 +432,8 @@ export const RadioManagerPage: React.FC = () => {
       player_bg_animation: playerBgAnimation
     }).eq('id', user.id);
     setSaving(false);
-    if (error) { alert("Erreur lors de la sauvegarde : " + error.message); } 
-    else { alert("Apparence de la radio mise à jour ! ✅"); }
+    if (error) { alert(translate('radioManager.errorPrefix') + error.message); } 
+    else { alert(translate('radioManager.appearanceSaved')); }
   };
 
   const handleSaveRules = async () => {
@@ -446,8 +448,8 @@ export const RadioManagerPage: React.FC = () => {
       radio_limiter_enabled: limiterEnabled
     }).eq('id', user.id);
     setSaving(false);
-    if (error) { alert("Erreur : " + error.message); }
-    else { alert("Règles de programmation mises à jour ! ✅"); }
+    if (error) { alert(translate('radioManager.errorPrefix') + error.message); }
+    else { alert(translate('radioManager.rulesSaved')); }
   };
 
   const availableGenres = useMemo(() => {
@@ -489,7 +491,7 @@ export const RadioManagerPage: React.FC = () => {
   const currentTracks = filteredRadioTracks.slice(indexOfLast - itemsPerPageRadio, indexOfLast);
   const totalPages = Math.ceil(filteredRadioTracks.length / itemsPerPageRadio);
 
-  if (loading) return <div style={{ padding: 40, color: colors.textMain, textAlign: 'center', background: colors.bg, minHeight: '100vh' }}>Chargement...</div>;
+  if (loading) return <div style={{ padding: 40, color: colors.textMain, textAlign: 'center', background: colors.bg, minHeight: '100vh' }}>{translate('radioManager.loading')}</div>;
 
   return (
     <div style={{ maxWidth: 1400, margin: '0 auto', padding: '40px 24px', color: colors.textMain, fontFamily: 'Inter, sans-serif', background: colors.bg, minHeight: '100vh', paddingBottom: selectedTracks.length > 0 ? 120 : 40 }}>
@@ -520,32 +522,32 @@ export const RadioManagerPage: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
         <div>
           <button onClick={() => navigate('/settings')} style={{ background: 'transparent', border: 'none', color: colors.textMuted, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, marginBottom: 10, padding: 0 }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Retour à l'Espace Artiste
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> {translate('radioManager.backToArtist')}
           </button>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)', border: isDark ? '1px solid rgba(255,255,255,0.15)' : '1px solid rgba(0,0,0,0.15)', padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 800, color: colors.textMuted, letterSpacing: '1.5px', marginBottom: 10, textTransform: 'uppercase' }}>
-            Studio radio
+            {translate('radioManager.studioRadio')}
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0, letterSpacing: '-1px', color: colors.textMain }}>📻 Radio Manager</h1>
-          <p style={{ color: colors.textMuted, fontSize: 14, margin: '6px 0 0 0', fontWeight: 500 }}>Gère ta musique, tes jingles, ta programmation et l'apparence de ta radio.</p>
+          <p style={{ color: colors.textMuted, fontSize: 14, margin: '6px 0 0 0', fontWeight: 500 }}>{translate('radioManager.subtitle')}</p>
         </div>
         {profileUsername && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <a href={`/radio/${profileUsername}`} target="_blank" rel="noopener noreferrer" className="dash-btn dash-btn-secondary" style={{ textDecoration: 'none' }} onClick={() => previewAudioRef.current?.pause()}>Écouter la Radio ↗</a>
+            <a href={`/radio/${profileUsername}`} target="_blank" rel="noopener noreferrer" className="dash-btn dash-btn-secondary" style={{ textDecoration: 'none' }} onClick={() => previewAudioRef.current?.pause()}>{translate('radioManager.listenRadio')}</a>
             
             <button 
               onClick={() => {
                 if (!profileUsername) return;
                 const m3uUrl = `https://dropzone-dj.vercel.app/radio/${encodeURIComponent(profileUsername)}/stream.m3u`;
                 navigator.clipboard.writeText(m3uUrl);
-                alert(`Lien M3U copié !\n\n${m3uUrl}\n\nCe lien pointe vers ton flux live (Icecast/tunnel).`);
+                alert(translate('radioManager.m3uCopied', { url: m3uUrl }));
               }} 
               className="dash-btn dash-btn-secondary" 
               style={{ borderColor: colors.accent, color: colors.accent }}
             >
-              📻 Copier le lien Radio (M3U)
+              {translate('radioManager.copyM3u')}
             </button>
 
-            <button className="dash-btn dash-btn-primary" onClick={() => setShowJingleModal(true)}>+ Jingle</button>
+            <button className="dash-btn dash-btn-primary" onClick={() => setShowJingleModal(true)}>{translate('radioManager.addJingle')}</button>
           </div>
         )}
       </div>
@@ -554,26 +556,26 @@ export const RadioManagerPage: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
             <h2 style={{ margin: '0 0 6px 0', fontSize: 16, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
-              {isLive ? '🔴 Direct en cours' : '🎙️ Direct Audio'}
+              {isLive ? translate('radioManager.liveOngoing') : translate('radioManager.directAudio')}
             </h2>
             <p style={{ margin: 0, fontSize: 13, color: colors.textMuted }}>
               {isLive
-                ? 'Tu es en direct : tous tes auditeurs écoutent ton flux en temps réel.'
-                : 'Diffuse en direct avec ta voix ou un logiciel DJ (OBS, BUTT…) en collant simplement ton lien de flux.'}
+                ? translate('radioManager.liveOngoingDesc')
+                : translate('radioManager.directAudioDesc')}
             </p>
           </div>
           <button onClick={() => setShowLiveGuide(!showLiveGuide)} className="dash-btn dash-btn-secondary" style={{ fontSize: 12 }}>
-            {showLiveGuide ? 'Masquer le guide' : '📖 Comment diffuser ?'}
+            {showLiveGuide ? translate('radioManager.hideGuide') : translate('radioManager.showGuide')}
           </button>
         </div>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>Lien du flux audio (URL de diffusion)</label>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>{translate('radioManager.streamUrlLabel')}</label>
             <input type="text" placeholder="Ex: http://ton-serveur:8000/live" value={liveUrl} onChange={(e) => setLiveUrl(e.target.value)} disabled={isLive} className="dash-input" />
           </div>
           <button onClick={toggleLiveStatus} disabled={saving} className={`dash-btn ${isLive ? 'dash-btn-danger' : 'dash-btn-primary'}`} style={{ alignSelf: 'flex-end' }}>
-            {isLive ? '■ Arrêter le direct' : '▶ Passer en Direct'}
+            {isLive ? translate('radioManager.stopLive') : translate('radioManager.goLive')}
           </button>
         </div>
 
@@ -609,22 +611,22 @@ export const RadioManagerPage: React.FC = () => {
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 24, borderBottom: `1px solid ${colors.border}`, paddingBottom: 12, overflowX: 'auto', flexWrap: 'nowrap' }}>
         {[
-          { id: 'musics', label: '🎵 Mes musiques' },
-          { id: 'private', label: '🔒 Privés' },
-          { id: 'jingles', label: '🎙️ Jingles' },
-          { id: 'schedules', label: '📅 Programmation' },
-          { id: 'rules', label: '⚙️ Règles' },
-          { id: 'appearance', label: '🎨 Apparence' },
+          { id: 'musics', label: 'radioManager.tabMusics' },
+          { id: 'private', label: 'radioManager.tabPrivate' },
+          { id: 'jingles', label: 'radioManager.tabJingles' },
+          { id: 'schedules', label: 'radioManager.tabSchedules' },
+          { id: 'rules', label: 'radioManager.tabRules' },
+          { id: 'appearance', label: 'radioManager.tabAppearance' },
         ].map(tab => (
-          <button key={tab.id} onClick={() => setRadioTab(tab.id as any)} className={`dash-tab ${radioTab === tab.id ? 'active' : ''}`} style={{ whiteSpace: 'nowrap' }}>{tab.label}</button>
+          <button key={tab.id} onClick={() => setRadioTab(tab.id as any)} className={`dash-tab ${radioTab === tab.id ? 'active' : ''}`} style={{ whiteSpace: 'nowrap' }}>{translate(tab.label)}</button>
         ))}
       </div>
 
       {radioTab === 'rules' ? (
         <div className="dash-card" style={{ padding: 32, maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>Règles de programmation</h2>
-            <button onClick={() => setRadioTab('musics')} className="dash-btn dash-btn-secondary">← Retour aux musiques</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{translate('radioManager.rulesTitle')}</h2>
+            <button onClick={() => setRadioTab('musics')} className="dash-btn dash-btn-secondary">{translate('radioManager.backToMusic')}</button>
           </div>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
@@ -633,8 +635,8 @@ export const RadioManagerPage: React.FC = () => {
             <div style={{ padding: 20, background: colors.inputBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>🎚️ Crossfade (Fondu enchaîné)</h3>
-                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>Réduit le blanc entre les morceaux en faisant se chevaucher la fin d'un titre et le début du suivant.</p>
+                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>{translate('radioManager.crossfadeTitle')}</h3>
+                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>{translate('radioManager.crossfadeDesc')}</p>
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 50, height: 26, cursor: 'pointer' }}>
                   <input type="checkbox" checked={crossfadeEnabled} onChange={(e) => setCrossfadeEnabled(e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
@@ -645,7 +647,7 @@ export const RadioManagerPage: React.FC = () => {
               </div>
               {crossfadeEnabled && (
                 <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${colors.border}` }}>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Durée de la fondu :</label>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{translate('radioManager.crossfadeDurationLabel')}</label>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                     <input 
                       type="range" 
@@ -666,8 +668,8 @@ export const RadioManagerPage: React.FC = () => {
             <div style={{ padding: 20, background: colors.inputBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>🔊 Limiteur anti-saturation</h3>
-                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>Homogénéise le niveau de tes titres (même volume d'un morceau à l'autre) et empêche toute saturation à l'antenne. Recommandé, surtout en direct.</p>
+                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>{translate('radioManager.limiterTitle')}</h3>
+                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>{translate('radioManager.limiterDesc')}</p>
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 50, height: 26, cursor: 'pointer' }}>
                   <input type="checkbox" checked={limiterEnabled} onChange={(e) => setLimiterEnabled(e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
@@ -678,7 +680,7 @@ export const RadioManagerPage: React.FC = () => {
               </div>
               {limiterEnabled && (
                 <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${colors.border}`, fontSize: 12, color: colors.textMuted }}>
-                  ✅ Crêtes plafonnées à 0 dB · compression douce pour un niveau constant d'un titre à l'autre.
+                  {translate('radioManager.limiterNote')}
                 </div>
               )}
             </div>
@@ -686,8 +688,8 @@ export const RadioManagerPage: React.FC = () => {
             <div style={{ padding: 20, background: colors.inputBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>🔄 No-Repeat (Éviter les rediffusions)</h3>
-                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>Empêche un titre d'être rejoué trop rapidement.</p>
+                  <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>{translate('radioManager.noRepeatTitle')}</h3>
+                  <p style={{ margin: 0, fontSize: 13, color: colors.textMuted, maxWidth: 500 }}>{translate('radioManager.noRepeatDesc')}</p>
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: 50, height: 26, cursor: 'pointer' }}>
                   <input type="checkbox" checked={noRepeatEnabled} onChange={(e) => setNoRepeatEnabled(e.target.checked)} style={{ opacity: 0, width: 0, height: 0 }} />
@@ -698,28 +700,28 @@ export const RadioManagerPage: React.FC = () => {
               </div>
               {noRepeatEnabled && (
                 <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${colors.border}` }}>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Délai minimum :</label>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{translate('radioManager.minDelayLabel')}</label>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                     <input type="number" value={noRepeatMinutes} onChange={(e) => setNoRepeatMinutes(Number(e.target.value))} min={1} max={1440} className="dash-input" style={{ width: 100, fontSize: 16, fontWeight: 700, textAlign: 'center' }} />
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>minutes</span>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{translate('radioManager.minutes')}</span>
                   </div>
                 </div>
               )}
             </div>
 
             <div style={{ padding: 20, background: colors.inputBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>
-              <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>📢 Fréquence des Jingles</h3>
-              <p style={{ margin: '0 0 16px 0', fontSize: 13, color: colors.textMuted }}>Intervalle de temps entre chaque jingle qui passe à l'antenne automatiquement.</p>
+              <h3 style={{ margin: '0 0 4px 0', fontSize: 15, fontWeight: 700 }}>{translate('radioManager.jingleFreqTitle')}</h3>
+              <p style={{ margin: '0 0 16px 0', fontSize: 13, color: colors.textMuted }}>{translate('radioManager.jingleFreqDesc')}</p>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                 <input type="number" value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} min={1} className="dash-input" style={{ width: 100, fontSize: 16, fontWeight: 700, textAlign: 'center' }} />
-                <span style={{ fontSize: 14, fontWeight: 600 }}>minutes</span>
-                <span style={{ fontSize: 12, color: colors.textMuted }}>(Un jingle jouera toutes les {jingleInterval} minutes)</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{translate('radioManager.minutes')}</span>
+                <span style={{ fontSize: 12, color: colors.textMuted }}>{translate('radioManager.jingleFreqNote', { interval: jingleInterval })}</span>
               </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button onClick={handleSaveRules} disabled={saving} className="dash-btn dash-btn-primary">
-                {saving ? 'Enregistrement...' : 'Enregistrer les règles'}
+                {saving ? translate('radioManager.saving') : translate('radioManager.saveRules')}
               </button>
             </div>
           </div>
@@ -727,16 +729,16 @@ export const RadioManagerPage: React.FC = () => {
       ) : radioTab === 'appearance' ? (
         <div className="dash-card" style={{ padding: 32, maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>Personnalisation</h2>
-            <button onClick={() => setRadioTab('musics')} className="dash-btn dash-btn-secondary">← Retour aux musiques</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{translate('radioManager.customization')}</h2>
+            <button onClick={() => setRadioTab('musics')} className="dash-btn dash-btn-secondary">{translate('radioManager.backToMusic')}</button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
             
             <div>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>Logo de la radio</h3>
+              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>{translate('radioManager.radioLogo')}</h3>
               <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
                 <label className="dropzone" style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 500, color: colors.textMuted }}>{uploadingLogo ? 'Upload...' : 'Choisir une image'}</div>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: colors.textMuted }}>{uploadingLogo ? translate('radioManager.upload') : translate('radioManager.chooseImage')}</div>
                   <input type="file" accept="image/*" onChange={handleLogoUpload} disabled={uploadingLogo} style={{ display: 'none' }} />
                 </label>
                 {radioLogoUrl && (
@@ -749,12 +751,12 @@ export const RadioManagerPage: React.FC = () => {
             </div>
 
             <div>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>Instructions / Message</h3>
-              <textarea placeholder="Bienvenue sur ma radio..." value={radioInstructions} onChange={(e) => setRadioInstructions(e.target.value)} rows={3} className="dash-input" style={{ resize: 'vertical' }} />
+              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>{translate('radioManager.instructions')}</h3>
+              <textarea placeholder={translate('radioManager.instructionsPlaceholder')} value={radioInstructions} onChange={(e) => setRadioInstructions(e.target.value)} rows={3} className="dash-input" style={{ resize: 'vertical' }} />
             </div>
 
             <div>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>Couleur de l'égaliseur</h3>
+              <h3 style={{ margin: '0 0 12px 0', fontSize: 14, fontWeight: 600 }}>{translate('radioManager.equalizerColor')}</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <input type="color" value={radioVisualizerColor} onChange={(e) => setRadioVisualizerColor(e.target.value)} style={{ width: 50, height: 50, padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 8 }} />
                 <input type="text" value={radioVisualizerColor} onChange={(e) => setRadioVisualizerColor(e.target.value)} className="dash-input" style={{ flex: 1, fontFamily: 'monospace' }} />
@@ -762,12 +764,12 @@ export const RadioManagerPage: React.FC = () => {
             </div>
 
             <div style={{ padding: 20, background: colors.inputBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>
-              <h3 style={{ margin: '0 0 6px 0', fontSize: 15, fontWeight: 700 }}>Titre en bi-ton</h3>
-              <p style={{ margin: '0 0 16px 0', fontSize: 12, color: colors.textMuted }}>Dégradé appliqué au nom du DJ. Choisis les deux couleurs, l'angle et la proportion.</p>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: 15, fontWeight: 700 }}>{translate('radioManager.titleTwoTone')}</h3>
+              <p style={{ margin: '0 0 16px 0', fontSize: 12, color: colors.textMuted }}>{translate('radioManager.titleTwoToneDesc')}</p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>Couleur 1 (départ)</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>{translate('radioManager.color1')}</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <input type="color" value={radioTitleColorStart} onChange={(e) => setRadioTitleColorStart(e.target.value)} style={{ width: 44, height: 44, padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 8 }} />
                     <input type="text" value={radioTitleColorStart} onChange={(e) => setRadioTitleColorStart(e.target.value)} className="dash-input" style={{ flex: 1, fontFamily: 'monospace' }} />
@@ -775,7 +777,7 @@ export const RadioManagerPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>Couleur 2 (arrivée)</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>{translate('radioManager.color2')}</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <input type="color" value={radioTitleColor} onChange={(e) => setRadioTitleColor(e.target.value)} style={{ width: 44, height: 44, padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 8 }} />
                     <input type="text" value={radioTitleColor} onChange={(e) => setRadioTitleColor(e.target.value)} className="dash-input" style={{ flex: 1, fontFamily: 'monospace' }} />
@@ -784,7 +786,7 @@ export const RadioManagerPage: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 8, color: colors.textMuted }}>
-                    <span>Zone colorée (lettres concernées)</span>
+                    <span>{translate('radioManager.coloredZone')}</span>
                     <span>{radioTitleSplitStart}% → {radioTitleSplitEnd}%</span>
                   </label>
                   <div className="dual-range" style={{ position: 'relative', height: 32 }}>
@@ -921,7 +923,7 @@ export const RadioManagerPage: React.FC = () => {
 
             <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
               <button onClick={handleSaveBackground} disabled={saving} className="dash-btn dash-btn-primary">
-                {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                {saving ? translate('radioManager.saving') : translate('radioManager.saveChanges')}
               </button>
             </div>
           </div>
@@ -929,22 +931,22 @@ export const RadioManagerPage: React.FC = () => {
       ) : radioTab === 'schedules' ? (
         <div className="dash-card" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${colors.border}` }}>
-            <h2 style={{ margin: 0, fontSize: 16 }}>Programmation</h2>
-            <button onClick={() => setShowScheduleModal(true)} className="dash-btn dash-btn-primary">+ Nouveau Programme</button>
+            <h2 style={{ margin: 0, fontSize: 16 }}>{translate('radioManager.scheduling')}</h2>
+            <button onClick={() => setShowScheduleModal(true)} className="dash-btn dash-btn-primary">{translate('radioManager.newProgram')}</button>
           </div>
           <table className="dash-table">
-            <thead><tr><th>Nom</th><th>Horaires</th><th>Jours</th><th>Playlist</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
+            <thead><tr><th>{translate('radioManager.colName')}</th><th>{translate('radioManager.colHours')}</th><th>{translate('radioManager.colDays')}</th><th>{translate('radioManager.colPlaylist')}</th><th style={{ textAlign: 'right' }}>{translate('radioManager.colActions')}</th></tr></thead>
             <tbody>
               {schedules.length === 0 ? (
-                <tr><td colSpan={5} style={{ padding: 40, textAlign: 'center', color: colors.textMuted }}>Aucun programme défini.</td></tr>
+                <tr><td colSpan={5} style={{ padding: 40, textAlign: 'center', color: colors.textMuted }}>{translate('radioManager.noProgram')}</td></tr>
               ) : (
                 schedules.map(s => (
                   <tr key={s.id}>
                     <td style={{ fontWeight: 600 }}>{s.title}</td>
                     <td style={{ color: colors.textMuted }}>{s.start_time.slice(0, 5)} - {s.end_time.slice(0, 5)}</td>
-                    <td style={{ fontSize: 12, color: colors.textMuted }}>{s.days && s.days.length > 0 ? s.days.map((d: string) => ['L','M','M','J','V','S','D'][parseInt(d)-1]).join(', ') : 'Tous les jours'}</td>
+                    <td style={{ fontSize: 12, color: colors.textMuted }}>{s.days && s.days.length > 0 ? s.days.map((d: string) => ['L','M','M','J','V','S','D'][parseInt(d)-1]).join(', ') : translate('radioManager.everyDay')}</td>
                     <td>{s.playlists?.name || '-'}</td>
-                    <td style={{ textAlign: 'right' }}><button onClick={() => handleDeleteSchedule(s.id)} className="dash-btn dash-btn-danger" style={{ padding: '4px 8px', fontSize: 12 }}>Suppr.</button></td>
+                    <td style={{ textAlign: 'right' }}><button onClick={() => handleDeleteSchedule(s.id)} className="dash-btn dash-btn-danger" style={{ padding: '4px 8px', fontSize: 12 }}>{translate('radioManager.delete')}</button></td>
                   </tr>
                 ))
               )}
@@ -958,18 +960,18 @@ export const RadioManagerPage: React.FC = () => {
             <div className="dash-card" style={{ padding: 20 }}>
               {/* ✅ TITRE DYNAMIQUE */}
               <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 16px 0' }}>
-                {radioTab === 'jingles' ? '📥 Importer des Jingles' : '📥 Importer des sons'}
+                {radioTab === 'jingles' ? translate('radioManager.importJingles') : translate('radioManager.importSongs')}
               </h3>
               
               <label className="dropzone" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 120, cursor: uploading ? 'wait' : 'pointer' }}>
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                <span style={{ fontSize: 13, fontWeight: 500, color: colors.textMuted }}>{uploading ? 'Import...' : 'Cliquer ou glisser des fichiers'}</span>
+                <span style={{ fontSize: 13, fontWeight: 500, color: colors.textMuted }}>{uploading ? translate('radioManager.import') : translate('radioManager.clickDrop')}</span>
                 <input type="file" accept="audio/*" multiple onChange={handleBulkUpload} disabled={uploading} style={{ display: 'none' }} />
               </label>
               
               {uploading && uploadProgress > 0 && (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: colors.textMuted, marginBottom: 4 }}><span>Upload...</span><span>{uploadProgress}%</span></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: colors.textMuted, marginBottom: 4 }}><span>{translate('radioManager.upload')}</span><span>{uploadProgress}%</span></div>
                   <div style={{ width: '100%', height: 6, background: colors.inputBg, borderRadius: 3, overflow: 'hidden' }}><div style={{ width: `${uploadProgress}%`, height: '100%', background: colors.accent, transition: 'width 0.2s' }} /></div>
                 </div>
               )}
@@ -977,16 +979,16 @@ export const RadioManagerPage: React.FC = () => {
               {radioTab !== 'jingles' && radioTab !== 'private' && (
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 14, fontSize: 12, color: colors.textMuted, cursor: 'pointer', fontWeight: 600, lineHeight: 1.5 }}>
                   <input type="checkbox" checked={importPrivate} onChange={(e) => setImportPrivate(e.target.checked)} style={{ marginTop: 2, accentColor: '#ffb020', width: 16, height: 16, flexShrink: 0, cursor: 'pointer' }} />
-                  <span>🔒 Titre privé — visible uniquement par toi (dossier « Privés »), jouable sur ta radio.</span>
+                  <span>{translate('radioManager.privateTitle')}</span>
                 </label>
               )}
 
               {/* ✅ ON CACHE LA PLAYLIST SI ON EST SUR LES JINGLES */}
               {radioTab !== 'jingles' && radioTab !== 'private' && (
                 <div style={{ marginTop: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: 600 }}>Playlist de destination</label>
+                  <label style={{ display: 'block', fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: 600 }}>{translate('radioManager.destPlaylist')}</label>
                   <select value={uploadPlaylistId} onChange={(e) => setUploadPlaylistId(e.target.value)} className="dash-input" style={{ fontSize: 12, padding: '8px' }}>
-                    <option value="">Non classé</option>
+                    <option value="">{translate('radioManager.unclassified')}</option>
                     {myPlaylists.map(p => <option key={p.id} value={p.id}>📁 {p.name}</option>)}
                   </select>
                 </div>
@@ -995,14 +997,14 @@ export const RadioManagerPage: React.FC = () => {
               {/* ✅ PLAYLIST À DIFFUSER SUR LA RADIO */}
               {radioTab !== 'jingles' && radioTab !== 'private' && (
                 <div style={{ marginTop: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: 600 }}>🎧 Playlist à diffuser</label>
+                  <label style={{ display: 'block', fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: 600 }}>{translate('radioManager.airPlaylist')}</label>
                   <select value={radioPlaylistId} onChange={(e) => setRadioPlaylistId(e.target.value)} className="dash-input" style={{ fontSize: 12, padding: '8px' }}>
-                    <option value="">Choisir une playlist...</option>
+                    <option value="">{translate('radioManager.choosePlaylist')}</option>
                     {myPlaylists.map(p => <option key={p.id} value={p.id}>📁 {p.name}</option>)}
                   </select>
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                    <button onClick={() => applyPlaylistToRadio(true)} disabled={saving || !radioPlaylistId} className="dash-btn dash-btn-primary" style={{ flex: 1, fontSize: 12 }}>▶ Mettre à l'antenne</button>
-                    <button onClick={() => applyPlaylistToRadio(false)} disabled={saving || !radioPlaylistId} className="dash-btn dash-btn-secondary" style={{ flex: 1, fontSize: 12 }}>⏸ Retirer</button>
+                    <button onClick={() => applyPlaylistToRadio(true)} disabled={saving || !radioPlaylistId} className="dash-btn dash-btn-primary" style={{ flex: 1, fontSize: 12 }}>{translate('radioManager.putOnAir')}</button>
+                    <button onClick={() => applyPlaylistToRadio(false)} disabled={saving || !radioPlaylistId} className="dash-btn dash-btn-secondary" style={{ flex: 1, fontSize: 12 }}>{translate('radioManager.remove')}</button>
                   </div>
                 </div>
               )}
@@ -1011,9 +1013,9 @@ export const RadioManagerPage: React.FC = () => {
             {/* ✅ ON CACHE LES CATÉGORIES SI ON EST SUR LES JINGLES */}
             {radioTab !== 'jingles' && radioTab !== 'private' && (
               <div className="dash-card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 12px 0' }}>Catégories</h3>
+                <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 12px 0' }}>{translate('radioManager.categories')}</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 300, overflowY: 'auto' }}>
-                  <button onClick={() => setFilterGenre('all')} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: filterGenre === 'all' ? colors.inputBg : 'transparent', border: 'none', borderRadius: 4, fontSize: 13, fontWeight: filterGenre === 'all' ? 700 : 500, color: colors.textMain, cursor: 'pointer' }}><span>Toutes</span><span style={{ color: colors.textMuted }}>{myTracks.filter(t => !t.is_jingle).length}</span></button>
+                  <button onClick={() => setFilterGenre('all')} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: filterGenre === 'all' ? colors.inputBg : 'transparent', border: 'none', borderRadius: 4, fontSize: 13, fontWeight: filterGenre === 'all' ? 700 : 500, color: colors.textMain, cursor: 'pointer' }}><span>{translate('radioManager.all')}</span><span style={{ color: colors.textMuted }}>{myTracks.filter(t => !t.is_jingle).length}</span></button>
                   {availableGenres.map(genre => (
                     <button key={genre} onClick={() => setFilterGenre(genre)} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: filterGenre === genre ? colors.inputBg : 'transparent', border: 'none', borderRadius: 4, fontSize: 13, fontWeight: filterGenre === genre ? 700 : 500, color: colors.textMain, cursor: 'pointer' }}><span>{genre}</span><span style={{ color: colors.textMuted }}>{myTracks.filter(t => !t.is_jingle && t.genre === genre).length}</span></button>
                   ))}
@@ -1026,15 +1028,15 @@ export const RadioManagerPage: React.FC = () => {
             <div style={{ padding: '16px 20px', borderBottom: `1px solid ${colors.border}`, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" placeholder="Rechercher..." value={radioSearch} onChange={(e) => setRadioSearch(e.target.value)} className="dash-input" style={{ paddingLeft: 36 }} />
+                <input type="text" placeholder={translate('radioManager.search')} value={radioSearch} onChange={(e) => setRadioSearch(e.target.value)} className="dash-input" style={{ paddingLeft: 36 }} />
               </div>
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as any)} className="dash-input" style={{ width: 'auto', minWidth: 140, fontSize: 12 }}><option value="all">Tous</option><option value="in_radio">✅ Dans la radio</option><option value="off_radio">⏸️ Hors radio</option></select>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="dash-input" style={{ width: 'auto', minWidth: 140, fontSize: 12 }}><option value="date">📅 Récents</option><option value="title">🔤 Titre</option><option value="artist">🎤 Artiste</option><option value="bpm">🥁 BPM</option></select>
-              <span style={{ fontSize: 12, color: colors.textMuted, fontWeight: 500 }}>{filteredRadioTracks.length} élément(s)</span>
+              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as any)} className="dash-input" style={{ width: 'auto', minWidth: 140, fontSize: 12 }}><option value="all">{translate('radioManager.all')}</option><option value="in_radio">{translate('radioManager.inRadio')}</option><option value="off_radio">{translate('radioManager.offRadio')}</option></select>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="dash-input" style={{ width: 'auto', minWidth: 140, fontSize: 12 }}><option value="date">{translate('radioManager.recent')}</option><option value="title">{translate('radioManager.byTitle')}</option><option value="artist">{translate('radioManager.byArtist')}</option><option value="bpm">{translate('radioManager.byBpm')}</option></select>
+              <span style={{ fontSize: 12, color: colors.textMuted, fontWeight: 500 }}>{filteredRadioTracks.length} {translate('radioManager.items')}</span>
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table className="dash-table">
-                <thead><tr><th style={{ width: 40 }}><input type="checkbox" checked={selectedTracks.length === currentTracks.length && currentTracks.length > 0} onChange={toggleSelectAll} style={{ cursor: 'pointer', accentColor: colors.accent }} /></th><th style={{ width: 40 }}></th><th>Titre</th><th>Artiste</th><th>Genre</th><th>Dans la radio</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
+                <thead><tr><th style={{ width: 40 }}><input type="checkbox" checked={selectedTracks.length === currentTracks.length && currentTracks.length > 0} onChange={toggleSelectAll} style={{ cursor: 'pointer', accentColor: colors.accent }} /></th><th style={{ width: 40 }}></th><th>{translate('radioManager.colTitle')}</th><th>{translate('radioManager.colArtist')}</th><th>{translate('radioManager.colGenre')}</th><th>{translate('radioManager.colInRadio')}</th><th style={{ textAlign: 'right' }}>{translate('radioManager.colActions')}</th></tr></thead>
                 <tbody>
                   {currentTracks.map(track => (
                     <tr key={track.id} className={selectedTracks.includes(track.id) ? 'selected' : ''}>
@@ -1053,20 +1055,20 @@ export const RadioManagerPage: React.FC = () => {
                           <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>{track.title}</div>
                         </div>
                       </td>
-                      <td style={{ color: colors.textMuted }}>{track.artist}{radioTab === 'musics' && profileUsername && track.artist && track.artist.trim().toLowerCase() !== profileUsername.toLowerCase() && (<span title="Titre au nom d'un autre artiste — vérifie que tu as le droit de le diffuser." style={{ display: 'inline-flex', alignItems: 'center', marginTop: 4, fontSize: 10, color: '#ffb020', background: 'rgba(255,176,32,0.1)', border: '1px solid rgba(255,176,32,0.35)', padding: '2px 8px', borderRadius: 10, fontWeight: 800 }}>⚠️ Droits non vérifiés</span>)}</td>
-                      <td><span style={{ fontSize: 11, background: colors.inputBg, padding: '2px 8px', borderRadius: 4, border: `1px solid ${colors.border}` }}>{track.genre || 'Inconnu'}</span></td>
+                      <td style={{ color: colors.textMuted }}>{track.artist}{radioTab === 'musics' && profileUsername && track.artist && track.artist.trim().toLowerCase() !== profileUsername.toLowerCase() && (<span title={translate('radioManager.rightsUnverified')} style={{ display: 'inline-flex', alignItems: 'center', marginTop: 4, fontSize: 10, color: '#ffb020', background: 'rgba(255,176,32,0.1)', border: '1px solid rgba(255,176,32,0.35)', padding: '2px 8px', borderRadius: 10, fontWeight: 800 }}>{translate('radioManager.rightsUnverified')}</span>)}</td>
+                      <td><span style={{ fontSize: 11, background: colors.inputBg, padding: '2px 8px', borderRadius: 4, border: `1px solid ${colors.border}` }}>{track.genre || translate('radioManager.unknown')}</span></td>
                       <td><button onClick={() => toggleRadioStatus(track.id, track.in_radio)} style={{ width: 36, height: 20, borderRadius: 10, background: track.in_radio ? colors.success : colors.border, border: 'none', cursor: 'pointer', position: 'relative' }}><div style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff', position: 'absolute', top: 3, left: track.in_radio ? 19 : 3, transition: 'left 0.2s' }} /></button></td>
                       <td style={{ textAlign: 'right' }}><div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}><button onClick={() => handleDeleteTrack(track.id)} style={{ background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 4, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: colors.danger }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {currentTracks.length === 0 && <div style={{ padding: 60, textAlign: 'center', color: colors.textMuted }}><div style={{ fontSize: 40, marginBottom: 12 }}>🎵</div><p>Aucun élément trouvé.</p></div>}
+              {currentTracks.length === 0 && <div style={{ padding: 60, textAlign: 'center', color: colors.textMuted }}><div style={{ fontSize: 40, marginBottom: 12 }}>🎵</div><p>{translate('radioManager.noItems')}</p></div>}
             </div>
             {totalPages > 1 && (
               <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, padding: 16, borderTop: `1px solid ${colors.border}` }}>
                 <button onClick={() => setRadioPage(p => Math.max(1, p - 1))} disabled={radioPage === 1} className="dash-btn dash-btn-secondary" style={{ padding: '4px 12px' }}>←</button>
-                <span style={{ fontSize: 12, color: colors.textMuted }}>Page {radioPage} / {totalPages}</span>
+                <span style={{ fontSize: 12, color: colors.textMuted }}>{translate('radioManager.page', { page: radioPage, total: totalPages })}</span>
                 <button onClick={() => setRadioPage(p => Math.min(totalPages, p + 1))} disabled={radioPage === totalPages} className="dash-btn dash-btn-secondary" style={{ padding: '4px 12px' }}>→</button>
               </div>
             )}
@@ -1076,11 +1078,11 @@ export const RadioManagerPage: React.FC = () => {
 
       {selectedTracks.length > 0 && (
         <div style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: colors.panelBg, border: `1px solid ${colors.accent}`, borderRadius: 16, padding: '12px 20px', boxShadow: '0 10px 40px rgba(255, 255, 255, 0.3)', display: 'flex', alignItems: 'center', gap: 16, zIndex: 999, backdropFilter: 'blur(20px)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ background: colors.accent, color: isDark ? '#000' : '#fff', fontWeight: 900, fontSize: 12, padding: '4px 10px', borderRadius: 10 }}>{selectedTracks.length}</span><span style={{ fontSize: 13, fontWeight: 600 }}>sélectionné(s)</span></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ background: colors.accent, color: isDark ? '#000' : '#fff', fontWeight: 900, fontSize: 12, padding: '4px 10px', borderRadius: 10 }}>{selectedTracks.length}</span><span style={{ fontSize: 13, fontWeight: 600 }}>{translate('radioManager.selected')}</span></div>
           <div style={{ width: 1, height: 24, background: colors.border }} />
-          <button onClick={() => bulkToggleRadio(true)} disabled={saving} className="dash-btn dash-btn-secondary" style={{ borderColor: colors.success, color: colors.success, fontSize: 12 }}>✅ Activer</button>
-          <button onClick={() => bulkToggleRadio(false)} disabled={saving} className="dash-btn dash-btn-secondary" style={{ borderColor: colors.textMuted, color: colors.textMuted, fontSize: 12 }}>⏸️ Désactiver</button>
-          <button onClick={bulkDelete} disabled={saving} className="dash-btn dash-btn-danger" style={{ fontSize: 12 }}>🗑️ Supprimer</button>
+          <button onClick={() => bulkToggleRadio(true)} disabled={saving} className="dash-btn dash-btn-secondary" style={{ borderColor: colors.success, color: colors.success, fontSize: 12 }}>{translate('radioManager.enable')}</button>
+          <button onClick={() => bulkToggleRadio(false)} disabled={saving} className="dash-btn dash-btn-secondary" style={{ borderColor: colors.textMuted, color: colors.textMuted, fontSize: 12 }}>{translate('radioManager.disable')}</button>
+          <button onClick={bulkDelete} disabled={saving} className="dash-btn dash-btn-danger" style={{ fontSize: 12 }}>{translate('radioManager.bulkDelete')}</button>
           <button onClick={() => setSelectedTracks([])} style={{ background: 'transparent', border: 'none', color: colors.textMuted, cursor: 'pointer', fontSize: 18 }}>✕</button>
         </div>
       )}
@@ -1097,13 +1099,13 @@ export const RadioManagerPage: React.FC = () => {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={(e) => { if (e.target === e.currentTarget) setShowJingleModal(false); }}>
           <div className="dash-card" style={{ padding: 24, width: '100%', maxWidth: 400 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 style={{ color: colors.textMain, margin: 0, fontSize: 18 }}>Ajouter un Jingle</h2>
+              <h2 style={{ color: colors.textMain, margin: 0, fontSize: 18 }}>{translate('radioManager.addJingleModal')}</h2>
               <button type="button" onClick={() => setShowJingleModal(false)} style={{ background: 'transparent', border: 'none', color: colors.textMuted, cursor: 'pointer', fontSize: 18 }}>✕</button>
             </div>
             <form onSubmit={handleJingleUpload} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <input type="file" accept="audio/*" required onChange={(e) => setJingleForm({...jingleForm, audioFile: e.target.files?.[0] || null})} className="dash-input" />
-              <input type="text" placeholder="Nom du jingle" value={jingleForm.title} onChange={e => setJingleForm({...jingleForm, title: e.target.value})} required className="dash-input" />
-              <button type="submit" disabled={uploading} className="dash-btn dash-btn-primary">Ajouter</button>
+              <input type="text" placeholder={translate('radioManager.jingleName')} value={jingleForm.title} onChange={e => setJingleForm({...jingleForm, title: e.target.value})} required className="dash-input" />
+              <button type="submit" disabled={uploading} className="dash-btn dash-btn-primary">{translate('radioManager.add')}</button>
             </form>
           </div>
         </div>, document.body
@@ -1113,17 +1115,17 @@ export const RadioManagerPage: React.FC = () => {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={(e) => { if (e.target === e.currentTarget) setShowScheduleModal(false); }}>
           <div className="dash-card" style={{ padding: 24, width: '100%', maxWidth: 500 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 style={{ color: colors.textMain, margin: 0, fontSize: 18 }}>Nouveau Programme</h2>
+              <h2 style={{ color: colors.textMain, margin: 0, fontSize: 18 }}>{translate('radioManager.newProgramModal')}</h2>
               <button type="button" onClick={() => setShowScheduleModal(false)} style={{ background: 'transparent', border: 'none', color: colors.textMuted, cursor: 'pointer', fontSize: 18 }}>✕</button>
             </div>
             <form onSubmit={handleAddSchedule} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <input type="text" placeholder="Nom (ex: Morning Show)" value={scheduleForm.title} onChange={e => setScheduleForm({...scheduleForm, title: e.target.value})} required className="dash-input" />
+              <input type="text" placeholder={translate('radioManager.programName')} value={scheduleForm.title} onChange={e => setScheduleForm({...scheduleForm, title: e.target.value})} required className="dash-input" />
               <div style={{ display: 'flex', gap: 12 }}>
-                <div style={{ flex: 1 }}><label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>Début</label><input type="time" value={scheduleForm.start_time} onChange={e => setScheduleForm({...scheduleForm, start_time: e.target.value})} required className="dash-input" /></div>
-                <div style={{ flex: 1 }}><label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>Fin</label><input type="time" value={scheduleForm.end_time} onChange={e => setScheduleForm({...scheduleForm, end_time: e.target.value})} required className="dash-input" /></div>
+                <div style={{ flex: 1 }}><label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>{translate('radioManager.start')}</label><input type="time" value={scheduleForm.start_time} onChange={e => setScheduleForm({...scheduleForm, start_time: e.target.value})} required className="dash-input" /></div>
+                <div style={{ flex: 1 }}><label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>{translate('radioManager.end')}</label><input type="time" value={scheduleForm.end_time} onChange={e => setScheduleForm({...scheduleForm, end_time: e.target.value})} required className="dash-input" /></div>
               </div>
               <div>
-                <label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>Jours de diffusion</label>
+                <label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>{translate('radioManager.broadcastDays')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, i) => {
                     const dayNum = (i + 1).toString();
@@ -1133,13 +1135,13 @@ export const RadioManagerPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>Playlist</label>
+                <label style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, display: 'block' }}>{translate('radioManager.playlist')}</label>
                 <select value={scheduleForm.playlist_id} onChange={e => setScheduleForm({...scheduleForm, playlist_id: e.target.value})} required className="dash-input">
-                  <option value="">Sélectionner...</option>
+                  <option value="">{translate('radioManager.select')}</option>
                   {myPlaylists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
-              <button type="submit" disabled={uploading} className="dash-btn dash-btn-primary">Créer</button>
+              <button type="submit" disabled={uploading} className="dash-btn dash-btn-primary">{translate('radioManager.create')}</button>
             </form>
           </div>
         </div>, document.body

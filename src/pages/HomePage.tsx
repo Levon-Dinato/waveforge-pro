@@ -486,13 +486,6 @@ export const HomePage = () => {
         {/* 10. SECTION SERVICES ARTISTES */}
         <ArtistPromoSection />
 
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px 48px', textAlign: 'center' }}>
-          <Link to="/tools" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '16px 34px', background: colors.accent, color: '#000', borderRadius: 30, fontWeight: 800, fontSize: 15, textDecoration: 'none', boxShadow: `0 8px 24px ${colors.accent}40` }}>
-            Accéder à mes outils
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-          </Link>
-        </div>
-
       </div>
 
       {/* ✅ Le footer est désormais global (MainLayout) — supprimé ici pour éviter le doublon */}

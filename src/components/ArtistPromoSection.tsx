@@ -108,7 +108,7 @@ export const ArtistPromoSection: React.FC = () => {
             onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.05)'}
             onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
           >
-            {isPremium ? 'Accéder à mes outils 🚀' : 'Débloquer ces outils (Premium)'}
+            {isPremium ? 'Accéder à mes outils' : 'Débloquer ces outils (Premium)'}
           </button>
         </div>
 

@@ -358,7 +358,7 @@ export const ProfilePage: React.FC = () => {
         setProfile(profileData);
 
         const { data: tracksData } = await supabase.from('tracks').select('*').eq('user_id', id).or('is_private.is.null,is_private.eq.false').order('created_at', { ascending: false });
-        if (tracksData) setUserTracks(tracksData);
+        if (tracksData) setUserTracks(tracksData.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected'));
 
         const { data: playlistsData } = await supabase.from('playlists').select('*').eq('user_id', id).order('created_at', { ascending: false });
         if (playlistsData) setUserPlaylists(playlistsData);

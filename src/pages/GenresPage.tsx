@@ -49,7 +49,7 @@ export const GenresPage: React.FC = () => {
         if (error) throw error;
 
         if (data) {
-          setTracks(data as Track[]);
+          setTracks(data.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected') as Track[]);
           const uniqueGenres = Array.from(
             new Set(data.map((t: any) => (t.genre || 'Inconnu').trim()))
           ).sort() as string[];
@@ -66,7 +66,7 @@ export const GenresPage: React.FC = () => {
           .order('created_at', { ascending: false });
 
         if (radarData) {
-          setRadarTracks(radarData as Track[]);
+          setRadarTracks(radarData.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected') as Track[]);
           const uniqueRadarGenres = Array.from(
             new Set(radarData.map((t: any) => (t.genre || 'Inconnu').trim()))
           ).sort() as string[];

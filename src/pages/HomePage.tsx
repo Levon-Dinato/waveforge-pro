@@ -106,7 +106,7 @@ export const HomePage = () => {
               .order('created_at', { ascending: false })
               .limit(60);
               
-            if (tracksData) setTracks(tracksData as ExtendedTrack[]);
+            if (tracksData) setTracks(tracksData.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected') as ExtendedTrack[]);
           }
         }
       } catch (err) {

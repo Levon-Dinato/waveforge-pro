@@ -60,7 +60,7 @@ export const SearchPage: React.FC = () => {
           .order('created_at', { ascending: false });
 
         // ✅ Filtre côté client : exclut les jingles radio (is_jingle = true)
-        if (tracksData) setTracks(tracksData.filter((t: any) => !t.is_jingle && !t.is_private));
+        if (tracksData) setTracks(tracksData.filter((t: any) => !t.is_jingle && !t.is_private && t.status !== 'pending' && t.status !== 'rejected'));
 
         // 2. Chercher les artistes
         const { data: artistsData } = await supabase

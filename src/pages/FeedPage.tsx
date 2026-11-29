@@ -182,7 +182,7 @@ export const FeedPage: React.FC = () => {
         const { data: postsData } = await supabase.from('artist_posts').select('*, profiles:profile_id(username)').order('created_at', { ascending: false }).limit(20);
 
         const combined: FeedItem[] = [];
-        (tracksData || []).forEach((t) => combined.push({ type: 'track', data: t as Track, date: new Date(t.created_at) }));
+        (tracksData || []).filter((t: any) => t.status !== 'pending' && t.status !== 'rejected').forEach((t) => combined.push({ type: 'track', data: t as Track, date: new Date(t.created_at) }));
         (eventsData || []).forEach((e) => combined.push({ type: 'event', data: e as DbEvent, date: new Date(e.created_at || e.event_date) }));
         (postsData || []).forEach((p) => combined.push({
           type: 'post',
@@ -198,7 +198,7 @@ export const FeedPage: React.FC = () => {
         setFeedItems(combined);
 
         const { data: topData } = await supabase.from('tracks').select('*').or('is_jingle.is.null,is_jingle.eq.false').or('is_private.is.null,is_private.eq.false').order('likes_count', { ascending: false }).limit(5);
-        if (topData) setTopTracks(topData as Track[]);
+        if (topData) setTopTracks(topData.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected') as Track[]);
         if (eventsData) setUpcomingEvents(eventsData.slice(0, 3) as DbEvent[]);
 
         if (user) {

@@ -48,7 +48,7 @@ export const RadioListPage: React.FC = () => {
 
       const { data: tracks, error: trackError } = await supabase
         .from('tracks')
-        .select('user_id');
+        .select('user_id, status');
 
       if (trackError) {
         console.error("Erreur chargement tracks:", trackError);
@@ -58,7 +58,7 @@ export const RadioListPage: React.FC = () => {
 
       const trackCounts: Record<string, number> = {};
       if (tracks) {
-        tracks.forEach(t => {
+        tracks.filter(t => t.status !== 'pending' && t.status !== 'rejected').forEach(t => {
           if (t.user_id) {
             trackCounts[t.user_id] = (trackCounts[t.user_id] || 0) + 1;
           }

@@ -268,6 +268,8 @@ export const RadioLayout: React.FC = () => {
           if (mt) musicTracks = mt;
         }
 
+        musicTracks = musicTracks.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected');
+
         // 🔀 Anti-répétition : mélange déterministe quotidien (même ordre pour tous les auditeurs)
         if (profileData.radio_no_repeat_enabled && musicTracks.length > 1) {
           const daySeed = Math.floor(Date.now() / 86400000);

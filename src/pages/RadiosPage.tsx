@@ -106,7 +106,7 @@ export const RadioPage: React.FC = () => {
           } else {
             setActiveSchedule(null);
             const { data: tracksData } = await supabase.from('tracks').select('*').eq('user_id', profileData.id).eq('in_radio', true).order('created_at', { ascending: false });
-            if (tracksData) tracksToPlay = [...tracksData].sort(() => Math.random() - 0.5);
+            if (tracksData) tracksToPlay = [...tracksData.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected')].sort(() => Math.random() - 0.5);
           }
 
           startRadio(tracksToPlay, profileData.is_live || false, profileData.live_url || '');

@@ -44,6 +44,7 @@ export const SubmitPage: React.FC = () => {
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [duration, setDuration] = useState(0);
   const [isDownloadable, setIsDownloadable] = useState(true);
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<{ title: string; smartUrl: string | null } | null>(null);
 
@@ -119,6 +120,7 @@ export const SubmitPage: React.FC = () => {
     e.preventDefault();
     if (!user) { navigate('/auth'); return; }
     if (!audioFile) return alert('Sélectionne un fichier audio.');
+    if (!rightsConfirmed) return alert('Tu dois confirmer détenir les droits de ce titre.');
     if (!form.title || !form.artist) return alert('Le titre et l\u2019artiste sont obligatoires.');
 
     setSubmitting(true);
@@ -163,6 +165,8 @@ export const SubmitPage: React.FC = () => {
           duration,
           likes_count: 0,
           downloads: 0,
+          status: 'pending',
+          rights_confirmed_at: new Date().toISOString(),
         })
         .select()
         .single();
@@ -209,7 +213,7 @@ export const SubmitPage: React.FC = () => {
         <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 40, textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>🎵</div>
           <h1 style={{ fontSize: 26, fontWeight: 900, margin: '0 0 8px' }}>Son soumis !</h1>
-          <p style={{ color: colors.textMuted, margin: '0 0 28px' }}>« {done.title} » est maintenant dans le record pool ELEKTRAQ.</p>
+          <p style={{ color: colors.textMuted, margin: '0 0 28px' }}>« {done.title} » a bien été soumis. Il sera publié après validation par notre équipe.</p>
 
           {done.smartUrl ? (
             <div style={{ background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, marginBottom: 20 }}>
@@ -229,7 +233,7 @@ export const SubmitPage: React.FC = () => {
           )}
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={() => { setDone(null); setAudioFile(null); setCoverFile(null); setCoverPreview(null); setForm({ title: '', artist: profile?.username || '', genre: '', bpm: '', song_key: '', description: '', tags: '' }); setLinks({ spotify: '', apple: '', soundcloud: '', youtube: '', beatport: '' }); setDuration(0); }} style={{ padding: '12px 24px', background: 'transparent', border: `1px solid ${colors.border}`, color: colors.textMain, borderRadius: 10, fontWeight: 800, cursor: 'pointer' }}>
+            <button onClick={() => { setDone(null); setAudioFile(null); setCoverFile(null); setCoverPreview(null); setForm({ title: '', artist: profile?.username || '', genre: '', bpm: '', song_key: '', description: '', tags: '' }); setLinks({ spotify: '', apple: '', soundcloud: '', youtube: '', beatport: '' }); setDuration(0); setRightsConfirmed(false); }} style={{ padding: '12px 24px', background: 'transparent', border: `1px solid ${colors.border}`, color: colors.textMain, borderRadius: 10, fontWeight: 800, cursor: 'pointer' }}>
               Soumettre un autre son
             </button>
             <Link to="/nouveautes" style={{ padding: '12px 24px', background: colors.textMain, color: colors.bg, borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>
@@ -334,6 +338,11 @@ export const SubmitPage: React.FC = () => {
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
               <input type="checkbox" checked={isDownloadable} onChange={(e) => setIsDownloadable(e.target.checked)} style={{ width: 18, height: 18 }} />
               Autoriser le téléchargement par les DJs
+            </label>
+
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', color: rightsConfirmed ? colors.textMain : colors.textMuted }}>
+              <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ width: 18, height: 18 }} />
+              Je certifie détenir les droits (ou être autorisé) à diffuser ce titre et j'accepte les CGU. *
             </label>
           </div>
         </div>

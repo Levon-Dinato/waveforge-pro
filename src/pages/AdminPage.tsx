@@ -97,6 +97,15 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const setTrackStatus = async (trackId: string, status: 'approved' | 'rejected') => {
+    const { error } = await supabase.from('tracks').update({ status }).eq('id', trackId);
+    if (!error) {
+      setTracks(tracks.map(t => t.id === trackId ? { ...t, status } : t));
+    } else {
+      alert("Erreur : " + error.message);
+    }
+  };
+
   const filteredUsers = users.filter(u => u.username?.toLowerCase().includes(search.toLowerCase()));
   const filteredTracks = tracks.filter(t => t.title?.toLowerCase().includes(search.toLowerCase()) || t.artist?.toLowerCase().includes(search.toLowerCase()));
 
@@ -349,12 +358,22 @@ export const AdminPage: React.FC = () => {
                   <div style={{ flex: 1, minWidth: 200 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
                     <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>{t.artist} • {t.genre} • {t.bpm} BPM</div>
+                    <div style={{ marginTop: 4 }}>
+                      {t.status === 'pending' && <span style={{ fontSize: 10, fontWeight: 800, color: '#f59e0b', background: 'rgba(245,158,11,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>En attente</span>}
+                      {t.status === 'rejected' && <span style={{ fontSize: 10, fontWeight: 800, color: '#ef4444', background: 'rgba(239,68,68,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>Refusé</span>}
+                    </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
                     <div style={{ fontSize: 12, color: colors.textMuted, display: 'flex', gap: 12 }}>
                       <span>❤️ {t.likes_count || 0}</span>
                       <span>⬇️ {t.downloads || 0}</span>
                     </div>
+                    {t.status === 'pending' && (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button onClick={() => setTrackStatus(t.id, 'approved')} style={{ padding: '6px 12px', background: '#94c748', color: '#000', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>Approuver</button>
+                        <button onClick={() => setTrackStatus(t.id, 'rejected')} style={{ padding: '6px 12px', background: 'rgba(239,68,68,0.12)', border: '1px solid #ef4444', color: '#ef4444', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>Refuser</button>
+                      </div>
+                    )}
                     <button onClick={() => deleteTrack(t)} style={{ background: 'rgba(176, 176, 176, 0.1)', border: '1px solid rgba(176, 176, 176, 0.2)', color: '#b0b0b0', padding: '8px', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title="Supprimer">
                       {Icons.trash}
                     </button>

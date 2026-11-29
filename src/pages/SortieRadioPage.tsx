@@ -68,7 +68,7 @@ export const SortieRadioPage: React.FC = () => {
       .neq('is_jingle', true)
       .order('created_at', { ascending: false });
     if (!error && data) {
-      setTracks(data.map((t: any) => ({ ...t, peaks: Array.isArray(t.peaks) ? t.peaks : [], cover_url: t.cover_url || null, likes_count: t.likes_count || 0, purchase_url: t.purchase_url || null })));
+      setTracks(data.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected').map((t: any) => ({ ...t, peaks: Array.isArray(t.peaks) ? t.peaks : [], cover_url: t.cover_url || null, likes_count: t.likes_count || 0, purchase_url: t.purchase_url || null })));
     }
     setLoading(false);
   };

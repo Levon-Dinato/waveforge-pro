@@ -61,7 +61,7 @@ export const DiscoverPage: React.FC = () => {
         if (profilesError) console.error("Erreur profiles:", profilesError);
 
         // ✅ CORRECTION : On utilise des tableaux vides par défaut si les données sont null
-        const safeTracks = tracksData || [];
+        const safeTracks = (tracksData || []).filter((t: any) => t.status !== 'pending' && t.status !== 'rejected');
         const safeProfiles = profilesData || [];
 
         // Calcul des statistiques

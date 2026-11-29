@@ -62,13 +62,13 @@ export const GlobalSearch: React.FC = () => {
 
       try {
         const [tracksRes, artistsRes, playlistsRes] = await Promise.all([
-          supabase.from('tracks').select('id, title, artist, cover_url').or(`title.ilike.${searchTerm},artist.ilike.${searchTerm}`).limit(3),
+          supabase.from('tracks').select('id, title, artist, cover_url, status').or(`title.ilike.${searchTerm},artist.ilike.${searchTerm}`).limit(3),
           supabase.from('profiles').select('id, username, avatar_url').ilike('username', searchTerm).limit(3),
           supabase.from('playlists').select('id, name, user_id').ilike('name', searchTerm).limit(3)
         ]);
 
         setResults({
-          tracks: tracksRes.data || [],
+          tracks: (tracksRes.data || []).filter((t: any) => t.status !== 'pending' && t.status !== 'rejected'),
           artists: artistsRes.data || [],
           playlists: playlistsRes.data || []
         });

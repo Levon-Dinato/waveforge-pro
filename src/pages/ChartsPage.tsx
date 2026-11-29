@@ -137,7 +137,7 @@ export const ChartsPage: React.FC = () => {
             recentCounts[l.track_id] = (recentCounts[l.track_id] || 0) + 1;
           });
 
-          const sorted = [...(baseTracks || [])].sort((a: any, b: any) => {
+          const sorted = [...(baseTracks || []).filter((t: any) => t.status !== 'pending' && t.status !== 'rejected')].sort((a: any, b: any) => {
             const ra = recentCounts[a.id] || 0;
             const rb = recentCounts[b.id] || 0;
             if (rb !== ra) return rb - ra;
@@ -158,7 +158,7 @@ export const ChartsPage: React.FC = () => {
           if (error) {
             console.error("Erreur Supabase:", error);
           } else if (data) {
-            setTracks(data);
+            setTracks(data.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected'));
           }
         }
       } catch (err) {

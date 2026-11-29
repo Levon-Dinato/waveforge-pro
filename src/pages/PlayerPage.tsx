@@ -91,7 +91,7 @@ export const PlayerPage: React.FC = () => {
         const { data: jingles } = await supabase
           .from('tracks').select('*').eq('user_id', data.id).eq('in_radio', true).eq('is_jingle', true);
 
-        let musicTracks: any[] = rawTracks || [];
+        let musicTracks: any[] = (rawTracks || []).filter((t: any) => t.status !== 'pending' && t.status !== 'rejected');
         // 🔀 Anti-répétition : même mélange déterministe que la page radio
         if (data.radio_no_repeat_enabled && musicTracks.length > 1) {
           const daySeed = Math.floor(Date.now() / 86400000);

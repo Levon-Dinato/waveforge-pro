@@ -118,7 +118,7 @@ export const ArtistsPage: React.FC = () => {
             .in('user_id', userIds)
             .or('is_private.is.null,is_private.eq.false');
 
-          tracksData?.forEach((t: any) => {
+          tracksData?.filter((t: any) => t.status !== 'pending' && t.status !== 'rejected').forEach((t: any) => {
             if (t.user_id) {
               trackCounts[t.user_id] = (trackCounts[t.user_id] || 0) + 1;
             }

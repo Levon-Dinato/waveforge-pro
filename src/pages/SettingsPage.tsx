@@ -656,6 +656,8 @@ export const SettingsPage: React.FC = () => {
                           {track.is_jingle && <span style={{ fontSize: 9, background: 'rgba(176,176,176,0.2)', color: '#b0b0b0', padding: '2px 6px', borderRadius: 4 }}>JINGLE</span>}
                           {track.is_downloadable === false ? <span style={{ fontSize: 9, background: 'rgba(176,176,176,0.15)', color: '#b0b0b0', padding: '2px 6px', borderRadius: 4 }}>SANS DL</span> : <span style={{ fontSize: 9, background: 'rgba(176,176,176,0.15)', color: '#b0b0b0', padding: '2px 6px', borderRadius: 4 }}>TÉLÉCHARGEABLE</span>}
                           {track.purchase_url && <span style={{ fontSize: 9, background: 'rgba(251,191,36,0.15)', color: '#b0b0b0', padding: '2px 6px', borderRadius: 4 }}>PAYANT</span>}
+                          {track.status === 'pending' && <span style={{ fontSize: 9, background: 'rgba(245,158,11,0.15)', color: '#f59e0b', padding: '2px 6px', borderRadius: 4 }}>EN ATTENTE</span>}
+                          {track.status === 'rejected' && <span style={{ fontSize: 9, background: 'rgba(239,68,68,0.15)', color: '#ef4444', padding: '2px 6px', borderRadius: 4 }}>REFUSÉ</span>}
                         </div>
                         <div style={{ fontSize: 12, color: colors.textMuted }}>{track.genre || 'Inconnu'} • {track.bpm || 0} BPM</div>
                         <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2, display: 'flex', gap: 10 }}>

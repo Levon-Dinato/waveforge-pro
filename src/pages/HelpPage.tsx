@@ -69,6 +69,7 @@ export const HelpPage: React.FC = () => {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 40, 
+      filter: 'grayscale(100%)',
       background: colors.bg,
       minHeight: '100vh', 
       fontFamily: 'Inter, sans-serif', 

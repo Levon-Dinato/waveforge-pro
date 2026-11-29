@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://dropzone-dj.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/nouveautes</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/charts</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/artists</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/genres</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/radios</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/events</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/live</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/tv</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/premium</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/discover</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dropzone-dj.vercel.app/feed</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+</urlset>

@@ -34,9 +34,11 @@ export const ArtistToolkit: React.FC = () => {
   const [smartLinkData, setSmartLinkData] = useState({ 
     title: '', slug: '', coverUrl: '', spotify: '', apple: '', soundcloud: '', youtube: '' 
   });
-  const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '' });
+  const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '', releaseDate: '' });
   const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
   const [cardTemplate, setCardTemplate] = useState<'dark' | 'light'>('dark');
+  const [cardLayout, setCardLayout] = useState<'cover' | 'top'>('cover');
+  const [cardBadge, setCardBadge] = useState(false);
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
   // Pour stocker le lien généré
@@ -132,6 +134,9 @@ export const ArtistToolkit: React.FC = () => {
         artist: promoData.artistName,
         format: cardFormat,
         template: cardTemplate,
+        layout: cardLayout,
+        releaseDate: promoData.releaseDate,
+        badge: cardBadge,
       });
       const link = document.createElement('a');
       link.download = `elektraq-promo-${Date.now()}.png`;
@@ -296,6 +301,18 @@ export const ArtistToolkit: React.FC = () => {
                       <option value="light">Clair</option>
                     </select>
                   </div>
+
+                  <div style={{ width: '100%', display: 'flex', gap: 10 }}>
+                    <select value={cardLayout} onChange={e => setCardLayout(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                      <option value="cover">Image plein fond</option>
+                      <option value="top">Image en haut</option>
+                    </select>
+                    <input type="text" placeholder="Date de sortie (ex: 12/2026)" value={promoData.releaseDate} onChange={e => setPromoData({...promoData, releaseDate: e.target.value})} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.textMain, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={cardBadge} onChange={e => setCardBadge(e.target.checked)} style={{ width: 16, height: 16 }} />
+                    Ajouter le badge « Nouveauté »
+                  </label>
 
                   <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <input type="text" placeholder="Titre du son" value={promoData.title} onChange={e => setPromoData({...promoData, title: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />

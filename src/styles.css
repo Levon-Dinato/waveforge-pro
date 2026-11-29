@@ -2,12 +2,6 @@
    OPTIMISATIONS PERFORMANCE MOBILE
    ========================================= */
 
-/* Mode pro minimaliste : miniatures en niveaux de gris */
-img,
-[style*="url("] {
-  filter: grayscale(100%);
-}
-
 html, body {
   overflow-x: hidden !important;
   max-width: 100vw;

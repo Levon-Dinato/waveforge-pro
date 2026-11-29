@@ -26,7 +26,7 @@ export const ArtistPromoSection: React.FC = () => {
     border: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
     textMain: isDark ? '#ffffff' : '#1a1a1a',
     textMuted: isDark ? 'rgba(255,255,255,0.5)' : '#666666',
-    accent: '#ffffff'
+    accent: isDark ? '#ffffff' : '#111111'
   };
 
   // ✅ J'AI AJOUTÉ UN LIEN (mailto) SUR LA CARTE SUPPORT PRO
@@ -97,7 +97,7 @@ export const ArtistPromoSection: React.FC = () => {
             style={{ 
               padding: '14px 32px', 
               background: colors.accent, 
-              color: '#000', 
+              color: isDark ? '#000' : '#ffffff', 
               border: 'none', 
               borderRadius: 8, 
               fontSize: 15, 

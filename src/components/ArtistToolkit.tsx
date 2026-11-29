@@ -36,7 +36,7 @@ export const ArtistToolkit: React.FC = () => {
   });
   const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '', releaseDate: '' });
   const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
-  const [cardMood, setCardMood] = useState<'mono' | 'neon' | 'pastel' | 'warm' | 'cool'>('mono');
+  const [cardMood, setCardMood] = useState<'minimal' | 'electro' | 'hiphop' | 'jazz' | 'rock' | 'pop' | 'rnb' | 'chill'>('minimal');
   const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
@@ -313,11 +313,14 @@ export const ArtistToolkit: React.FC = () => {
                       <option value="story">Story (1080×1920)</option>
                     </select>
                     <select value={cardMood} onChange={e => setCardMood(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="mono">Minimal</option>
-                      <option value="neon">Néon</option>
-                      <option value="pastel">Pastel</option>
-                      <option value="warm">Chaud</option>
-                      <option value="cool">Froid</option>
+                      <option value="minimal">Minimal</option>
+                      <option value="electro">Électro</option>
+                      <option value="hiphop">Hip Hop</option>
+                      <option value="jazz">Jazz / Soul</option>
+                      <option value="rock">Rock / Indie</option>
+                      <option value="pop">Pop</option>
+                      <option value="rnb">R&B</option>
+                      <option value="chill">Chill / Ambient</option>
                     </select>
                   </div>
 

@@ -44,7 +44,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 export type PromoDesign = 'cover' | 'split' | 'minimal' | 'accent';
-export type PromoMood = 'mono' | 'neon' | 'pastel' | 'warm' | 'cool';
+export type PromoMood = 'minimal' | 'electro' | 'hiphop' | 'jazz' | 'rock' | 'pop' | 'rnb' | 'chill';
 
 interface MoodDef {
   colors: [string, string, string];
@@ -53,11 +53,14 @@ interface MoodDef {
 }
 
 const MOODS: Record<PromoMood, MoodDef> = {
-  mono:   { colors: ['#0a0a0a', '#1a1a1a', '#0a0a0a'], light: true,  accent: '#94c748' },
-  neon:   { colors: ['#0f172a', '#1e1b4b', '#164e63'], light: true,  accent: '#22d3ee' },
-  pastel: { colors: ['#fce7f3', '#e0e7ff', '#e0f2fe'], light: false, accent: '#db2777' },
-  warm:   { colors: ['#450a0a', '#9a3412', '#f59e0b'], light: true,  accent: '#fbbf24' },
-  cool:   { colors: ['#082f49', '#0369a1', '#06b6d4'], light: true,  accent: '#7dd3fc' },
+  minimal: { colors: ['#0a0a0a', '#1a1a1a', '#0a0a0a'], light: true,  accent: '#94c748' },
+  electro: { colors: ['#0f172a', '#312e81', '#06b6d4'], light: true,  accent: '#22d3ee' },
+  hiphop:  { colors: ['#111111', '#1c1917', '#78350f'], light: true,  accent: '#f59e0b' },
+  jazz:    { colors: ['#1c1917', '#44403c', '#57534e'], light: true,  accent: '#d6a55a' },
+  rock:    { colors: ['#18181b', '#3f3f46', '#7f1d1d'], light: true,  accent: '#ef4444' },
+  pop:     { colors: ['#4c1d95', '#a21caf', '#db2777'], light: true,  accent: '#f472b6' },
+  rnb:     { colors: ['#2e1065', '#581c87', '#9a3412'], light: true,  accent: '#c084fc' },
+  chill:   { colors: ['#dbeafe', '#bfdbfe', '#93c5fd'], light: false, accent: '#1d4ed8' },
 };
 
 export interface PromoCardOptions {

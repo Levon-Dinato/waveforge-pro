@@ -9,10 +9,10 @@ import { PayPalButton } from '../components/PayPalButton';
 const FEATURES = [
   { icon: '✨', title: 'Page Premium', desc: 'Une page artiste personnalisable à ton image, avec modules, galerie et agenda.' },
   { icon: '🎛️', title: 'Mastering', desc: 'Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.' },
-  { icon: '📻', title: 'Radio ELEKTRAQ', desc: 'Lance ta propre radio en direct, avec programmation et jingles.' },
+  { icon: '📻', title: 'Ta Radio', desc: 'Lance ta propre radio en direct, avec programmation et jingles.' },
   { icon: '🔗', title: 'Smart Link', desc: 'Regroupe Spotify, Apple Music et ELEKTRAQ dans un seul lien.' },
   { icon: '📊', title: 'Statistiques', desc: 'Suis tes écoutes, téléchargements et revenus en temps réel.' },
-  { icon: '🎬', title: 'IA Vidéos', desc: 'Transforme tes musiques en clips vidéo époustouflants.' },
+  { icon: '🎨', title: 'Cartes Promo', desc: 'Génère des visuels et pochettes prêts à poster (avec IA).' },
 ];
 
 export const PremiumLandingPage: React.FC = () => {
@@ -38,7 +38,7 @@ export const PremiumLandingPage: React.FC = () => {
     <div style={{ minHeight: '100vh', background: c.bg, color: c.textMain, fontFamily: 'Inter, sans-serif', position: 'relative', overflow: 'hidden', transition: 'background 0.3s ease, color 0.3s ease' }}>
       <Helmet>
         <title>ELEKTRAQ Premium — 9,99 €/mois</title>
-        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, IA vidéos et plus. 9,99 €/mois ou 99 €/an." />
+        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, cartes promo et plus. 9,99 €/mois ou 99 €/an." />
       </Helmet>
 
       {/* Halo de fond subtil */}
@@ -101,7 +101,7 @@ export const PremiumLandingPage: React.FC = () => {
             <div style={{ fontSize: 14, color: c.textMuted, marginBottom: 32 }}>{billing === 'monthly' ? 'Sans engagement. Résiliable à tout moment.' : 'Soit 8,25 € / mois. 2 mois offerts.'}</div>
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {['Page artiste Premium personnalisable', 'Mastering audio pro', 'Radio ELEKTRAQ en direct', 'Smart Link & statistiques', 'IA Vidéos', 'Support prioritaire'].map((item) => (
+              {['Page artiste Premium personnalisable', 'Mastering audio pro', 'Ta radio en direct', 'Smart Link & statistiques', 'Cartes Promo', 'Support prioritaire'].map((item) => (
                 <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14.5, color: c.textMain }}>
                   <span style={{ color: gold, fontWeight: 900, flexShrink: 0 }}>✓</span> {item}
                 </li>

@@ -103,7 +103,12 @@ export const PremiumLandingPage: React.FC = () => {
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 12 }}>
               {['Page artiste Premium personnalisable', 'Mastering audio pro', 'Ta radio en direct', 'Smart Link & statistiques', 'Cartes Promo', 'Support prioritaire'].map((item) => (
                 <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14.5, color: c.textMain }}>
-                  <span style={{ color: gold, fontWeight: 900, flexShrink: 0 }}>✓</span> {item}
+                  <span style={{ color: gold, fontWeight: 900, flexShrink: 0 }}>✓</span>
+                  {item === 'Support prioritaire' ? (
+                    <a href="mailto:djcontrolradiotv1@gmail.com" style={{ color: c.textMain, textDecoration: 'underline' }}>Support prioritaire</a>
+                  ) : (
+                    item
+                  )}
                 </li>
               ))}
             </ul>

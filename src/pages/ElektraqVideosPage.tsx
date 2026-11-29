@@ -58,7 +58,7 @@ export const ElektraqVideosPage: React.FC = () => {
                 <a href="/settings" style="display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(90deg, #b0b0b0, #ffffff); color: #000; padding: 18px 40px; border-radius: 8px; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; box-shadow: 0 8px 20px rgba(255,255,255,0.3); transition: all 0.2s; border: none; cursor: pointer;">
                   Devenir Premium <span style="font-size: 20px;">→</span>
                 </a>
-                <p style="color: #b0b0b0; font-size: 14px; margin-top: 20px;">À partir de <b style="color: #ffffff; font-size: 18px;">30 € / an</b> — Moins de 2,50 € par mois.</p>
+                <p style="color: #b0b0b0; font-size: 14px; margin-top: 20px;">À partir de <b style="color: #ffffff; font-size: 18px;">9,99 € / mois</b> — sans engagement.</p>
               </div>
             </div>
           `;

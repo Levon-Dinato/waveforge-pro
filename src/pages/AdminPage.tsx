@@ -122,7 +122,7 @@ export const AdminPage: React.FC = () => {
     : [];
 
   const premiumCount = users.filter(u => u.is_premium).length;
-  const revenueEstimation = premiumCount * 30;
+  const revenueEstimation = premiumCount * 99;
 
   if (!isAdmin) {
     return (
@@ -217,7 +217,7 @@ export const AdminPage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
               <StatsCard title="Total Artistes" value={users.length} icon={Icons.users} color="#ffffff" />
               <StatsCard title="Membres Premium" value={premiumCount} icon={Icons.star} color="#b0b0b0" />
-              <StatsCard title="Revenu Est. (30€/an)" value={`${revenueEstimation} €`} icon={Icons.chart} color="#b0b0b0" />
+              <StatsCard title="Revenu Est. (99€/an)" value={`${revenueEstimation} €`} icon={Icons.chart} color="#b0b0b0" />
               <StatsCard title="Total Sons" value={tracks.length} icon={Icons.music} color="#b0b0b0" />
             </div>
           )}

@@ -1,5 +1,5 @@
 // src/pages/PremiumLandingPage.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,6 +20,7 @@ export const PremiumLandingPage: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const isPremium = profile?.is_premium;
+  const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
 
   const c = {
     bg: isDark ? '#05050a' : '#f5f5f7',
@@ -36,8 +37,8 @@ export const PremiumLandingPage: React.FC = () => {
   return (
     <div style={{ minHeight: '100vh', background: c.bg, color: c.textMain, fontFamily: 'Inter, sans-serif', position: 'relative', overflow: 'hidden', transition: 'background 0.3s ease, color 0.3s ease' }}>
       <Helmet>
-        <title>ELEKTRAQ Premium — 30 €/an</title>
-        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, IA vidéos et plus. 30 €/an." />
+        <title>ELEKTRAQ Premium — 9,99 €/mois</title>
+        <meta name="description" content="Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, IA vidéos et plus. 9,99 €/mois ou 99 €/an." />
       </Helmet>
 
       {/* Halo de fond subtil */}
@@ -83,12 +84,21 @@ export const PremiumLandingPage: React.FC = () => {
         {/* ===== TARIF ===== */}
         <div style={{ maxWidth: 520, margin: '0 auto' }}>
           <div style={{ background: c.cardBg, border: `1px solid ${c.cardBorder}`, borderRadius: 24, padding: 40, textAlign: 'center', backdropFilter: 'blur(20px)' }}>
-            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: c.textSoft, marginBottom: 16 }}>Abonnement annuel</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
-              <span style={{ fontSize: 52, fontWeight: 900, letterSpacing: '-0.03em', color: gold }}>30 €</span>
-              <span style={{ fontSize: 16, color: c.textMuted, fontWeight: 600 }}>/ an</span>
+            <div style={{ display: 'flex', gap: 8, background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 12, padding: 4, marginBottom: 28 }}>
+              <button onClick={() => setBilling('monthly')} style={{ flex: 1, padding: '12px 16px', borderRadius: 10, border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: 14, background: billing === 'monthly' ? (isDark ? '#ffffff' : '#111111') : 'transparent', color: billing === 'monthly' ? (isDark ? '#000' : '#fff') : c.textMuted }}>
+                Mensuel
+              </button>
+              <button onClick={() => setBilling('annual')} style={{ flex: 1, padding: '12px 16px', borderRadius: 10, border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: 14, background: billing === 'annual' ? (isDark ? '#ffffff' : '#111111') : 'transparent', color: billing === 'annual' ? (isDark ? '#000' : '#fff') : c.textMuted }}>
+                Annuel <span style={{ color: gold, fontSize: 12 }}>· 2 mois offerts</span>
+              </button>
             </div>
-            <div style={{ fontSize: 14, color: c.textMuted, marginBottom: 32 }}>Soit 2,50 € / mois. Sans engagement.</div>
+
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: c.textSoft, marginBottom: 16 }}>Abonnement {billing === 'monthly' ? 'mensuel' : 'annuel'}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
+              <span style={{ fontSize: 52, fontWeight: 900, letterSpacing: '-0.03em', color: gold }}>{billing === 'monthly' ? '9,99 €' : '99 €'}</span>
+              <span style={{ fontSize: 16, color: c.textMuted, fontWeight: 600 }}>/ {billing === 'monthly' ? 'mois' : 'an'}</span>
+            </div>
+            <div style={{ fontSize: 14, color: c.textMuted, marginBottom: 32 }}>{billing === 'monthly' ? 'Sans engagement. Résiliable à tout moment.' : 'Soit 8,25 € / mois. 2 mois offerts.'}</div>
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 12 }}>
               {['Page artiste Premium personnalisable', 'Mastering audio pro', 'Radio ELEKTRAQ en direct', 'Smart Link & statistiques', 'IA Vidéos', 'Support prioritaire'].map((item) => (
@@ -103,7 +113,7 @@ export const PremiumLandingPage: React.FC = () => {
                 Tu es déjà Premium — Accéder à mon espace →
               </Link>
             ) : user ? (
-              <PayPalButton />
+              <PayPalButton planId={billing === 'monthly' ? 'P-5T253771V6341401MNMGI4JY' : 'P-8LV43296D74509202NMGI4JY'} planLabel={billing === 'monthly' ? 'mensuel' : 'annuel'} />
             ) : (
               <Link to="/auth" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '16px 32px', background: isDark ? '#ffffff' : '#111111', color: isDark ? '#000' : '#fff', borderRadius: 12, fontWeight: 800, fontSize: 15, textDecoration: 'none', transition: 'transform 0.2s' }} onMouseEnter={(e) => (e.currentTarget as HTMLAnchorElement).style.transform = 'scale(1.02)'} onMouseLeave={(e) => (e.currentTarget as HTMLAnchorElement).style.transform = 'scale(1)'}>
                 Créer un compte pour commencer →

@@ -397,8 +397,8 @@ export const SettingsPage: React.FC = () => {
           <h1 style={{ fontSize: 32, fontWeight: 900, marginBottom: 16 }}>{t('settings.premium_title')}</h1>
           <p style={{ color: colors.textMuted, fontSize: 16, lineHeight: 1.6, marginBottom: 30 }}>La personnalisation de votre page et la gestion de votre musique sont réservées aux membres <strong>Premium</strong>.</p>
           <div style={{ background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.3)', borderRadius: 12, padding: '16px', marginBottom: 24 }}>
-            <div style={{ fontSize: 26, fontWeight: 900, color: '#ffffff', marginBottom: 4 }}>30 € / an</div>
-            <div style={{ fontSize: 14, color: colors.textMain, fontWeight: 600 }}>Abonnement annuel ELEKTRAQ Premium</div>
+            <div style={{ fontSize: 26, fontWeight: 900, color: '#ffffff', marginBottom: 4 }}>9,99 € / mois</div>
+            <div style={{ fontSize: 14, color: colors.textMain, fontWeight: 600 }}>Abonnement mensuel ELEKTRAQ Premium</div>
           </div>
           <div style={{ background: '#fff', borderRadius: 8, padding: '10px', display: 'inline-block', minWidth: '250px' }}><PayPalButton /></div>
         </div>

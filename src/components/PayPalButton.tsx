@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-export const PayPalButton: React.FC = () => {
+export const PayPalButton: React.FC<{ planId?: string; planLabel?: string }> = ({ planId = 'P-5T253771V6341401MNMGI4JY', planLabel = 'mensuel' }) => {
   const paypalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,12 +26,12 @@ export const PayPalButton: React.FC = () => {
             },
             createSubscription: function(data: any, actions: any) {
               return actions.subscription.create({
-                plan_id: 'P-6S823680KU642853FNLOLY7A' // Ton Plan ID annuel
+                plan_id: planId
               });
             },
             onApprove: function(data: any, actions: any) {
               // ✅ Message de succès clair
-              alert(`Félicitations ! Votre abonnement Premium de 1 an est activé.\n\nID d'abonnement : ${data.subscriptionID}\n\nVotre accès sera débloqué très prochainement.`);
+              alert(`Félicitations ! Votre abonnement Premium (${planLabel}) est activé.\n\nID d'abonnement : ${data.subscriptionID}\n\nVotre accès sera débloqué très prochainement.`);
               
               // 💡 Recharge la page pour que l'utilisateur voie son espace (une fois validé manuellement par toi)
               window.location.reload();
@@ -44,7 +44,7 @@ export const PayPalButton: React.FC = () => {
     }, 500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [planId, planLabel]);
 
   return (
     <div 

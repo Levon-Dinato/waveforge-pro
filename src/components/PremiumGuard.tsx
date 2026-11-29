@@ -64,7 +64,7 @@ export const PremiumGuard: React.FC<{ children: React.ReactNode }> = ({ children
             Devenir Premium →
           </Link>
 
-          <p style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)', fontSize: 13, marginTop: 20 }}>À partir de <strong style={{ color: isDark ? '#ffffff' : '#111111' }}>30 € / an</strong> — sans engagement</p>
+          <p style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)', fontSize: 13, marginTop: 20 }}>À partir de <strong style={{ color: isDark ? '#ffffff' : '#111111' }}>9,99 € / mois</strong> — sans engagement</p>
         </div>
       </div>
     );

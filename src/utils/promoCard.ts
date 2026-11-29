@@ -123,6 +123,10 @@ export interface PromoCardOptions {
   releaseDate?: string;
   badge?: boolean;
   font?: PromoFont;
+  hideBrand?: boolean;
+  titleColor?: string;
+  artistColor?: string;
+  badgeColor?: string;
 }
 
 export async function generatePromoCard(opts: PromoCardOptions): Promise<string> {
@@ -140,6 +144,9 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   const fg = m.light ? '#ffffff' : '#111111';
   const muted = m.light ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.6)';
   const accent = m.accent;
+  const titleCol = opts.titleColor || fg;
+  const artistCol = opts.artistColor || accent;
+  const badgeCol = opts.badgeColor || accent;
 
   // Fond dégradé selon l'ambiance
   const bgGrad = ctx.createLinearGradient(0, 0, w, h);
@@ -235,7 +242,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
 
   // Badge NOUVEAUTÉ
   if (opts.badge) {
-    ctx.fillStyle = accent;
+    ctx.fillStyle = badgeCol;
     roundRect(ctx, 40, 40, 300, 72, 16);
     ctx.fill();
     ctx.fillStyle = '#000';
@@ -250,14 +257,14 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   if (centerText) {
     ctx.textAlign = 'center';
     const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
-    ctx.fillStyle = fg;
+    ctx.fillStyle = titleCol;
     ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
     for (const line of titleLines) {
       ctx.fillText(line, w / 2, y);
       y += 88;
     }
-    ctx.fillStyle = accent;
+    ctx.fillStyle = artistCol;
     ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
     ctx.fillText(opts.artist || 'Artiste', w / 2, y);
     y += 64;
@@ -267,20 +274,22 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       ctx.fillText('Sortie : ' + opts.releaseDate, w / 2, y);
       y += 56;
     }
-    ctx.fillStyle = muted;
-    ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
-    ctx.fillText('ELEKTRAQ', w / 2, h - 48);
+    if (!opts.hideBrand) {
+      ctx.fillStyle = muted;
+      ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
+      ctx.fillText('ELEKTRAQ', w / 2, h - 48);
+    }
   } else {
     ctx.textAlign = 'left';
     const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
-    ctx.fillStyle = fg;
+    ctx.fillStyle = titleCol;
     ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
     for (const line of titleLines) {
       ctx.fillText(line, pad, y);
       y += 88;
     }
-    ctx.fillStyle = accent;
+    ctx.fillStyle = artistCol;
     ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
     ctx.fillText(opts.artist || 'Artiste', pad, y);
     y += 64;
@@ -290,9 +299,11 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       ctx.fillText('Sortie : ' + opts.releaseDate, pad, y);
       y += 56;
     }
-    ctx.fillStyle = muted;
-    ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
-    ctx.fillText('ELEKTRAQ', pad, h - 48);
+    if (!opts.hideBrand) {
+      ctx.fillStyle = muted;
+      ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
+      ctx.fillText('ELEKTRAQ', pad, h - 48);
+    }
   }
 
   return canvas.toDataURL('image/png');

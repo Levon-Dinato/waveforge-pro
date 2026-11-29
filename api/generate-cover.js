@@ -12,10 +12,11 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'IA non configurée (REPLICATE_API_TOKEN manquante)' });
   }
 
-  const { prompt } = req.body || {};
+  const { prompt, aspect_ratio } = req.body || {};
   if (!prompt || !prompt.trim()) {
     return res.status(400).json({ error: 'Prompt manquant' });
   }
+  const aspect = aspect_ratio === '9:16' ? '9:16' : '1:1';
 
   try {
     // 1) Lancer la génération (flux-schnell : rapide et économique)
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         input: {
           prompt: prompt.trim(),
-          aspect_ratio: '1:1',
+          aspect_ratio: aspect,
           output_format: 'png',
         },
       }),

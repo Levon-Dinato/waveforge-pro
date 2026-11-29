@@ -44,6 +44,10 @@ export const ArtistToolkit: React.FC = () => {
   const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
   const [cardFont, setCardFont] = useState<PromoFont>('inter');
+  const [cardHideBrand, setCardHideBrand] = useState(false);
+  const [titleColor, setTitleColor] = useState('');
+  const [artistColor, setArtistColor] = useState('');
+  const [badgeColor, setBadgeColor] = useState('');
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
   // Pour stocker le lien généré
@@ -143,6 +147,10 @@ export const ArtistToolkit: React.FC = () => {
         releaseDate: promoData.releaseDate,
         badge: cardBadge,
         font: cardFont,
+        hideBrand: cardHideBrand,
+        titleColor: titleColor,
+        artistColor: artistColor,
+        badgeColor: badgeColor,
       });
       const link = document.createElement('a');
       link.download = `elektraq-promo-${Date.now()}.png`;
@@ -174,11 +182,12 @@ export const ArtistToolkit: React.FC = () => {
       const res = await fetch('/api/generate-cover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: aiPrompt }),
+        body: JSON.stringify({ prompt: aiPrompt, aspect_ratio: cardFormat === 'story' ? '9:16' : '1:1' }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur');
       setAiImageUrl(data.imageUrl);
+      setPromoData((prev) => ({ ...prev, coverUrl: data.imageUrl }));
     } catch (err: any) {
       alert('Erreur : ' + (err.message || 'IA non configurée'));
     } finally {
@@ -201,6 +210,10 @@ export const ArtistToolkit: React.FC = () => {
           releaseDate: promoData.releaseDate,
           badge: cardBadge,
           font: cardFont,
+          hideBrand: cardHideBrand,
+          titleColor: titleColor,
+          artistColor: artistColor,
+          badgeColor: badgeColor,
         });
         if (!cancelled) setPreviewUrl(url);
       } catch {
@@ -208,7 +221,7 @@ export const ArtistToolkit: React.FC = () => {
       }
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge, cardFont]);
+  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge, cardFont, cardHideBrand, titleColor, artistColor, badgeColor]);
 
   // --- PITCH SUBMIT ---
   const handlePitchSubmit = async (e: React.FormEvent) => {
@@ -345,13 +358,7 @@ export const ArtistToolkit: React.FC = () => {
                     ) : (
                       <div style={{ aspectRatio: cardFormat === 'story' ? '9/16' : '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Aperçu</div>
                     )}
-                    {aiImageUrl && (
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>Image IA</div>
-                        <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}`, display: 'block' }} />
-                        <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
-                      </div>
-                    )}
+
                   </div>
 
                   {/* Contrôles (droite) */}
@@ -433,6 +440,30 @@ export const ArtistToolkit: React.FC = () => {
                         <input type="checkbox" checked={cardBadge} onChange={e => setCardBadge(e.target.checked)} style={{ width: 16, height: 16 }} />
                         Ajouter le badge « Nouveauté »
                       </label>
+                      <div style={{ paddingTop: 4 }}>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: '#94c748', marginBottom: 10, textTransform: 'uppercase', letterSpacing: 1 }}>Couleurs & logo</div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+                          <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Titre</label>
+                            <input type="color" value={titleColor} onChange={e => setTitleColor(e.target.value)} style={{ width: '100%', height: 34, padding: 2, border: `1px solid ${colors.border}`, borderRadius: 8, background: colors.inputBg, cursor: 'pointer' }} />
+                            <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>{titleColor || 'Auto'}</div>
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Artiste</label>
+                            <input type="color" value={artistColor} onChange={e => setArtistColor(e.target.value)} style={{ width: '100%', height: 34, padding: 2, border: `1px solid ${colors.border}`, borderRadius: 8, background: colors.inputBg, cursor: 'pointer' }} />
+                            <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>{artistColor || 'Auto'}</div>
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Badge</label>
+                            <input type="color" value={badgeColor} onChange={e => setBadgeColor(e.target.value)} style={{ width: '100%', height: 34, padding: 2, border: `1px solid ${colors.border}`, borderRadius: 8, background: colors.inputBg, cursor: 'pointer' }} />
+                            <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>{badgeColor || 'Auto'}</div>
+                          </div>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.textMain, cursor: 'pointer', marginTop: 12 }}>
+                          <input type="checkbox" checked={!cardHideBrand} onChange={e => setCardHideBrand(!e.target.checked)} style={{ width: 16, height: 16 }} />
+                          Afficher le logo ELEKTRAQ
+                        </label>
+                      </div>
                     </div>
 
                     <div style={{ padding: 16, background: 'rgba(148,199,72,0.08)', border: '1px solid rgba(148,199,72,0.35)', borderRadius: 12, marginBottom: 16 }}>
@@ -440,6 +471,13 @@ export const ArtistToolkit: React.FC = () => {
                       <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Décris ta pochette</label>
                       <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={4} placeholder="Ex: pochette électro néon, ambiance futuriste" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
                       <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 14, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%', fontSize: 14 }}>{aiGenerating ? 'Génération en cours…' : 'Générer par IA'}</button>
+                      {aiImageUrl && (
+                        <div style={{ marginTop: 10, fontSize: 12, color: colors.textMuted, lineHeight: 1.5 }}>
+                          <span style={{ color: '#94c748', fontWeight: 800 }}>✓ </span>
+                          Image générée et appliquée comme pochette.{' '}
+                          <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ color: '#94c748', fontWeight: 700 }}>Télécharger l'original</a>
+                        </div>
+                      )}
                     </div>
 
                     <button onClick={handleGenerateCard} style={{ width: '100%', padding: 16, background: colors.textMain, color: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG (sans IA)'}</button>

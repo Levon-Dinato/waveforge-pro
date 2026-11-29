@@ -2,6 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { ArtistToolkit } from '../components/ArtistToolkit';
 
 const TOOLS = [
   {
@@ -120,6 +121,8 @@ export const ToolsPage: React.FC = () => {
           </Link>
         ))}
       </div>
+
+      <ArtistToolkit />
 
       {/* Petit effet hover pour le texte "Lancer l'outil" */}
       <style>{`

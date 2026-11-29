@@ -3,7 +3,8 @@
    ========================================= */
 
 /* Mode pro minimaliste : miniatures en niveaux de gris */
-img {
+img,
+[style*="background-image"] {
   filter: grayscale(100%);
 }
 

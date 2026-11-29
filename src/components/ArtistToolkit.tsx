@@ -150,6 +150,16 @@ export const ArtistToolkit: React.FC = () => {
     }
   };
 
+  const handleCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPromoData((prev) => ({ ...prev, coverUrl: reader.result as string }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   useEffect(() => {
     if (activeModal !== 'promo') return;
     let cancelled = false;
@@ -341,7 +351,12 @@ export const ArtistToolkit: React.FC = () => {
                   <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <input type="text" placeholder="Titre du son" value={promoData.title} onChange={e => setPromoData({...promoData, title: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                     <input type="text" placeholder="Nom de l'artiste" value={promoData.artistName} onChange={e => setPromoData({...promoData, artistName: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
-                    <input type="url" placeholder="URL de la cover (optionnel)" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: colors.inputBg, border: `1px dashed ${colors.border}`, borderRadius: 8, color: colors.textMuted, cursor: 'pointer', fontSize: 13 }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Importer une cover depuis ton PC
+                      <input type="file" accept="image/*" onChange={handleCoverFile} style={{ display: 'none' }} />
+                    </label>
+                    <input type="url" placeholder="…ou colle l'URL de la cover" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                     <button onClick={handleGenerateCard} style={{ marginTop: 10, padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
                   </div>
                 </div>

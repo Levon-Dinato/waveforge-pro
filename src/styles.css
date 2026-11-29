@@ -4,7 +4,7 @@
 
 /* Mode pro minimaliste : miniatures en niveaux de gris */
 img,
-[style*="background-image"] {
+[style*="url("] {
   filter: grayscale(100%);
 }
 

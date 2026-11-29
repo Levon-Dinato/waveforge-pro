@@ -2,6 +2,11 @@
    OPTIMISATIONS PERFORMANCE MOBILE
    ========================================= */
 
+/* Mode pro minimaliste : emojis en version texte (monochrome) */
+html {
+  font-variant-emoji: text;
+}
+
 html, body {
   overflow-x: hidden !important;
   max-width: 100vw;

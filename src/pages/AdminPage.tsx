@@ -101,6 +101,13 @@ export const AdminPage: React.FC = () => {
     const { error } = await supabase.from('tracks').update({ status }).eq('id', trackId);
     if (!error) {
       setTracks(tracks.map(t => t.id === trackId ? { ...t, status } : t));
+      const track = tracks.find(t => t.id === trackId);
+      if (track?.user_id) {
+        const message = status === 'approved'
+          ? `✅ Ton titre « ${track.title} » a été approuvé et est maintenant publié.`
+          : `❌ Ton titre « ${track.title} » a été refusé par la modération.`;
+        await supabase.from('notifications').insert({ user_id: track.user_id, type: 'moderation', message, track_id: trackId });
+      }
     } else {
       alert("Erreur : " + error.message);
     }

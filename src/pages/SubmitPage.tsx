@@ -64,6 +64,17 @@ export const SubmitPage: React.FC = () => {
   const handleAudioFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const MAX_SIZE = 60 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      alert('Fichier trop volumineux (60 Mo maximum).');
+      e.target.value = '';
+      return;
+    }
+    if (!/\.(mp3|wav|flac|m4a|aac|ogg)$/i.test(file.name)) {
+      alert('Format non supporté (MP3, WAV, FLAC, M4A, AAC, OGG).');
+      e.target.value = '';
+      return;
+    }
     setAudioFile(file);
 
     const nameNoExt = file.name.replace(/\.[^/.]+$/, '');

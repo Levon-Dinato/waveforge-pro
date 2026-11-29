@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
 import { usePlayer } from '../contexts/PlayerContext';
 import { GlobalPlayer } from '../components/GlobalPlayer';
 import { GlobalSearch } from '../components/GlobalSearch'; 
@@ -80,6 +81,9 @@ export const MainLayout: React.FC = () => {
   const topBarRef = useRef<HTMLDivElement>(null);
   const navInnerRef = useRef<HTMLDivElement>(null);
   const [navLeftOffset, setNavLeftOffset] = useState(24);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const colors = {
     bg: isDark ? '#0a0a0a' : '#ffffff',
@@ -94,6 +98,27 @@ export const MainLayout: React.FC = () => {
 
   useEffect(() => { setMobileMenuOpen(false); }, [location.pathname]);
   useEffect(() => { if (user?.id) refreshProfile(); }, [user?.id, refreshProfile]);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchNotifications = async () => {
+      const { data } = await supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
+      if (data) {
+        setNotifications(data);
+        setUnreadCount(data.filter((n: any) => !n.read).length);
+      }
+    };
+    fetchNotifications();
+  }, [user]);
+
+  const toggleNotifications = async () => {
+    setShowNotifications(!showNotifications);
+    if (!showNotifications && unreadCount > 0 && user) {
+      await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false);
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      setUnreadCount(0);
+    }
+  };
 
   // Aligne le logo sur le début du bouton « Accueil » (barre de liens centrée)
   useLayoutEffect(() => {
@@ -263,6 +288,31 @@ export const MainLayout: React.FC = () => {
             <button onClick={toggleTheme} style={{ background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 6, color: colors.textMain, cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center' }}>
               {isDark ? Icons.sun : Icons.moon}
             </button>
+            {user && (
+              <div style={{ position: 'relative' }}>
+                <button onClick={toggleNotifications} style={{ background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 6, color: colors.textMain, cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', position: 'relative' }}>
+                  🔔
+                  {unreadCount > 0 && (
+                    <span style={{ position: 'absolute', top: -7, right: -7, background: '#94c748', color: '#000', fontSize: 10, fontWeight: 900, borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadCount}</span>
+                  )}
+                </button>
+                {showNotifications && (
+                  <div style={{ position: 'absolute', top: 40, right: 0, width: 300, background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 10, boxShadow: '0 10px 30px rgba(0,0,0,0.4)', zIndex: 100, overflow: 'hidden' }}>
+                    <div style={{ padding: '12px 16px', borderBottom: `1px solid ${colors.border}`, fontWeight: 800, fontSize: 13, color: colors.textMain }}>Notifications</div>
+                    <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+                      {notifications.length === 0 ? (
+                        <div style={{ padding: 20, textAlign: 'center', color: colors.textMuted, fontSize: 13 }}>Aucune notification.</div>
+                      ) : notifications.map((n) => (
+                        <div key={n.id} style={{ padding: '12px 16px', borderBottom: `1px solid ${colors.border}`, fontSize: 13, color: colors.textMain }}>
+                          {n.message}
+                          <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>{new Date(n.created_at).toLocaleString()}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             {user ? (
               <Link to={`/profil/${user.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: colors.textMain }}>
                 <div style={{ width: 32, height: 32, borderRadius: '50%', background: colors.hoverBg, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${colors.border}` }}>

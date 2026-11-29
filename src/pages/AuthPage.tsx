@@ -37,6 +37,7 @@ export const AuthPage: React.FC = () => {
   const [oauthLoading, setOauthLoading] = useState(false); // ✅ Nouvel état pour Google
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [welcome, setWelcome] = useState(false);
 
   // ✅ Fonction de connexion Google
   const handleGoogleLogin = async () => {
@@ -78,7 +79,7 @@ export const AuthPage: React.FC = () => {
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          navigate(from, { replace: true });
+          setWelcome(true);
         } else {
           setInfo(t('auth.account_created'));
         }
@@ -112,6 +113,25 @@ export const AuthPage: React.FC = () => {
     signup: { title: t('auth.signup_title'), subtitle: t('auth.signup_subtitle'), submit: t('auth.signup_submit') },
     forgot: { title: t('auth.forgot_title'), subtitle: t('auth.forgot_subtitle'), submit: t('auth.forgot_submit') },
   };
+
+  if (welcome) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#121212', fontFamily: 'Inter, sans-serif', padding: '20px' }}>
+        <div style={{ background: '#181818', border: '1px solid #2a2a2a', borderRadius: '12px', padding: '40px 32px', maxWidth: 440, width: '100%', textAlign: 'center' }}>
+          <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#fff' }}>Bienvenue sur ELEKTRAQ !</h1>
+          <p style={{ margin: '8px 0 24px', fontSize: 13, color: '#888' }}>Ton compte est créé. Voici les prochaines étapes :</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left', marginBottom: 24 }}>
+            <div style={{ fontSize: 13, color: '#ddd' }}>1️⃣ Complète ton profil (bio, réseaux, image)</div>
+            <div style={{ fontSize: 13, color: '#ddd' }}>2️⃣ Soumets ton premier son</div>
+            <div style={{ fontSize: 13, color: '#ddd' }}>3️⃣ Partage ton Smart Link</div>
+          </div>
+          <button onClick={() => navigate('/settings')} style={{ width: '100%', padding: '12px', background: '#94c748', color: '#000', border: 'none', borderRadius: 6, fontWeight: 800, fontSize: 14, cursor: 'pointer', marginBottom: 10 }}>Compléter mon profil</button>
+          <button onClick={() => navigate('/submit')} style={{ width: '100%', padding: '12px', background: 'transparent', color: '#fff', border: '1px solid #333', borderRadius: 6, fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>Soumettre un son</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#121212', fontFamily: 'Inter, sans-serif', padding: '20px' }}>

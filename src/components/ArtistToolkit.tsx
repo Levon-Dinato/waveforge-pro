@@ -45,18 +45,18 @@ export const ArtistToolkit: React.FC = () => {
     textMuted: isDark ? 'rgba(255,255,255,0.6)' : '#666666',
     border: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
     cardBg: isDark ? '#121212' : '#ffffff',
-    accent: '#ffffff',
+    accent: isDark ? '#ffffff' : '#111111',
     inputBg: isDark ? '#0a0a0a' : '#f3f4f6',
     modalBg: isDark ? '#121212' : '#ffffff',
   };
 
   const TOOLS = [
-    { id: 'smartlink', icon: Icons.link, title: "Smart Link", desc: "Créez un lien unique pour regrouper toutes vos plateformes (Spotify, Apple, etc.).", color: '#b0b0b0' },
-    { id: 'promo', icon: Icons.image, title: "Cartes Promo", desc: "Générez de belles images (format Instagram) avec la pochette de votre son.", color: '#b0b0b0' },
-    { id: 'pitch', icon: Icons.music, title: "Pitch Playlist", desc: "Soumettez votre son pour une chance d'être ajouté à la playlist officielle ELEKTRAQ.", color: '#f97316' },
-    { id: 'premium', icon: Icons.globe, title: "Ma Page Premium", desc: "Personnalisez votre page artiste, vos couleurs et vos modules.", color: '#ffffff' },
-    { id: 'stats', icon: Icons.chart, title: "Mes Statistiques", desc: "Consultez vos vues, écoutes et téléchargements en temps réel.", color: '#8b5cf6' },
-    { id: 'support', icon: Icons.shield, title: "Support Prioritaire", desc: "Un problème ? Une question ? Contactez directement l'équipe ELEKTRAQ.", color: '#b0b0b0' }
+    { id: 'smartlink', icon: Icons.link, title: "Smart Link", desc: "Créez un lien unique pour regrouper toutes vos plateformes (Spotify, Apple, etc.).", color: isDark ? '#b0b0b0' : '#555555' },
+    { id: 'promo', icon: Icons.image, title: "Cartes Promo", desc: "Générez de belles images (format Instagram) avec la pochette de votre son.", color: isDark ? '#b0b0b0' : '#555555' },
+    { id: 'pitch', icon: Icons.music, title: "Pitch Playlist", desc: "Soumettez votre son pour une chance d'être ajouté à la playlist officielle ELEKTRAQ.", color: isDark ? '#f97316' : '#c2410c' },
+    { id: 'premium', icon: Icons.globe, title: "Ma Page Premium", desc: "Personnalisez votre page artiste, vos couleurs et vos modules.", color: isDark ? '#ffffff' : '#111111' },
+    { id: 'stats', icon: Icons.chart, title: "Mes Statistiques", desc: "Consultez vos vues, écoutes et téléchargements en temps réel.", color: isDark ? '#8b5cf6' : '#6d28d9' },
+    { id: 'support', icon: Icons.shield, title: "Support Prioritaire", desc: "Un problème ? Une question ? Contactez directement l'équipe ELEKTRAQ.", color: isDark ? '#b0b0b0' : '#555555' }
   ];
 
   const handleToolClick = (toolId: string) => {

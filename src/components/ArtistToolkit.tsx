@@ -163,7 +163,7 @@ export const ArtistToolkit: React.FC = () => {
   return (
     <section style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 20px', position: 'relative' }}>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+      <div className="toolkit-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
         {TOOLS.map((tool, index) => (
           <div 
             key={index}
@@ -325,6 +325,7 @@ export const ArtistToolkit: React.FC = () => {
         </div>,
         document.body
       )}
+    <style>{`@media (max-width: 640px) { .toolkit-grid { grid-template-columns: 1fr !important; } }`}</style>
     </section>
   );
 };

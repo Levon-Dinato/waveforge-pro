@@ -1,4 +1,48 @@
 {
+  "premiumPage": {
+    "title": "ELEKTRAQ Premium — 9,99 €/mois",
+    "metaDescription": "Débloque la suite complète ELEKTRAQ Premium : page artiste, mastering pro, radio 24/7, cartes promo et plus. 9,99 €/mois ou 99 €/an.",
+    "badge": "ELEKTRAQ Premium",
+    "heroTitle1": "Passe au niveau",
+    "heroTitle2": "supérieur.",
+    "heroSub": "Toute la boîte à outils pour propulser ta carrière : page artiste, mastering pro, radio 24/7 et visibilité. Un seul abonnement, tout débloqué.",
+    "features": {
+      "page_title": "Page Premium",
+      "page_desc": "Une page artiste personnalisable à ton image, avec modules, galerie et agenda.",
+      "mastering_title": "Mastering",
+      "mastering_desc": "Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.",
+      "radio_title": "Ta Radio",
+      "radio_desc": "Lance ta propre radio en direct, avec programmation et jingles.",
+      "smartlink_title": "Smart Link",
+      "smartlink_desc": "Regroupe Spotify, Apple Music et ELEKTRAQ dans un seul lien.",
+      "stats_title": "Statistiques",
+      "stats_desc": "Suis tes écoutes, téléchargements et revenus en temps réel.",
+      "promo_title": "Cartes Promo",
+      "promo_desc": "Génère des visuels et pochettes prêts à poster (avec IA)."
+    },
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "annualBadge": "2 mois offerts",
+    "subscriptionMonthly": "Abonnement mensuel",
+    "subscriptionAnnual": "Abonnement annuel",
+    "perMonth": "mois",
+    "perYear": "an",
+    "monthlyNote": "Sans engagement. Résiliable à tout moment.",
+    "annualNote": "Soit 8,25 € / mois. 2 mois offerts.",
+    "priceMonthly": "9,99 €",
+    "priceAnnual": "99 €",
+    "checklist": {
+      "artistPage": "Page artiste Premium personnalisable",
+      "mastering": "Mastering audio pro",
+      "radio": "Ta radio en direct",
+      "smartlinkStats": "Smart Link & statistiques",
+      "promo": "Cartes Promo",
+      "support": "Support prioritaire"
+    },
+    "alreadyPremium": "Tu es déjà Premium — Accéder à mon espace →",
+    "createAccount": "Créer un compte pour commencer →",
+    "securePayment": "Paiement sécurisé via PayPal. Accès débloqué immédiatement."
+  },
   "nav": {
     "home": "Accueil",
     "discover": "Découvrir",

@@ -1,4 +1,48 @@
 {
+  "premiumPage": {
+    "title": "ELEKTRAQ Premium — €9.99/month",
+    "metaDescription": "Unlock the full ELEKTRAQ Premium suite: artist page, pro mastering, 24/7 radio, promo cards and more. €9.99/month or €99/year.",
+    "badge": "ELEKTRAQ Premium",
+    "heroTitle1": "Level up",
+    "heroTitle2": "your game.",
+    "heroSub": "The full toolkit to boost your career: artist page, pro mastering, 24/7 radio and visibility. One subscription, everything unlocked.",
+    "features": {
+      "page_title": "Premium Page",
+      "page_desc": "A customizable artist page that reflects you, with modules, gallery and calendar.",
+      "mastering_title": "Mastering",
+      "mastering_desc": "Give your tracks power with our pro mastering chain.",
+      "radio_title": "Your Radio",
+      "radio_desc": "Launch your own live radio, with scheduling and jingles.",
+      "smartlink_title": "Smart Link",
+      "smartlink_desc": "Group Spotify, Apple Music and ELEKTRAQ into one link.",
+      "stats_title": "Statistics",
+      "stats_desc": "Track your plays, downloads and revenue in real time.",
+      "promo_title": "Promo Cards",
+      "promo_desc": "Generate ready-to-post visuals and cover art (with AI)."
+    },
+    "monthly": "Monthly",
+    "annual": "Yearly",
+    "annualBadge": "2 months free",
+    "subscriptionMonthly": "Monthly subscription",
+    "subscriptionAnnual": "Yearly subscription",
+    "perMonth": "month",
+    "perYear": "year",
+    "monthlyNote": "No commitment. Cancel anytime.",
+    "annualNote": "That's €8.25/month. 2 months free.",
+    "priceMonthly": "€9.99",
+    "priceAnnual": "€99",
+    "checklist": {
+      "artistPage": "Customizable Premium artist page",
+      "mastering": "Pro audio mastering",
+      "radio": "Your live radio",
+      "smartlinkStats": "Smart Link & statistics",
+      "promo": "Promo Cards",
+      "support": "Priority support"
+    },
+    "alreadyPremium": "You're already Premium — Access your space →",
+    "createAccount": "Create an account to get started →",
+    "securePayment": "Secure payment via PayPal. Instant access."
+  },
   "nav": {
     "home": "Home",
     "discover": "Discover",

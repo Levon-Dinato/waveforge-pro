@@ -145,11 +145,11 @@ export const HelpPage: React.FC = () => {
             <strong>ELEKTRAQ</strong> est la plateforme tout-en-un dédiée aux DJs et producteurs indépendants.
           </p>
           <ul>
-            <li>🎵 Partage tes <strong>morceaux</strong> (originaux, remixes, exclusivités)</li>
-            <li>🎧 <strong>Écoute</strong> les nouveautés de la communauté</li>
-            <li>📤 <strong>Partage</strong> tes sons avec un lien unique (Smart Link)</li>
-            <li>📊 Suis tes <strong>statistiques</strong> (écoutes, téléchargements, revenus)</li>
-            <li>🔴 Rejoins le <strong>Live DJ</strong> pour écouter ou mixer en direct</li>
+            <li>Partage tes <strong>morceaux</strong> (originaux, remixes, exclusivités)</li>
+            <li><strong>Écoute</strong> les nouveautés de la communauté</li>
+            <li><strong>Partage</strong> tes sons avec un lien unique (Smart Link)</li>
+            <li>Suis tes <strong>statistiques</strong> (écoutes, téléchargements, revenus)</li>
+            <li>Rejoins le <strong>Live DJ</strong> pour écouter ou mixer en direct</li>
           </ul>
           <Callout title="Gratuit & Premium" colors={colors}>
             La création de compte et l'écoute sont <strong>100% gratuites</strong>. Pour accéder aux outils de carrière (Statistiques, Personnalisation de page, Upload illimité), il faut passer en <strong>ELEKTRAQ Premium</strong>.
@@ -185,9 +185,9 @@ export const HelpPage: React.FC = () => {
 
           <FeatureGrid>
             <Feature icon="▶" title="Bouton Play" description="Clique sur le bouton Play au centre de la pochette." colors={colors} />
-            <Feature icon="🎵" title="Lecteur Global" description="La barre en bas gère la lecture sur tout le site." colors={colors} />
-            <Feature icon="❤️" title="Liker" description="Clique sur le cœur pour soutenir l'artiste." colors={colors} />
-            <Feature icon="📥" title="Télécharger" description="Télécharge les sons si l'artiste l'a autorisé." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>} title="Lecteur Global" description="La barre en bas gère la lecture sur tout le site." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>} title="Liker" description="Clique sur le cœur pour soutenir l'artiste." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>} title="Télécharger" description="Télécharge les sons si l'artiste l'a autorisé." colors={colors} />
           </FeatureGrid>
 
           <Callout title="Le saviez-vous ?" colors={colors}>
@@ -207,10 +207,10 @@ export const HelpPage: React.FC = () => {
         <Section id="profil" title="Ton profil artiste" colors={colors}>
           <p>Ton espace <strong>Réglages</strong> te permet de personnaliser ton identité :</p>
           <ul>
-            <li>🖼️ Changer ton <strong>Avatar</strong> et ta vidéo de fond.</li>
-            <li>🎨 Choisir ta <strong>couleur de thème</strong> principale.</li>
-            <li>📝 Remplir ta <strong>Bio</strong>, tes liens réseaux sociaux et ton email de booking.</li>
-            <li>📸 Ajouter des photos à ta <strong>Galerie</strong> et des affiches d'événements.</li>
+            <li>Changer ton <strong>Avatar</strong> et ta vidéo de fond.</li>
+            <li>Choisir ta <strong>couleur de thème</strong> principale.</li>
+            <li>Remplir ta <strong>Bio</strong>, tes liens réseaux sociaux et ton email de booking.</li>
+            <li>Ajouter des photos à ta <strong>Galerie</strong> et des affiches d'événements.</li>
           </ul>
         </Section>
 
@@ -218,10 +218,10 @@ export const HelpPage: React.FC = () => {
         <Section id="premium" title="Les outils Premium" colors={colors}>
           <p>En passant Premium, tu débloques une suite complète pour gérer ta carrière :</p>
           <FeatureGrid>
-            <Feature icon="📊" title="Statistiques" description="Suis tes écoutes, tes téléchargements et estime tes revenus en temps réel." colors={colors} />
-            <Feature icon="🔗" title="Smart Link" description="Un lien unique qui redirige vers toutes tes plateformes d'écoute." colors={colors} />
-            <Feature icon="🖼️" title="Cartes Promo" description="Génère des visuels pour Instagram avec la pochette de ton son." colors={colors} />
-            <Feature icon="📤" title="Pitch Playlist" description="Propose tes sons pour la playlist officielle ELEKTRAQ." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>} title="Statistiques" description="Suis tes écoutes, tes téléchargements et estime tes revenus en temps réel." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>} title="Smart Link" description="Un lien unique qui redirige vers toutes tes plateformes d'écoute." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>} title="Cartes Promo" description="Génère des visuels pour Instagram avec la pochette de ton son." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>} title="Pitch Playlist" description="Propose tes sons pour la playlist officielle ELEKTRAQ." colors={colors} />
           </FeatureGrid>
           <Callout title="Comment y accéder ?" colors={colors}>
             Ces outils se trouvent dans ton Espace Artiste (Réglages) ou depuis le menu "Découvrir".
@@ -237,7 +237,7 @@ export const HelpPage: React.FC = () => {
         <Section id="aide" title="Besoin d'aide ?" colors={colors}>
           <div style={{ display: 'grid', gap: 20 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: colors.textMain, marginBottom: 8 }}>📧 Contact Support</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: colors.textMain, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Contact Support</div>
               <p style={{ margin: 0, fontSize: 14, color: colors.textMuted }}>
                 Un bug technique ? Une question sur Premium ?<br/>
                 Écris-nous à <strong>contact@elektraq.com</strong>
@@ -294,7 +294,7 @@ const Section: React.FC<{ id: string; title: string; children: React.ReactNode; 
 const Callout: React.FC<{ title: string; children: React.ReactNode; colors: ThemeColors }> = ({ title, children, colors }) => (
   <div style={{ margin: '24px 0', padding: 20, background: colors.calloutBg, border: `1px solid ${colors.border}`, borderLeft: `4px solid ${colors.accent}`, borderRadius: '0 8px 8px 0' }}>
     <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ color: colors.accent }}>💡</span> {title}
+      <span style={{ color: colors.accent, display: 'inline-flex' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span> {title}
     </div>
     <div style={{ fontSize: 14, color: colors.textMuted, lineHeight: 1.6 }}>{children}</div>
   </div>
@@ -306,7 +306,7 @@ const FeatureGrid: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </div>
 );
 
-const Feature: React.FC<{ icon: string; title: string; description: string; colors: ThemeColors }> = ({ icon, title, description, colors }) => (
+const Feature: React.FC<{ icon: React.ReactNode; title: string; description: string; colors: ThemeColors }> = ({ icon, title, description, colors }) => (
   <div style={{ padding: 20, background: colors.calloutBg, border: `1px solid ${colors.border}`, borderRadius: 12 }}>
     <div style={{ fontSize: 28, marginBottom: 12 }}>{icon}</div>
     <div style={{ fontSize: 15, fontWeight: 800, color: colors.textMain, marginBottom: 6 }}>{title}</div>

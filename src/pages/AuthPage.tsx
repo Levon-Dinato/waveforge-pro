@@ -234,9 +234,9 @@ export const AuthPage: React.FC = () => {
               onChange={(e) => setRole(e.target.value as any)}
               style={{ ...INPUT_STYLE, cursor: 'pointer', appearance: 'none' }}
             >
-              <option value="dj">🎧 Je suis DJ</option>
-              <option value="producer">🎹 Je suis Producteur</option>
-              <option value="label">🏷️ Je suis un Label</option>
+              <option value="dj">Je suis DJ</option>
+              <option value="producer">Je suis Producteur</option>
+              <option value="label">Je suis un Label</option>
             </select>
           )}
 

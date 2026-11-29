@@ -249,7 +249,7 @@ export const SubmitPage: React.FC = () => {
     return (
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', background: colors.bg, minHeight: '100vh' }}>
         <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 40, textAlign: 'center' }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🎵</div>
+          <div style={{ fontSize: 48, marginBottom: 16, display: 'flex', justifyContent: 'center' }}><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
           <h1 style={{ fontSize: 26, fontWeight: 900, margin: '0 0 8px' }}>Son soumis !</h1>
           <p style={{ color: colors.textMuted, margin: '0 0 28px' }}>« {done.title} » a bien été soumis. Il sera publié après validation par notre équipe.</p>
 

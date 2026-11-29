@@ -135,7 +135,7 @@ function AnimatedRoutes() {
           
           <Route path="radios" element={<PageTransition><RadiosPage /></PageTransition>} />
 
-          <Route path="submit" element={<PageTransition><PrivateRoute><SubmitPage /></PrivateRoute></PageTransition>} />
+          <Route path="submit" element={<PageTransition><PremiumGuard><SubmitPage /></PremiumGuard></PageTransition>} />
           <Route path="tools" element={<PageTransition><PremiumGuard><ToolsPage /></PremiumGuard></PageTransition>} />
           <Route path="radio-manager" element={<PageTransition><PremiumGuard><RadioManagerPage /></PremiumGuard></PageTransition>} />
           <Route path="settings" element={<PageTransition><PremiumGuard><SettingsPage /></PremiumGuard></PageTransition>} />

@@ -1,21 +1,22 @@
 // src/pages/HelpPage.tsx
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface SectionInfo {
   id: string;
-  title: string;
+  titleKey: string;
 }
 
 const SECTIONS: SectionInfo[] = [
-  { id: 'intro', title: 'C\'est quoi ELEKTRAQ ?' },
-  { id: 'uploader', title: 'Uploader un son' },
-  { id: 'ecouter', title: 'Écouter et liker' },
-  { id: 'partager', title: 'Partager un son' },
-  { id: 'profil', title: 'Ton profil artiste' },
-  { id: 'premium', title: 'Les outils Premium' }, // ✅ NOUVEAU
-  { id: 'regles', title: 'Les règles d\'or' },
-  { id: 'aide', title: 'Besoin d\'aide ?' },
+  { id: 'intro', titleKey: 'helpPage.sections.intro' },
+  { id: 'uploader', titleKey: 'helpPage.sections.uploader' },
+  { id: 'ecouter', titleKey: 'helpPage.sections.ecouter' },
+  { id: 'partager', titleKey: 'helpPage.sections.partager' },
+  { id: 'profil', titleKey: 'helpPage.sections.profil' },
+  { id: 'premium', titleKey: 'helpPage.sections.premium' },
+  { id: 'regles', titleKey: 'helpPage.sections.regles' },
+  { id: 'aide', titleKey: 'helpPage.sections.aide' },
 ];
 
 interface ThemeColors {
@@ -34,6 +35,7 @@ interface ThemeColors {
 }
 
 export const HelpPage: React.FC = () => {
+  const { t } = useTranslation();
   const [activeSection, setActiveSection] = useState<string>('intro');
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -89,7 +91,7 @@ export const HelpPage: React.FC = () => {
         gap: 8
       }}>
         <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8, letterSpacing: '1px', textTransform: 'uppercase', fontWeight: 700 }}>
-          Sommaire du guide
+          {t('helpPage.summaryLabel')}
         </div>
         {SECTIONS.map((section, i) => {
           const isActive = activeSection === section.id;
@@ -120,7 +122,7 @@ export const HelpPage: React.FC = () => {
               }}
             >
               <span style={{ fontSize: 12, opacity: 0.5, fontWeight: 800 }}>0{i + 1}</span>
-              <span style={{ flex: 1 }}>{section.title}</span>
+              <span style={{ flex: 1 }}>{t(section.titleKey)}</span>
             </button>
           );
         })}
@@ -132,115 +134,102 @@ export const HelpPage: React.FC = () => {
         {/* HEADER */}
         <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 40 }}>
           <h1 style={{ fontSize: 32, fontWeight: 900, margin: '0 0 12px 0', color: colors.textMain, letterSpacing: '-0.03em' }}>
-            Guide de la communauté
+            {t('helpPage.headerTitle')}
           </h1>
           <p style={{ color: colors.textMuted, fontSize: 16, margin: 0, lineHeight: 1.6 }}>
-            Tout ce qu'il faut savoir pour partager, écouter et propulser ta carrière sur ELEKTRAQ.
+            {t('helpPage.headerSub')}
           </p>
         </div>
 
         {/* SECTIONS */}
-        <Section id="intro" title="C'est quoi ELEKTRAQ ?" colors={colors}>
+        <Section id="intro" title={t('helpPage.sections.intro')} colors={colors}>
           <p>
-            <strong>ELEKTRAQ</strong> est la plateforme tout-en-un dédiée aux DJs et producteurs indépendants.
+            <strong>ELEKTRAQ</strong> {t('helpPage.introP1')}
           </p>
           <ul>
-            <li>Partage tes <strong>morceaux</strong> (originaux, remixes, exclusivités)</li>
-            <li><strong>Écoute</strong> les nouveautés de la communauté</li>
-            <li><strong>Partage</strong> tes sons avec un lien unique (Smart Link)</li>
-            <li>Suis tes <strong>statistiques</strong> (écoutes, téléchargements, revenus)</li>
-            <li>Rejoins le <strong>Live DJ</strong> pour écouter ou mixer en direct</li>
+            <li>{t('helpPage.introLi1')}</li>
+            <li>{t('helpPage.introLi2')}</li>
+            <li>{t('helpPage.introLi3')}</li>
+            <li>{t('helpPage.introLi4')}</li>
+            <li>{t('helpPage.introLi5')}</li>
           </ul>
-          <Callout title="Gratuit & Premium" colors={colors}>
-            La création de compte et l'écoute sont <strong>100% gratuites</strong>. Pour accéder aux outils de carrière (Statistiques, Personnalisation de page, Upload illimité), il faut passer en <strong>ELEKTRAQ Premium</strong>.
+          <Callout title={t('helpPage.introCalloutTitle')} colors={colors}>
+            {t('helpPage.introCalloutText')}
           </Callout>
         </Section>
 
-        <Section id="uploader" title="Comment uploader un son ?" colors={colors}>
-          <p>Pour ajouter un son à ton catalogue, rends-toi dans ton Espace Artiste.</p>
+        <Section id="uploader" title={t('helpPage.sections.uploader')} colors={colors}>
+          <p>{t('helpPage.uploaderP')}</p>
           
-          <Step number={1} title="Va dans ton Espace Artiste" items={[
-            'Clique sur "Réglages" dans le menu de navigation.',
-            'Tu arriveras sur ton tableau de bord personnel.',
-          ]} colors={colors} />
+          <Step number={1} title={t('helpPage.step1Title')} items={[t('helpPage.step1Item1'), t('helpPage.step1Item2')]} colors={colors} />
           
-          <Step number={2} title="Clique sur + Uploader un MP3" items={[
-            'Sélectionne ton fichier (MP3, WAV).',
-            'Le système lit automatiquement les tags ID3 (Titre, Artiste, BPM, Cover).',
-          ]} colors={colors} />
+          <Step number={2} title={t('helpPage.step2Title')} items={[t('helpPage.step2Item1'), t('helpPage.step2Item2')]} colors={colors} />
           
-          <Step number={3} title="Configure ton son" items={[
-            'Vérifie les informations extraites.',
-            'Ajoute un lien Beatport si le son est en vente.',
-            'Choisis si tu autorises le téléchargement gratuit.',
-          ]} colors={colors} />
+          <Step number={3} title={t('helpPage.step3Title')} items={[t('helpPage.step3Item1'), t('helpPage.step3Item2'), t('helpPage.step3Item3')]} colors={colors} />
           
-          <Step number={4} title="Publie !" items={[
-            'Ton son apparaît immédiatement sur ta page artiste et dans les Nouveautés.',
-          ]} colors={colors} />
+          <Step number={4} title={t('helpPage.step4Title')} items={[t('helpPage.step4Item1')]} colors={colors} />
         </Section>
 
-        <Section id="ecouter" title="Comment écouter et liker ?" colors={colors}>
-          <p>Pour profiter de la musique sur ELEKTRAQ :</p>
+        <Section id="ecouter" title={t('helpPage.sections.ecouter')} colors={colors}>
+          <p>{t('helpPage.ecouterP')}</p>
 
           <FeatureGrid>
-            <Feature icon="▶" title="Bouton Play" description="Clique sur le bouton Play au centre de la pochette." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>} title="Lecteur Global" description="La barre en bas gère la lecture sur tout le site." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>} title="Liker" description="Clique sur le cœur pour soutenir l'artiste." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>} title="Télécharger" description="Télécharge les sons si l'artiste l'a autorisé." colors={colors} />
+            <Feature icon="▶" title={t('helpPage.featPlayTitle')} description={t('helpPage.featPlayDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>} title={t('helpPage.featPlayerTitle')} description={t('helpPage.featPlayerDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>} title={t('helpPage.featLikeTitle')} description={t('helpPage.featLikeDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>} title={t('helpPage.featDownloadTitle')} description={t('helpPage.featDownloadDesc')} colors={colors} />
           </FeatureGrid>
 
-          <Callout title="Le saviez-vous ?" colors={colors}>
-            Chaque écoute et chaque téléchargement alimentent les statistiques de l'artiste dans son tableau de bord.
+          <Callout title={t('helpPage.ecouterCalloutTitle')} colors={colors}>
+            {t('helpPage.ecouterCalloutText')}
           </Callout>
         </Section>
 
-        <Section id="partager" title="Partager un son" colors={colors}>
-          <p>Le partage est au cœur de ELEKTRAQ.</p>
+        <Section id="partager" title={t('helpPage.sections.partager')} colors={colors}>
+          <p>{t('helpPage.partagerP')}</p>
           <ul>
-            <li>Utilise le bouton <strong>Partager</strong> sur la page d'un son.</li>
-            <li>Sur ta page Premium, utilise ton <strong>Smart Link</strong> (dans tes outils) pour regrouper Spotify, Apple Music et ELEKTRAQ dans un seul lien.</li>
-            <li>Copie simplement l'URL de ton profil : <code>elektraq.dj/premium/ton-pseudo</code>.</li>
+            <li>{t('helpPage.partagerLi1')}</li>
+            <li>{t('helpPage.partagerLi2')}</li>
+            <li>{t('helpPage.partagerLi3')} <code>elektraq.dj/premium/ton-pseudo</code>.</li>
           </ul>
         </Section>
 
-        <Section id="profil" title="Ton profil artiste" colors={colors}>
-          <p>Ton espace <strong>Réglages</strong> te permet de personnaliser ton identité :</p>
+        <Section id="profil" title={t('helpPage.sections.profil')} colors={colors}>
+          <p>{t('helpPage.profilP')}</p>
           <ul>
-            <li>Changer ton <strong>Avatar</strong> et ta vidéo de fond.</li>
-            <li>Choisir ta <strong>couleur de thème</strong> principale.</li>
-            <li>Remplir ta <strong>Bio</strong>, tes liens réseaux sociaux et ton email de booking.</li>
-            <li>Ajouter des photos à ta <strong>Galerie</strong> et des affiches d'événements.</li>
+            <li>{t('helpPage.profilLi1')}</li>
+            <li>{t('helpPage.profilLi2')}</li>
+            <li>{t('helpPage.profilLi3')}</li>
+            <li>{t('helpPage.profilLi4')}</li>
           </ul>
         </Section>
 
-        {/* ✅ NOUVELLE SECTION PREMIUM */}
-        <Section id="premium" title="Les outils Premium" colors={colors}>
-          <p>En passant Premium, tu débloques une suite complète pour gérer ta carrière :</p>
+        <Section id="premium" title={t('helpPage.sections.premium')} colors={colors}>
+          <p>{t('helpPage.premiumP')}</p>
           <FeatureGrid>
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>} title="Statistiques" description="Suis tes écoutes, tes téléchargements et estime tes revenus en temps réel." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>} title="Smart Link" description="Un lien unique qui redirige vers toutes tes plateformes d'écoute." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>} title="Cartes Promo" description="Génère des visuels pour Instagram avec la pochette de ton son." colors={colors} />
-            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>} title="Pitch Playlist" description="Propose tes sons pour la playlist officielle ELEKTRAQ." colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>} title={t('helpPage.premiumStatTitle')} description={t('helpPage.premiumStatDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>} title={t('helpPage.premiumLinkTitle')} description={t('helpPage.premiumLinkDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>} title={t('helpPage.premiumCardTitle')} description={t('helpPage.premiumCardDesc')} colors={colors} />
+            <Feature icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>} title={t('helpPage.premiumPitchTitle')} description={t('helpPage.premiumPitchDesc')} colors={colors} />
           </FeatureGrid>
-          <Callout title="Comment y accéder ?" colors={colors}>
-            Ces outils se trouvent dans ton Espace Artiste (Réglages) ou depuis le menu "Découvrir".
+          <Callout title={t('helpPage.premiumCalloutTitle')} colors={colors}>
+            {t('helpPage.premiumCalloutText')}
           </Callout>
         </Section>
 
-        <Section id="regles" title="Les règles d'or de la communauté" colors={colors}>
-          <Mistake problem="Uploader du contenu protégé (Copyright)" solution="Ne partage que tes propres productions ou des remixes/edits autorisés. Pas de contenu piraté." colors={colors} />
-          <Mistake problem="Manquer de respect" solution="La communauté est bienveillante. Pas d'insultes, pas de harcèlement dans les commentaires ou le chat." colors={colors} />
-          <Mistake problem="Spammer" solution="Ne fais pas de publicité abusive pour tes sons dans les commentaires des autres." colors={colors} />
+        <Section id="regles" title={t('helpPage.sections.regles')} colors={colors}>
+          <Mistake problem={t('helpPage.rule1Problem')} solution={t('helpPage.rule1Solution')} colors={colors} />
+          <Mistake problem={t('helpPage.rule2Problem')} solution={t('helpPage.rule2Solution')} colors={colors} />
+          <Mistake problem={t('helpPage.rule3Problem')} solution={t('helpPage.rule3Solution')} colors={colors} />
         </Section>
 
-        <Section id="aide" title="Besoin d'aide ?" colors={colors}>
+        <Section id="aide" title={t('helpPage.sections.aide')} colors={colors}>
           <div style={{ display: 'grid', gap: 20 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: colors.textMain, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Contact Support</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: colors.textMain, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> {t('helpPage.supportTitle')}</div>
               <p style={{ margin: 0, fontSize: 14, color: colors.textMuted }}>
-                Un bug technique ? Une question sur Premium ?<br/>
-                Écris-nous à <strong>djcontrolradiotv1@gmail.com</strong>
+                {t('helpPage.supportText')}<br/>
+                <strong>djcontrolradiotv1@gmail.com</strong>
               </p>
             </div>
           </div>

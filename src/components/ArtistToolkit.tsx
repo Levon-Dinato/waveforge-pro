@@ -36,7 +36,7 @@ export const ArtistToolkit: React.FC = () => {
   });
   const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '', releaseDate: '' });
   const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
-  const [cardTemplate, setCardTemplate] = useState<'dark' | 'light'>('dark');
+  const [cardMood, setCardMood] = useState<'mono' | 'neon' | 'pastel' | 'warm' | 'cool'>('mono');
   const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
@@ -133,7 +133,7 @@ export const ArtistToolkit: React.FC = () => {
         title: promoData.title,
         artist: promoData.artistName,
         format: cardFormat,
-        template: cardTemplate,
+        mood: cardMood,
         design: cardDesign,
         releaseDate: promoData.releaseDate,
         badge: cardBadge,
@@ -160,7 +160,7 @@ export const ArtistToolkit: React.FC = () => {
           title: promoData.title,
           artist: promoData.artistName,
           format: cardFormat,
-          template: cardTemplate,
+          mood: cardMood,
           design: cardDesign,
           releaseDate: promoData.releaseDate,
           badge: cardBadge,
@@ -171,7 +171,7 @@ export const ArtistToolkit: React.FC = () => {
       }
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [activeModal, promoData, cardFormat, cardTemplate, cardDesign, cardBadge]);
+  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge]);
 
   // --- PITCH SUBMIT ---
   const handlePitchSubmit = async (e: React.FormEvent) => {
@@ -312,9 +312,12 @@ export const ArtistToolkit: React.FC = () => {
                       <option value="square">Carré (1080×1080)</option>
                       <option value="story">Story (1080×1920)</option>
                     </select>
-                    <select value={cardTemplate} onChange={e => setCardTemplate(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="dark">Sombre</option>
-                      <option value="light">Clair</option>
+                    <select value={cardMood} onChange={e => setCardMood(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                      <option value="mono">Minimal</option>
+                      <option value="neon">Néon</option>
+                      <option value="pastel">Pastel</option>
+                      <option value="warm">Chaud</option>
+                      <option value="cool">Froid</option>
                     </select>
                   </div>
 

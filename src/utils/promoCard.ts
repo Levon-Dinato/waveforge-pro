@@ -1,5 +1,5 @@
 // src/utils/promoCard.ts
-// Générateur de cartes promo haute résolution (canvas 1080px) — plusieurs designs.
+// Générateur de cartes promo haute résolution (canvas 1080px) — plusieurs designs + ambiances.
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -44,13 +44,28 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 export type PromoDesign = 'cover' | 'split' | 'minimal' | 'accent';
+export type PromoMood = 'mono' | 'neon' | 'pastel' | 'warm' | 'cool';
+
+interface MoodDef {
+  colors: [string, string, string];
+  light: boolean; // texte clair ou foncé
+  accent: string;
+}
+
+const MOODS: Record<PromoMood, MoodDef> = {
+  mono:   { colors: ['#0a0a0a', '#1a1a1a', '#0a0a0a'], light: true,  accent: '#94c748' },
+  neon:   { colors: ['#0f172a', '#1e1b4b', '#164e63'], light: true,  accent: '#22d3ee' },
+  pastel: { colors: ['#fce7f3', '#e0e7ff', '#e0f2fe'], light: false, accent: '#db2777' },
+  warm:   { colors: ['#450a0a', '#9a3412', '#f59e0b'], light: true,  accent: '#fbbf24' },
+  cool:   { colors: ['#082f49', '#0369a1', '#06b6d4'], light: true,  accent: '#7dd3fc' },
+};
 
 export interface PromoCardOptions {
   coverUrl: string;
   title: string;
   artist: string;
   format: 'square' | 'story';
-  template: 'dark' | 'light';
+  mood: PromoMood;
   design: PromoDesign;
   releaseDate?: string;
   badge?: boolean;
@@ -65,12 +80,17 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas non supporté');
 
-  const isDark = opts.template === 'dark';
-  const bg = isDark ? '#0a0a0a' : '#f5f5f7';
-  const fg = isDark ? '#ffffff' : '#111111';
-  const muted = isDark ? '#bbbbbb' : '#555555';
+  const m = MOODS[opts.mood] || MOODS.mono;
+  const fg = m.light ? '#ffffff' : '#111111';
+  const muted = m.light ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.6)';
+  const accent = m.accent;
 
-  ctx.fillStyle = bg;
+  // Fond dégradé selon l'ambiance
+  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+  bgGrad.addColorStop(0, m.colors[0]);
+  bgGrad.addColorStop(0.5, m.colors[1]);
+  bgGrad.addColorStop(1, m.colors[2]);
+  ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
   let cover: HTMLImageElement | null = null;
@@ -83,7 +103,6 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   let centerText = false;
 
   if (opts.design === 'cover') {
-    // Plein fond + dégradé
     if (cover) {
       const scale = Math.max(w / cover.width, h / cover.height);
       const cw = cover.width * scale;
@@ -91,12 +110,11 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       ctx.drawImage(cover, (w - cw) / 2, (h - ch) / 2, cw, ch);
       const grad = ctx.createLinearGradient(0, h * 0.3, 0, h);
       grad.addColorStop(0, 'rgba(0,0,0,0)');
-      grad.addColorStop(1, isDark ? 'rgba(0,0,0,0.92)' : 'rgba(255,255,255,0.94)');
+      grad.addColorStop(1, m.light ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.92)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
   } else if (opts.design === 'split') {
-    // Image en haut, texte en dessous
     const coverH = opts.format === 'story' ? Math.round(h * 0.55) : Math.round(h * 0.6);
     if (cover) {
       const scale = Math.max(w / cover.width, coverH / cover.height);
@@ -106,7 +124,6 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     }
     textBase = coverH + 60;
   } else if (opts.design === 'minimal') {
-    // Cover ronde centrée + texte centré
     const d = opts.format === 'story' ? w * 0.72 : w * 0.62;
     const cx = w / 2;
     const cy = opts.format === 'story' ? h * 0.30 : h * 0.38;
@@ -121,7 +138,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       const ch = cover.height * scale;
       ctx.drawImage(cover, cx - cw / 2, cy - ch / 2, cw, ch);
       ctx.restore();
-      ctx.strokeStyle = '#94c748';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
@@ -130,13 +147,12 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     centerText = true;
     textBase = cy + d / 2 + 90;
   } else if (opts.design === 'accent') {
-    // Halo vert + cover carrée arrondie
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    const grad = ctx.createRadialGradient(w * 0.7, h * 0.25, 0, w * 0.7, h * 0.25, w * 0.6);
-    grad.addColorStop(0, '#94c748');
-    grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad;
+    ctx.globalAlpha = 0.22;
+    const halo = ctx.createRadialGradient(w * 0.7, h * 0.25, 0, w * 0.7, h * 0.25, w * 0.6);
+    halo.addColorStop(0, accent);
+    halo.addColorStop(1, 'transparent');
+    ctx.fillStyle = halo;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
 
@@ -153,7 +169,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       const ch = cover.height * scale;
       ctx.drawImage(cover, cx - cw / 2, cy - ch / 2, cw, ch);
       ctx.restore();
-      ctx.strokeStyle = '#94c748';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 4;
       roundRect(ctx, cx - side / 2, cy - side / 2, side, side, r);
       ctx.stroke();
@@ -163,7 +179,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
 
   // Badge NOUVEAUTÉ
   if (opts.badge) {
-    ctx.fillStyle = '#94c748';
+    ctx.fillStyle = accent;
     roundRect(ctx, 40, 40, 300, 72, 16);
     ctx.fill();
     ctx.fillStyle = '#000';
@@ -173,8 +189,8 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     ctx.textAlign = 'left';
   }
 
-  // Texte
   const maxW = w - pad * 2;
+
   if (centerText) {
     ctx.textAlign = 'center';
     const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76);
@@ -185,7 +201,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       ctx.fillText(line, w / 2, y);
       y += 88;
     }
-    ctx.fillStyle = '#94c748';
+    ctx.fillStyle = accent;
     ctx.font = '700 48px Inter, sans-serif';
     ctx.fillText(opts.artist || 'Artiste', w / 2, y);
     y += 64;
@@ -208,7 +224,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
       ctx.fillText(line, pad, y);
       y += 88;
     }
-    ctx.fillStyle = '#94c748';
+    ctx.fillStyle = accent;
     ctx.font = '700 48px Inter, sans-serif';
     ctx.fillText(opts.artist || 'Artiste', pad, y);
     y += 64;

@@ -6,6 +6,7 @@ import type { PromoFont } from '../utils/promoCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 
 const Icons = {
@@ -25,6 +26,7 @@ export const ArtistToolkit: React.FC = () => {
   const isDark = theme === 'dark';
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,19 +69,19 @@ export const ArtistToolkit: React.FC = () => {
   };
 
   const TOOLS = [
-    { id: 'submit', icon: Icons.music, title: "Soumettre un son", desc: "Upload ton titre dans le record pool et génère un Smart Link vers les plateformes.", color: '#94c748' },
-    { id: 'mastering', icon: Icons.sliders, title: "Mastering", desc: "Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.", color: '#94c748' },
-    { id: 'smartlink', icon: Icons.link, title: "Smart Link", desc: "Créez un lien unique pour regrouper toutes vos plateformes (Spotify, Apple, etc.).", color: '#94c748' },
-    { id: 'promo', icon: Icons.image, title: "Cartes Promo", desc: "Générez de belles images (format Instagram) avec la pochette de votre son.", color: '#94c748' },
-    { id: 'pitch', icon: Icons.music, title: "Pitch Playlist", desc: "Soumettez votre son pour une chance d'être ajouté à la playlist officielle ELEKTRAQ.", color: '#94c748' },
-    { id: 'premium', icon: Icons.globe, title: "Ma Page Premium", desc: "Personnalisez votre page artiste, vos couleurs et vos modules.", color: '#94c748' },
-    { id: 'stats', icon: Icons.chart, title: "Mes Statistiques", desc: "Consultez vos vues, écoutes et téléchargements en temps réel.", color: '#94c748' },
-    { id: 'support', icon: Icons.shield, title: "Support Prioritaire", desc: "Un problème ? Une question ? Contactez directement l'équipe ELEKTRAQ.", color: '#94c748' }
+    { id: 'submit', icon: Icons.music, titleKey: 'toolkit.tools.submit_title', descKey: 'toolkit.tools.submit_desc', color: '#94c748' },
+    { id: 'mastering', icon: Icons.sliders, titleKey: 'toolkit.tools.mastering_title', descKey: 'toolkit.tools.mastering_desc', color: '#94c748' },
+    { id: 'smartlink', icon: Icons.link, titleKey: 'toolkit.tools.smartlink_title', descKey: 'toolkit.tools.smartlink_desc', color: '#94c748' },
+    { id: 'promo', icon: Icons.image, titleKey: 'toolkit.tools.promo_title', descKey: 'toolkit.tools.promo_desc', color: '#94c748' },
+    { id: 'pitch', icon: Icons.music, titleKey: 'toolkit.tools.pitch_title', descKey: 'toolkit.tools.pitch_desc', color: '#94c748' },
+    { id: 'premium', icon: Icons.globe, titleKey: 'toolkit.tools.premium_title', descKey: 'toolkit.tools.premium_desc', color: '#94c748' },
+    { id: 'stats', icon: Icons.chart, titleKey: 'toolkit.tools.stats_title', descKey: 'toolkit.tools.stats_desc', color: '#94c748' },
+    { id: 'support', icon: Icons.shield, titleKey: 'toolkit.tools.support_title', descKey: 'toolkit.tools.support_desc', color: '#94c748' }
   ];
 
   const handleToolClick = (toolId: string) => {
     if (!user) {
-      alert("🔒 Connectez-vous pour accéder aux outils artistes.");
+      alert(t('toolkit.loginRequired'));
       navigate('/auth');
       return;
     }
@@ -282,8 +284,8 @@ export const ArtistToolkit: React.FC = () => {
             <div style={{ width: 48, height: 48, borderRadius: 10, background: 'rgba(148,199,72,0.12)', color: '#94c748', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16, border: `1px solid ${colors.border}` }}>
               {tool.icon}
             </div>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.textMain, margin: '0 0 8px 0' }}>{tool.title}</h3>
-            <p style={{ fontSize: '0.85rem', color: colors.textMuted, lineHeight: 1.5, margin: 0, flex: 1 }}>{tool.desc}</p>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.textMain, margin: '0 0 8px 0' }}>{t(tool.titleKey)}</h3>
+            <p style={{ fontSize: '0.85rem', color: colors.textMuted, lineHeight: 1.5, margin: 0, flex: 1 }}>{t(tool.descKey)}</p>
             <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted }}>
               Lancer l'outil →
             </div>

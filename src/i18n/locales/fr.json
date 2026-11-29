@@ -84,6 +84,32 @@
     "errorRequired": "Le titre et l'artiste sont obligatoires.",
     "errorPrefix": "Erreur : "
   },
+  "toolsPage": {
+    "badge": "ELEKTRAQ Pro",
+    "title": "La boîte à outils de l'artiste",
+    "subtitle": "Tout ce dont vous avez besoin pour propulser votre carrière, centralisé au même endroit."
+  },
+  "toolkit": {
+    "loginRequired": "🔒 Connectez-vous pour accéder aux outils artistes.",
+    "tools": {
+      "submit_title": "Soumettre un son",
+      "submit_desc": "Upload ton titre dans le record pool et génère un Smart Link vers les plateformes.",
+      "mastering_title": "Mastering",
+      "mastering_desc": "Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.",
+      "smartlink_title": "Smart Link",
+      "smartlink_desc": "Créez un lien unique pour regrouper toutes vos plateformes (Spotify, Apple, etc.).",
+      "promo_title": "Cartes Promo",
+      "promo_desc": "Générez de belles images (format Instagram) avec la pochette de votre son.",
+      "pitch_title": "Pitch Playlist",
+      "pitch_desc": "Soumettez votre son pour une chance d'être ajouté à la playlist officielle ELEKTRAQ.",
+      "premium_title": "Ma Page Premium",
+      "premium_desc": "Personnalisez votre page artiste, vos couleurs et vos modules.",
+      "stats_title": "Mes Statistiques",
+      "stats_desc": "Consultez vos vues, écoutes et téléchargements en temps réel.",
+      "support_title": "Support Prioritaire",
+      "support_desc": "Un problème ? Une question ? Contactez directement l'équipe ELEKTRAQ."
+    }
+  },
   "nav": {
     "home": "Accueil",
     "discover": "Découvrir",

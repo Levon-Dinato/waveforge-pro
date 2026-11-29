@@ -84,6 +84,32 @@
     "errorRequired": "Title and artist are required.",
     "errorPrefix": "Error: "
   },
+  "toolsPage": {
+    "badge": "ELEKTRAQ Pro",
+    "title": "The artist's toolkit",
+    "subtitle": "Everything you need to boost your career, all in one place."
+  },
+  "toolkit": {
+    "loginRequired": "🔒 Log in to access the artist tools.",
+    "tools": {
+      "submit_title": "Submit a track",
+      "submit_desc": "Upload your track to the record pool and generate a Smart Link to the platforms.",
+      "mastering_title": "Mastering",
+      "mastering_desc": "Give your tracks power with our pro mastering chain.",
+      "smartlink_title": "Smart Link",
+      "smartlink_desc": "Create one link to group all your platforms (Spotify, Apple, etc.).",
+      "promo_title": "Promo Cards",
+      "promo_desc": "Generate beautiful images (Instagram format) with your track's cover.",
+      "pitch_title": "Pitch Playlist",
+      "pitch_desc": "Submit your track for a chance to be added to the official ELEKTRAQ playlist.",
+      "premium_title": "My Premium Page",
+      "premium_desc": "Customize your artist page, colors and modules.",
+      "stats_title": "My Statistics",
+      "stats_desc": "View your plays, streams and downloads in real time.",
+      "support_title": "Priority Support",
+      "support_desc": "A problem? A question? Contact the ELEKTRAQ team directly."
+    }
+  },
   "nav": {
     "home": "Home",
     "discover": "Discover",

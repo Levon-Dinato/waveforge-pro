@@ -1,9 +1,11 @@
 // src/pages/ToolsPage.tsx
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { ArtistToolkit } from '../components/ArtistToolkit';
 
 export const ToolsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -21,13 +23,13 @@ export const ToolsPage: React.FC = () => {
       {/* En-tête */}
       <div style={{ marginBottom: 40, textAlign: 'center', borderBottom: `1px solid ${colors.border}`, paddingBottom: 24 }}>
         <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', color: '#94c748', marginBottom: 12 }}>
-          ELEKTRAQ Pro
+          {t('toolsPage.badge')}
         </div>
         <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', fontWeight: 900, margin: '0 0 8px 0', letterSpacing: '-0.03em', color: colors.textMain }}>
-          La boîte à outils de l'artiste
+          {t('toolsPage.title')}
         </h1>
         <p style={{ color: colors.textMuted, fontSize: '0.9rem', margin: 0 }}>
-          Tout ce dont vous avez besoin pour propulser votre carrière, centralisé au même endroit.
+          {t('toolsPage.subtitle')}
         </p>
       </div>
 

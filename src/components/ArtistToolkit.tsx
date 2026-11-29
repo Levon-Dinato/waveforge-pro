@@ -158,20 +158,20 @@ export const ArtistToolkit: React.FC = () => {
   return (
     <section style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 20px', position: 'relative' }}>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         {TOOLS.map((tool, index) => (
           <div 
             key={index}
             onClick={() => handleToolClick(tool.id)}
             style={{
-              background: colors.cardBg, border: `1px solid ${colors.border}`, borderRadius: 16,
-              padding: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-              position: 'relative', transition: 'all 0.3s ease', cursor: 'pointer',
+              background: colors.cardBg, border: `1px solid ${colors.border}`, borderRadius: 8,
+              padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left',
+              position: 'relative', transition: 'all 0.2s ease', cursor: 'pointer',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = tool.color;
-              e.currentTarget.style.transform = 'translateY(-5px)';
-              e.currentTarget.style.boxShadow = `0 10px 30px ${tool.color}20`;
+              e.currentTarget.style.borderColor = '#94c748';
+              e.currentTarget.style.transform = 'translateY(-4px)';
+              e.currentTarget.style.boxShadow = '0 4px 20px rgba(148,199,72,0.15)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = colors.border;
@@ -179,13 +179,13 @@ export const ArtistToolkit: React.FC = () => {
               e.currentTarget.style.boxShadow = 'none';
             }}
           >
-            <div style={{ width: 64, height: 64, borderRadius: 16, background: `${tool.color}15`, color: tool.color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+            <div style={{ width: 48, height: 48, borderRadius: 10, background: 'rgba(148,199,72,0.12)', color: '#94c748', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16, border: `1px solid ${colors.border}` }}>
               {tool.icon}
             </div>
-            <h3 style={{ fontSize: 18, fontWeight: 800, color: tool.color, margin: '0 0 12px 0' }}>{tool.title}</h3>
-            <p style={{ fontSize: 14, color: colors.textMuted, lineHeight: 1.6, margin: 0 }}>{tool.desc}</p>
-            <div style={{ marginTop: 20, fontSize: 12, fontWeight: 800, color: colors.textMain, textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.5 }}>
-              Cliquer pour ouvrir →
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.textMain, margin: '0 0 8px 0' }}>{tool.title}</h3>
+            <p style={{ fontSize: '0.85rem', color: colors.textMuted, lineHeight: 1.5, margin: 0, flex: 1 }}>{tool.desc}</p>
+            <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted }}>
+              Lancer l'outil →
             </div>
           </div>
         ))}

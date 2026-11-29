@@ -43,6 +43,19 @@
     "createAccount": "Create an account to get started →",
     "securePayment": "Secure payment via PayPal. Instant access."
   },
+  "premiumGuard": {
+    "perks": {
+      "artistPage": "Premium artist page",
+      "studio": "Studio & Mastering",
+      "radio": "Your live radio",
+      "smartlink": "Smart Link & statistics"
+    },
+    "badge": "ELEKTRAQ Premium",
+    "title": "Members Only",
+    "description": "This feature is reserved for Premium members. Unlock the full pro suite to boost your career.",
+    "cta": "Become Premium →",
+    "priceLine": "From €9.99 / month — no commitment"
+  },
   "submitPage": {
     "recordPool": "Record Pool",
     "title": "Submit a",

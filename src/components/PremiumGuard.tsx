@@ -1,13 +1,15 @@
 // src/components/PremiumGuard.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { supabase } from '../lib/supabase';
 
-const PERKS = ['Page artiste Premium', 'Studio & Mastering', 'Radio ELEKTRAQ en direct', 'Smart Link & statistiques'];
+const PERKS = ['premiumGuard.perks.artistPage', 'premiumGuard.perks.studio', 'premiumGuard.perks.radio', 'premiumGuard.perks.smartlink'];
 
 export const PremiumGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -45,26 +47,26 @@ export const PremiumGuard: React.FC<{ children: React.ReactNode }> = ({ children
         <div style={{ position: 'relative', width: '100%', maxWidth: 520, textAlign: 'center' }}>
           <div style={{ width: 72, height: 72, margin: '0 auto 24px', borderRadius: 20, background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)', border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🔒</div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 30, border: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)'}`, fontSize: 11, fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: isDark ? '#ffffff' : '#111111', marginBottom: 20 }}>ELEKTRAQ Premium</div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 30, border: `1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)'}`, fontSize: 11, fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: isDark ? '#ffffff' : '#111111', marginBottom: 20 }}>{t('premiumGuard.badge')}</div>
 
-          <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '0 0 14px', color: isDark ? '#ffffff' : '#111111' }}>Accès Réservé</h1>
+          <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '0 0 14px', color: isDark ? '#ffffff' : '#111111' }}>{t('premiumGuard.title')}</h1>
           <p style={{ color: isDark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.55)', fontSize: 15.5, lineHeight: 1.65, margin: '0 0 28px' }}>
-            Cette fonctionnalité est réservée aux membres Premium. Débloque toute la suite pro pour propulser ta carrière.
+            {t('premiumGuard.description')}
           </p>
 
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 28px', display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left', maxWidth: 360, marginLeft: 'auto', marginRight: 'auto' }}>
             {PERKS.map((perk) => (
               <li key={perk} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: isDark ? '#ffffff' : '#111111' }}>
-                <span style={{ color: '#e8c15a', fontWeight: 900, flexShrink: 0 }}>✓</span> {perk}
+                <span style={{ color: '#e8c15a', fontWeight: 900, flexShrink: 0 }}>✓</span> {t(perk)}
               </li>
             ))}
           </ul>
 
           <Link to="/premium" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '16px 44px', background: isDark ? 'linear-gradient(90deg, #ffffff, #c9c9c9)' : 'linear-gradient(90deg, #111111, #444444)', color: isDark ? '#000' : '#fff', borderRadius: 12, fontWeight: 800, fontSize: 15, textDecoration: 'none', letterSpacing: '0.2px', transition: 'transform 0.2s', boxShadow: isDark ? '0 10px 30px rgba(255,255,255,0.12)' : '0 10px 30px rgba(0,0,0,0.12)' }} onMouseEnter={(e) => (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-2px)'} onMouseLeave={(e) => (e.currentTarget as HTMLAnchorElement).style.transform = 'none'}>
-            Devenir Premium →
+            {t('premiumGuard.cta')}
           </Link>
 
-          <p style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)', fontSize: 13, marginTop: 20 }}>À partir de <strong style={{ color: isDark ? '#ffffff' : '#111111' }}>9,99 € / mois</strong> — sans engagement</p>
+          <p style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)', fontSize: 13, marginTop: 20 }}>{t('premiumGuard.priceLine')}</p>
         </div>
       </div>
     );

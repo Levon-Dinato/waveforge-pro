@@ -43,6 +43,19 @@
     "createAccount": "Créer un compte pour commencer →",
     "securePayment": "Paiement sécurisé via PayPal. Accès débloqué immédiatement."
   },
+  "premiumGuard": {
+    "perks": {
+      "artistPage": "Page artiste Premium",
+      "studio": "Studio & Mastering",
+      "radio": "Ta radio en direct",
+      "smartlink": "Smart Link & statistiques"
+    },
+    "badge": "ELEKTRAQ Premium",
+    "title": "Accès Réservé",
+    "description": "Cette fonctionnalité est réservée aux membres Premium. Débloque toute la suite pro pour propulser ta carrière.",
+    "cta": "Devenir Premium →",
+    "priceLine": "À partir de 9,99 € / mois — sans engagement"
+  },
   "submitPage": {
     "recordPool": "Record Pool",
     "title": "Soumettre un",

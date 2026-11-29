@@ -5,6 +5,13 @@ import { useTheme } from '../contexts/ThemeContext';
 
 const TOOLS = [
   {
+    path: '/submit',
+    title: 'Soumettre un son',
+    desc: 'Upload ton titre dans le record pool et génère un Smart Link vers les plateformes.',
+    icon: '🎵',
+    color: '#94c748'
+  },
+  {
     path: '/mastering',
     title: 'Mastering',
     desc: 'Donne de la puissance à tes morceaux avec notre chaîne de mastering pro.',
@@ -33,10 +40,10 @@ export const ToolsPage: React.FC = () => {
       {/* En-tête minimaliste */}
       <div style={{ marginBottom: 48, textAlign: 'left', borderBottom: `1px solid ${colors.border}`, paddingBottom: 24 }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 8px 0', letterSpacing: '-0.5px', color: colors.textMain }}>
-          MASTERING <span style={{ color: '#94c748' }}>AUDIO</span>
+          OUTILS <span style={{ color: '#94c748' }}>DJ</span>
         </h1>
         <p style={{ color: colors.textMuted, fontSize: '0.9rem', margin: 0 }}>
-          Donne de la puissance à tes morceaux avec une chaîne de mastering pro.
+          Ta suite premium : soumets tes sons au record pool et masterise tes morceaux.
         </p>
       </div>
 

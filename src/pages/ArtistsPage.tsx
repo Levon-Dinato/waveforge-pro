@@ -231,20 +231,6 @@ export const ArtistsPage: React.FC = () => {
           {t('artists.subtitle')}
         </p>
 
-        <Link
-          to="/submit"
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            marginTop: 20, padding: '12px 22px',
-            background: colors.accent, color: '#000',
-            borderRadius: 8, fontWeight: 800, fontSize: 14,
-            textDecoration: 'none',
-            boxShadow: '0 8px 20px rgba(148,199,72,0.35)',
-          }}
-        >
-          + Soumettre un son
-        </Link>
-
         <div style={{ marginTop: 24, maxWidth: 400 }}>
           <input
             type="text"

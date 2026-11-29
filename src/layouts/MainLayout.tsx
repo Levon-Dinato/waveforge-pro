@@ -268,6 +268,11 @@ export const MainLayout: React.FC = () => {
                 <div style={{ width: 32, height: 32, borderRadius: '50%', background: colors.hoverBg, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${colors.border}` }}>
                   {avatarUrl ? <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : displayName.charAt(0).toUpperCase()}
                 </div>
+                {profile?.account_type && profile.account_type !== 'dj' && (
+                  <span style={{ fontSize: 11, fontWeight: 800, color: '#94c748', whiteSpace: 'nowrap' }}>
+                    {profile.account_type === 'producer' ? 'PRODUCTEUR' : 'LABEL'}
+                  </span>
+                )}
               </Link>
             ) : (
               <button onClick={handleAuthClick} style={{ background: '#94c748', border: 'none', color: '#000', fontWeight: 800, fontSize: 11, padding: '9px 16px', borderRadius: 6, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '1px' }}>

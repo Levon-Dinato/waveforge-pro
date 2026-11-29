@@ -529,6 +529,11 @@ export const ProfilePage: React.FC = () => {
               <h1 className="profile-name" style={{ fontSize: 32, fontWeight: 900, color: colors.textMain, margin: 0, letterSpacing: '-1px' }}>
                 {profile.username}
               </h1>
+              {profile.account_type && (
+                <span style={{ fontSize: 11, background: 'rgba(148,199,72,0.12)', color: '#94c748', padding: '4px 10px', borderRadius: 20, fontWeight: 800, letterSpacing: '0.5px' }}>
+                  {profile.account_type === 'producer' ? '🎹 PRODUCTEUR' : profile.account_type === 'label' ? '🏷️ LABEL' : '🎧 DJ'}
+                </span>
+              )}
               {profile.is_premium && (
                 <span style={{ fontSize: 10, background: 'linear-gradient(135deg, #b0b0b0, #b0b0b0)', color: '#000', padding: '4px 10px', borderRadius: 20, fontWeight: 900, letterSpacing: '0.5px', boxShadow: '0 2px 10px rgba(251, 191, 36, 0.4)' }}>
                   ⭐ PREMIUM

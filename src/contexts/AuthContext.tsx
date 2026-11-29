@@ -17,6 +17,7 @@ export interface Profile {
   badges?: string[] | null;
   social_links?: Record<string, string> | null;
   is_premium?: boolean | null;
+  account_type?: string | null;
   created_at?: string;
 }
 
@@ -64,7 +65,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      setProfile(data as Profile);
+      if (!data.account_type && currentUser.user_metadata?.account_type) {
+        const accountType = currentUser.user_metadata.account_type;
+        await supabase.from('profiles').update({ account_type: accountType }).eq('id', currentUser.id);
+        setProfile({ ...data, account_type: accountType } as Profile);
+      } else {
+        setProfile(data as Profile);
+      }
     } catch (e) {
       console.error('Erreur fetchProfile:', e);
       setProfile({

@@ -32,6 +32,7 @@ export const AuthPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState<'dj' | 'producer' | 'label'>('dj');
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false); // ✅ Nouvel état pour Google
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +74,7 @@ export const AuthPage: React.FC = () => {
         if (password !== confirmPassword) throw new Error(t('auth.passwords_mismatch'));
         if (password.length < 6) throw new Error(t('auth.password_too_short'));
 
-        const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
+        const { data, error: signUpError } = await supabase.auth.signUp({ email, password, options: { data: { account_type: role } } });
         if (signUpError) throw signUpError;
 
         if (data.session) {
@@ -205,6 +206,18 @@ export const AuthPage: React.FC = () => {
               type="password" placeholder={t('auth.confirm_password')} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required autoComplete="new-password"
               style={INPUT_STYLE} onFocus={(e) => e.target.style.borderColor = '#ffffff'} onBlur={(e) => e.target.style.borderColor = '#333'}
             />
+          )}
+
+          {mode === 'signup' && (
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as any)}
+              style={{ ...INPUT_STYLE, cursor: 'pointer', appearance: 'none' }}
+            >
+              <option value="dj">🎧 Je suis DJ</option>
+              <option value="producer">🎹 Je suis Producteur</option>
+              <option value="label">🏷️ Je suis un Label</option>
+            </select>
           )}
 
           {/* Lien mot de passe oublié */}

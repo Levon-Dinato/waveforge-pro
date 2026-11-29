@@ -11,8 +11,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, fontSize: number): string[] {
-  ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, fontSize: number, weight: number, family: string): string[] {
+  ctx.font = `${weight} ${fontSize}px "${family}", sans-serif`;
   const words = (text || '').split(' ');
   const lines: string[] = [];
   let line = '';
@@ -63,6 +63,56 @@ const MOODS: Record<PromoMood, MoodDef> = {
   chill:   { colors: ['#dbeafe', '#bfdbfe', '#93c5fd'], light: false, accent: '#1d4ed8' },
 };
 
+export type PromoFont = 'inter' | 'poppins' | 'montserrat' | 'space-grotesk' | 'syne' | 'bebas' | 'anton' | 'archivo';
+
+interface FontDef {
+  family: string;
+  title: number;
+  artist: number;
+  date: number;
+  brand: number;
+}
+
+const FONTS: Record<PromoFont, FontDef> = {
+  inter:           { family: 'Inter',          title: 800, artist: 700, date: 600, brand: 700 },
+  poppins:         { family: 'Poppins',        title: 800, artist: 700, date: 600, brand: 700 },
+  montserrat:      { family: 'Montserrat',     title: 800, artist: 700, date: 600, brand: 700 },
+  'space-grotesk': { family: 'Space Grotesk',  title: 700, artist: 500, date: 500, brand: 700 },
+  syne:            { family: 'Syne',           title: 800, artist: 700, date: 600, brand: 800 },
+  bebas:           { family: 'Bebas Neue',     title: 400, artist: 400, date: 400, brand: 400 },
+  anton:           { family: 'Anton',          title: 400, artist: 400, date: 400, brand: 400 },
+  archivo:         { family: 'Archivo Black',  title: 400, artist: 400, date: 400, brand: 400 },
+};
+
+const GOOGLE_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&family=Montserrat:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@400;600;700;800&family=Bebas+Neue&family=Anton&family=Archivo+Black&display=swap';
+
+let fontsLinkPromise: Promise<void> | null = null;
+
+function loadFontsLink(): Promise<void> {
+  if (fontsLinkPromise) return fontsLinkPromise;
+  fontsLinkPromise = new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = GOOGLE_FONTS_URL;
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+    setTimeout(resolve, 3000);
+  });
+  return fontsLinkPromise;
+}
+
+async function ensureFontLoaded(font: FontDef): Promise<void> {
+  try {
+    await loadFontsLink();
+    const weights = Array.from(new Set([font.title, font.artist, font.date, font.brand]));
+    await Promise.all(weights.map((w) => document.fonts.load(`${w} 76px "${font.family}"`)));
+  } catch {
+    // fallback silencieux sur la police système
+  }
+}
+
 export interface PromoCardOptions {
   coverUrl: string;
   title: string;
@@ -72,6 +122,7 @@ export interface PromoCardOptions {
   design: PromoDesign;
   releaseDate?: string;
   badge?: boolean;
+  font?: PromoFont;
 }
 
 export async function generatePromoCard(opts: PromoCardOptions): Promise<string> {
@@ -84,6 +135,8 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   if (!ctx) throw new Error('Canvas non supporté');
 
   const m = MOODS[opts.mood] || MOODS.mono;
+  const font = FONTS[opts.font || 'inter'] || FONTS.inter;
+  await ensureFontLoaded(font);
   const fg = m.light ? '#ffffff' : '#111111';
   const muted = m.light ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.6)';
   const accent = m.accent;
@@ -186,7 +239,7 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     roundRect(ctx, 40, 40, 300, 72, 16);
     ctx.fill();
     ctx.fillStyle = '#000';
-    ctx.font = '800 36px Inter, sans-serif';
+    ctx.font = `${font.title} 36px "${font.family}", sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText('NOUVEAUTÉ', 190, 88);
     ctx.textAlign = 'left';
@@ -196,49 +249,49 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
 
   if (centerText) {
     ctx.textAlign = 'center';
-    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76);
+    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
     ctx.fillStyle = fg;
-    ctx.font = '800 76px Inter, sans-serif';
+    ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
     for (const line of titleLines) {
       ctx.fillText(line, w / 2, y);
       y += 88;
     }
     ctx.fillStyle = accent;
-    ctx.font = '700 48px Inter, sans-serif';
+    ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
     ctx.fillText(opts.artist || 'Artiste', w / 2, y);
     y += 64;
     if (opts.releaseDate) {
       ctx.fillStyle = muted;
-      ctx.font = '600 36px Inter, sans-serif';
+      ctx.font = `${font.date} 36px "${font.family}", sans-serif`;
       ctx.fillText('Sortie : ' + opts.releaseDate, w / 2, y);
       y += 56;
     }
     ctx.fillStyle = muted;
-    ctx.font = '700 32px Inter, sans-serif';
+    ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
     ctx.fillText('ELEKTRAQ', w / 2, h - 48);
   } else {
     ctx.textAlign = 'left';
-    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76);
+    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
     ctx.fillStyle = fg;
-    ctx.font = '800 76px Inter, sans-serif';
+    ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
     for (const line of titleLines) {
       ctx.fillText(line, pad, y);
       y += 88;
     }
     ctx.fillStyle = accent;
-    ctx.font = '700 48px Inter, sans-serif';
+    ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
     ctx.fillText(opts.artist || 'Artiste', pad, y);
     y += 64;
     if (opts.releaseDate) {
       ctx.fillStyle = muted;
-      ctx.font = '600 36px Inter, sans-serif';
+      ctx.font = `${font.date} 36px "${font.family}", sans-serif`;
       ctx.fillText('Sortie : ' + opts.releaseDate, pad, y);
       y += 56;
     }
     ctx.fillStyle = muted;
-    ctx.font = '700 32px Inter, sans-serif';
+    ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
     ctx.fillText('ELEKTRAQ', pad, h - 48);
   }
 

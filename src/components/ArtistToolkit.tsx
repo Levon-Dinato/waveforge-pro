@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { generatePromoCard } from '../utils/promoCard';
+import type { PromoFont } from '../utils/promoCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -42,6 +43,7 @@ export const ArtistToolkit: React.FC = () => {
   const [cardMood, setCardMood] = useState<'minimal' | 'electro' | 'hiphop' | 'jazz' | 'rock' | 'pop' | 'rnb' | 'chill'>('minimal');
   const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
+  const [cardFont, setCardFont] = useState<PromoFont>('inter');
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
   // Pour stocker le lien généré
@@ -140,6 +142,7 @@ export const ArtistToolkit: React.FC = () => {
         design: cardDesign,
         releaseDate: promoData.releaseDate,
         badge: cardBadge,
+        font: cardFont,
       });
       const link = document.createElement('a');
       link.download = `elektraq-promo-${Date.now()}.png`;
@@ -197,6 +200,7 @@ export const ArtistToolkit: React.FC = () => {
           design: cardDesign,
           releaseDate: promoData.releaseDate,
           badge: cardBadge,
+          font: cardFont,
         });
         if (!cancelled) setPreviewUrl(url);
       } catch {
@@ -204,7 +208,7 @@ export const ArtistToolkit: React.FC = () => {
       }
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge]);
+  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge, cardFont]);
 
   // --- PITCH SUBMIT ---
   const handlePitchSubmit = async (e: React.FormEvent) => {
@@ -271,7 +275,7 @@ export const ArtistToolkit: React.FC = () => {
       {/* ✅ MODALES */}
       {activeModal && createPortal(
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={closeModal}>
-          <div style={{ background: colors.modalBg, border: `1px solid ${colors.border}`, borderRadius: 24, padding: 32, width: '100%', maxWidth: activeModal === 'promo' ? 900 : 500, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ background: colors.modalBg, border: `1px solid ${colors.border}`, borderRadius: 24, padding: 32, width: '100%', maxWidth: activeModal === 'promo' ? 1120 : 500, maxHeight: '90vh', overflowY: 'auto', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
             
             <button onClick={closeModal} style={{ position: 'absolute', top: 24, right: 24, background: 'transparent', border: 'none', color: colors.textMuted, cursor: 'pointer' }}>
               {Icons.close}
@@ -333,13 +337,20 @@ export const ArtistToolkit: React.FC = () => {
                 <h2 style={{ fontSize: 24, fontWeight: 900, color: colors.textMain, marginBottom: 8 }}>Générateur de Cartes</h2>
                 <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 20 }}>Crée une carte promo 1080 px prête à poster, ou génère-la par IA.</p>
 
-                <div className="promo-grid" style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: 28, alignItems: 'start' }}>
-                  {/* Aperçu (gauche) */}
-                  <div>
+                <div className="promo-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(440px, 1.35fr) minmax(360px, 1fr)', gap: 32, alignItems: 'start' }}>
+                  {/* Aperçu (gauche, plus grand + sticky) */}
+                  <div style={{ position: 'sticky', top: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {previewUrl ? (
                       <img src={previewUrl} alt="Aperçu" style={{ width: '100%', borderRadius: 12, border: `1px solid ${colors.border}`, display: 'block' }} />
                     ) : (
                       <div style={{ aspectRatio: cardFormat === 'story' ? '9/16' : '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Aperçu</div>
+                    )}
+                    {aiImageUrl && (
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>Image IA</div>
+                        <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}`, display: 'block' }} />
+                        <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
+                      </div>
                     )}
                   </div>
 
@@ -390,6 +401,19 @@ export const ArtistToolkit: React.FC = () => {
                           </select>
                         </div>
                       </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Typographie</label>
+                        <select value={cardFont} onChange={e => setCardFont(e.target.value as PromoFont)} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                          <option value="inter">Inter — moderne</option>
+                          <option value="poppins">Poppins — géométrique</option>
+                          <option value="montserrat">Montserrat — classique</option>
+                          <option value="space-grotesk">Space Grotesk — tech</option>
+                          <option value="syne">Syne — artistique</option>
+                          <option value="bebas">Bebas Neue — condensé</option>
+                          <option value="anton">Anton — impact</option>
+                          <option value="archivo">Archivo Black — heavy</option>
+                        </select>
+                      </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                         <div>
                           <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Modèle</label>
@@ -411,20 +435,14 @@ export const ArtistToolkit: React.FC = () => {
                       </label>
                     </div>
 
-                    <button onClick={handleGenerateCard} style={{ width: '100%', padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer', marginBottom: 16 }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
-
-                    <div style={{ paddingTop: 16, borderTop: `1px solid ${colors.border}` }}>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>3. Générer par IA</div>
+                    <div style={{ padding: 16, background: 'rgba(148,199,72,0.08)', border: '1px solid rgba(148,199,72,0.35)', borderRadius: 12, marginBottom: 16 }}>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>3. Générer une pochette par IA</div>
                       <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Décris ta pochette</label>
-                      <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={3} placeholder="Ex: pochette électro néon, ambiance futuriste" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
-                      <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 12, background: colors.textMain, color: colors.bg, border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%' }}>{aiGenerating ? 'Génération…' : 'Générer par IA'}</button>
-                      {aiImageUrl && (
-                        <div style={{ marginTop: 10 }}>
-                          <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}` }} />
-                          <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
-                        </div>
-                      )}
+                      <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={4} placeholder="Ex: pochette électro néon, ambiance futuriste" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
+                      <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 14, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%', fontSize: 14 }}>{aiGenerating ? 'Génération en cours…' : 'Générer par IA'}</button>
                     </div>
+
+                    <button onClick={handleGenerateCard} style={{ width: '100%', padding: 16, background: colors.textMain, color: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG (sans IA)'}</button>
                   </div>
                 </div>
               </div>
@@ -471,7 +489,7 @@ export const ArtistToolkit: React.FC = () => {
         </div>,
         document.body
       )}
-    <style>{`@media (max-width: 640px) { .toolkit-grid { grid-template-columns: 1fr !important; } .promo-grid { grid-template-columns: 1fr !important; } }`}</style>
+    <style>{`@media (max-width: 640px) { .toolkit-grid { grid-template-columns: 1fr !important; } .promo-grid { grid-template-columns: 1fr !important; } .promo-grid > div:first-child { position: static !important; } }`}</style>
     </section>
   );
 };

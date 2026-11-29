@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { parseBlob } from 'music-metadata-browser';
+import { useTranslation } from 'react-i18next';
 import { supabase, AUDIO_BUCKET } from '../lib/supabase';
 import { audioBufferToWav } from '../audio/wavEncoder';
 import { useAuth } from '../contexts/AuthContext';
@@ -31,6 +32,7 @@ const slugify = (s: string) =>
     .replace(/-+/g, '-');
 
 export const SubmitPage: React.FC = () => {
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -66,12 +68,12 @@ export const SubmitPage: React.FC = () => {
     if (!file) return;
     const MAX_SIZE = 60 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      alert('Fichier trop volumineux (60 Mo maximum).');
+      alert(t('submitPage.errorTooBig'));
       e.target.value = '';
       return;
     }
     if (!/\.(mp3|wav|flac|m4a|aac|ogg)$/i.test(file.name)) {
-      alert('Format non supporté (MP3, WAV, FLAC, M4A, AAC, OGG).');
+      alert(t('submitPage.errorFormat'));
       e.target.value = '';
       return;
     }
@@ -131,9 +133,9 @@ export const SubmitPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { navigate('/auth'); return; }
-    if (!audioFile) return alert('Sélectionne un fichier audio.');
-    if (!rightsConfirmed) return alert('Tu dois confirmer détenir les droits de ce titre.');
-    if (!form.title || !form.artist) return alert('Le titre et l\u2019artiste sont obligatoires.');
+    if (!audioFile) return alert(t('submitPage.errorNoAudio'));
+    if (!rightsConfirmed) return alert(t('submitPage.errorRights'));
+    if (!form.title || !form.artist) return alert(t('submitPage.errorRequired'));
 
     setSubmitting(true);
     try {
@@ -232,7 +234,7 @@ export const SubmitPage: React.FC = () => {
 
       setDone({ title: form.title, smartUrl });
     } catch (err: any) {
-      alert('Erreur : ' + (err.message || err));
+      alert(t('submitPage.errorPrefix') + (err.message || err));
     } finally {
       setSubmitting(false);
     }
@@ -250,32 +252,32 @@ export const SubmitPage: React.FC = () => {
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', background: colors.bg, minHeight: '100vh' }}>
         <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 40, textAlign: 'center' }}>
           <div style={{ fontSize: 48, marginBottom: 16, display: 'flex', justifyContent: 'center' }}><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-          <h1 style={{ fontSize: 26, fontWeight: 900, margin: '0 0 8px' }}>Son soumis !</h1>
-          <p style={{ color: colors.textMuted, margin: '0 0 28px' }}>« {done.title} » a bien été soumis. Il sera publié après validation par notre équipe.</p>
+          <h1 style={{ fontSize: 26, fontWeight: 900, margin: '0 0 8px' }}>{t('submitPage.successTitle')}</h1>
+          <p style={{ color: colors.textMuted, margin: '0 0 28px' }}>{t('submitPage.successMessage', { title: done.title })}</p>
 
           {done.smartUrl ? (
             <div style={{ background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, marginBottom: 20 }}>
-              <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>Ton Smart Link à partager</div>
+              <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>{t('submitPage.smartLinkLabel')}</div>
               <div style={{ fontSize: 14, fontWeight: 600, wordBreak: 'break-all', marginBottom: 12 }}>{done.smartUrl}</div>
               <button
-                onClick={() => { navigator.clipboard?.writeText(done.smartUrl!); alert('Lien copié !'); }}
+                onClick={() => { navigator.clipboard?.writeText(done.smartUrl!); alert(t('submitPage.linkCopied')); }}
                 style={{ padding: '10px 20px', background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer', fontSize: 13 }}
               >
-                Copier le lien
+                {t('submitPage.copyLink')}
               </button>
             </div>
           ) : (
             <p style={{ color: colors.textSoft, fontSize: 13, marginBottom: 20 }}>
-              Astuce : ajoute des liens Spotify / Apple Music / Beatport pour générer automatiquement un Smart Link partageable.
+              {t('submitPage.smartLinkTip')}
             </p>
           )}
 
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => { setDone(null); setAudioFile(null); setCoverFile(null); setCoverPreview(null); setForm({ title: '', artist: profile?.username || '', genre: '', bpm: '', song_key: '', description: '', tags: '' }); setLinks({ spotify: '', apple: '', soundcloud: '', youtube: '', beatport: '' }); setDuration(0); setRightsConfirmed(false); }} style={{ padding: '12px 24px', background: 'transparent', border: `1px solid ${colors.border}`, color: colors.textMain, borderRadius: 10, fontWeight: 800, cursor: 'pointer' }}>
-              Soumettre un autre son
+              {t('submitPage.submitAnother')}
             </button>
             <Link to="/nouveautes" style={{ padding: '12px 24px', background: colors.textMain, color: colors.bg, borderRadius: 10, fontWeight: 800, textDecoration: 'none' }}>
-              Voir les promos
+              {t('submitPage.viewPromos')}
             </Link>
           </div>
         </div>
@@ -287,13 +289,13 @@ export const SubmitPage: React.FC = () => {
     <div style={{ maxWidth: 1000, margin: '0 auto', padding: '40px 20px 80px', color: colors.textMain, fontFamily: 'Inter, sans-serif', background: colors.bg, minHeight: '100vh' }}>
       <div style={{ marginBottom: 32, borderBottom: `1px solid ${colors.border}`, paddingBottom: 20 }}>
         <div style={{ display: 'inline-block', background: 'rgba(148,199,72,0.12)', color: '#94c748', padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: 12 }}>
-          Record Pool
+          {t('submitPage.recordPool')}
         </div>
         <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 900, letterSpacing: '-0.03em', margin: '0 0 8px' }}>
-          Soumettre un <span style={{ color: '#94c748' }}>son</span>
+          {t('submitPage.title')} <span style={{ color: '#94c748' }}>{t('submitPage.titleHighlight')}</span>
         </h1>
         <p style={{ color: colors.textMuted, margin: 0, maxWidth: 620, lineHeight: 1.6 }}>
-          Upload ton titre, il sera proposé aux DJs du réseau. Ajoute tes liens Spotify / Apple Music / Beatport pour générer un Smart Link partageable et orienter vers les plateformes légales.
+          {t('submitPage.intro')}
         </p>
       </div>
 
@@ -302,58 +304,58 @@ export const SubmitPage: React.FC = () => {
           {/* COLONNE GAUCHE : fichier + métadonnées */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div>
-              <label style={labelStyle}>Fichier audio *</label>
+              <label style={labelStyle}>{t('submitPage.audioFile')}</label>
               <input type="file" accept="audio/*" onChange={handleAudioFile} style={{ ...inputStyle, padding: '20px 14px' }} />
               {audioFile && <p style={{ fontSize: 12, color: '#94c748', marginTop: 6 }}>{audioFile.name}</p>}
             </div>
 
             <div>
-              <label style={labelStyle}>Pochette (cover)</label>
+              <label style={labelStyle}>{t('submitPage.cover')}</label>
               <input type="file" accept="image/*" onChange={handleCoverFile} style={{ ...inputStyle, padding: '20px 14px' }} />
             </div>
 
             <div>
-              <label style={labelStyle}>Titre *</label>
-              <input value={form.title} onChange={(e) => set('title', e.target.value)} style={inputStyle} placeholder="Nom du morceau" />
+              <label style={labelStyle}>{t('submitPage.titleField')}</label>
+              <input value={form.title} onChange={(e) => set('title', e.target.value)} style={inputStyle} placeholder={t('submitPage.placeholderTitle')} />
             </div>
             <div>
-              <label style={labelStyle}>Artiste *</label>
-              <input value={form.artist} onChange={(e) => set('artist', e.target.value)} style={inputStyle} placeholder="Nom d'artiste" />
+              <label style={labelStyle}>{t('submitPage.artistField')}</label>
+              <input value={form.artist} onChange={(e) => set('artist', e.target.value)} style={inputStyle} placeholder={t('submitPage.placeholderArtist')} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
               <div>
-                <label style={labelStyle}>Genre</label>
+                <label style={labelStyle}>{t('submitPage.genre')}</label>
                 <select value={form.genre} onChange={(e) => set('genre', e.target.value)} style={inputStyle}>
                   <option value="">—</option>
                   {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>BPM</label>
+                <label style={labelStyle}>{t('submitPage.bpm')}</label>
                 <input value={form.bpm} onChange={(e) => set('bpm', e.target.value)} style={inputStyle} inputMode="numeric" placeholder="128" />
               </div>
               <div>
-                <label style={labelStyle}>Clé</label>
+                <label style={labelStyle}>{t('submitPage.key')}</label>
                 <input value={form.song_key} onChange={(e) => set('song_key', e.target.value)} style={inputStyle} placeholder="Am" />
               </div>
             </div>
 
             <div>
-              <label style={labelStyle}>Description</label>
-              <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Une courte description pour les DJs..." />
+              <label style={labelStyle}>{t('submitPage.description')}</label>
+              <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder={t('submitPage.placeholderDescription')} />
             </div>
             <div>
-              <label style={labelStyle}>Tags (séparés par des virgules)</label>
-              <input value={form.tags} onChange={(e) => set('tags', e.target.value)} style={inputStyle} placeholder="club, summer, vocal" />
+              <label style={labelStyle}>{t('submitPage.tags')}</label>
+              <input value={form.tags} onChange={(e) => set('tags', e.target.value)} style={inputStyle} placeholder={t('submitPage.placeholderTags')} />
             </div>
           </div>
 
           {/* COLONNE DROITE : liens plateformes + aperçu */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20 }}>
-              <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 4 }}>Liens d'écoute & d'achat</div>
-              <div style={{ fontSize: 12, color: colors.textSoft, marginBottom: 16 }}>Génère automatiquement un Smart Link si tu renseignes au moins une plateforme.</div>
+              <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 4 }}>{t('submitPage.linksTitle')}</div>
+              <div style={{ fontSize: 12, color: colors.textSoft, marginBottom: 16 }}>{t('submitPage.linksHint')}</div>
               {PLATFORMS.map((p) => (
                 <div key={p.key} style={{ marginBottom: 12 }}>
                   <label style={labelStyle}>{p.label}</label>
@@ -369,18 +371,18 @@ export const SubmitPage: React.FC = () => {
 
             {coverPreview && (
               <div style={{ textAlign: 'center' }}>
-                <img src={coverPreview} alt="Aperçu de la pochette" style={{ width: 180, height: 180, objectFit: 'cover', borderRadius: 14, border: `1px solid ${colors.border}` }} />
+                <img src={coverPreview} alt={t('submitPage.coverPreview')} style={{ width: 180, height: 180, objectFit: 'cover', borderRadius: 14, border: `1px solid ${colors.border}` }} />
               </div>
             )}
 
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
               <input type="checkbox" checked={isDownloadable} onChange={(e) => setIsDownloadable(e.target.checked)} style={{ width: 18, height: 18 }} />
-              Autoriser le téléchargement par les DJs
+              {t('submitPage.allowDownload')}
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', color: rightsConfirmed ? colors.textMain : colors.textMuted }}>
               <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ width: 18, height: 18 }} />
-              Je certifie détenir les droits (ou être autorisé) à diffuser ce titre et j'accepte les CGU. *
+              {t('submitPage.rightsConfirm')}
             </label>
           </div>
         </div>
@@ -391,10 +393,10 @@ export const SubmitPage: React.FC = () => {
             disabled={submitting}
             style={{ padding: '16px 40px', background: '#94c748', color: '#000', border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: submitting ? 'wait' : 'pointer', letterSpacing: '0.3px', boxShadow: '0 10px 30px rgba(148,199,72,0.3)' }}
           >
-            {submitting ? 'Envoi en cours…' : 'Soumettre le son'}
+            {submitting ? t('submitPage.submitting') : t('submitPage.submit')}
           </button>
           <button type="button" onClick={() => navigate('/nouveautes')} style={{ padding: '16px 24px', background: 'transparent', border: `1px solid ${colors.border}`, color: colors.textMuted, borderRadius: 12, fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
-            Annuler
+            {t('submitPage.cancel')}
           </button>
         </div>
       </form>

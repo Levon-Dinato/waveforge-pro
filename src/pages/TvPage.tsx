@@ -1,6 +1,7 @@
 // src/pages/TvPage.tsx
 // ELEKTRAQ TV : chaîne vidéo en continu, écran 16:9 intégré au site.
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -33,6 +34,7 @@ export const TvPage: React.FC = () => {
   const { isAdmin } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const { t } = useTranslation();
   const isMobile = useIsMobile(768);
   const headerOffset = isAdmin ? 144 : 116;
   const [clips, setClips] = useState<any[]>([]);
@@ -189,12 +191,12 @@ export const TvPage: React.FC = () => {
     e.preventDefault();
     if (!newUrl.trim()) return;
     setAdding(true);
-    const { error } = await supabase.from('tv_videos').insert({ title: newTitle.trim() || 'Clip', video_url: newUrl.trim() });
+    const { error } = await supabase.from('tv_videos').insert({ title: newTitle.trim() || t('tvPage.clip'), video_url: newUrl.trim() });
     if (!error) {
       setNewTitle(''); setNewUrl('');
       await fetchClips();
     } else {
-      alert('Erreur : ' + error.message);
+      alert(t('tvPage.errorPrefix') + error.message);
     }
     setAdding(false);
   };
@@ -278,18 +280,18 @@ export const TvPage: React.FC = () => {
           {/* Bouton gérer (admin) */}
           {isAdmin && (
             <button onClick={() => setShowManager(!showManager)} style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, background: 'rgba(148,199,72,0.25)', color: '#fff', border: '1px solid rgba(148,199,72,0.5)', borderRadius: 40, padding: '8px 14px', fontSize: 12, fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(8px)', opacity: controlsVisible ? 1 : 0, pointerEvents: controlsVisible ? 'auto' : 'none', transition: 'opacity 0.4s ease' }}>
-              ⚙ Gérer
+              ⚙ {t('tvPage.manage')}
             </button>
           )}
 
           {/* Contrôles */}
           <div style={{ position: 'absolute', bottom: 14, right: 14, display: 'flex', gap: 8, zIndex: 10, opacity: controlsVisible ? 1 : 0, pointerEvents: controlsVisible ? 'auto' : 'none', transition: 'opacity 0.4s ease' }}>
             {currentInfo?.type === 'video' && (
-              <button onClick={toggleMute} style={{ ...btn, background: muted ? 'rgba(148,199,72,0.3)' : 'rgba(0,0,0,0.45)' }} title={muted ? 'Activer le son' : 'Couper le son'}>
+              <button onClick={toggleMute} style={{ ...btn, background: muted ? 'rgba(148,199,72,0.3)' : 'rgba(0,0,0,0.45)' }} title={muted ? t('tvPage.unmute') : t('tvPage.mute')}>
                 {muted ? '🔇' : '🔊'}
               </button>
             )}
-            <button onClick={toggleFullscreen} style={btn} title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
+            <button onClick={toggleFullscreen} style={btn} title={isFullscreen ? t('tvPage.exitFullscreen') : t('tvPage.fullscreen')}>
               {isFullscreen ? '🗗' : '⛶'}
             </button>
           </div>
@@ -297,15 +299,15 @@ export const TvPage: React.FC = () => {
           {/* États */}
           {loading && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, background: '#000' }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff', opacity: 0.7 }}>Chargement…</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff', opacity: 0.7 }}>{t('tvPage.loading')}</span>
             </div>
           )}
           {!loading && clips.length === 0 && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20 }}>
               <div style={{ textAlign: 'center', maxWidth: 380, padding: 24, color: '#fff' }}>
                 <div style={{ fontSize: 38, marginBottom: 10 }}>📺</div>
-                <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 6 }}>Aucune vidéo</div>
-                <div style={{ fontSize: 13, opacity: 0.7 }}>Ajoute tes clips via le bouton « ⚙ Gérer ».</div>
+                <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 6 }}>{t('tvPage.noVideos')}</div>
+                <div style={{ fontSize: 13, opacity: 0.7 }}>{t('tvPage.noVideosHint')}</div>
               </div>
             </div>
           )}
@@ -316,15 +318,15 @@ export const TvPage: React.FC = () => {
           <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, backdropFilter: 'blur(4px)' }}>
             <div style={{ width: '100%', maxWidth: 640, maxHeight: '85%', overflowY: 'auto', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>Gérer la TV</h2>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>{t('tvPage.manageTitle')}</h2>
               <button onClick={() => setShowManager(false)} style={{ background: 'transparent', border: 'none', color: colors.textMuted, fontSize: 20, cursor: 'pointer' }}>✕</button>
             </div>
 
             <form onSubmit={addVideo} style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
-              <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Titre du clip" style={inputStyle} />
-              <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="Lien vidéo (mp4, YouTube, TikTok…)" style={inputStyle} required />
+              <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder={t('tvPage.clipTitlePlaceholder')} style={inputStyle} />
+              <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder={t('tvPage.urlPlaceholder')} style={inputStyle} required />
               <button type="submit" disabled={adding} style={{ padding: '11px', background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
-                {adding ? 'Ajout…' : 'Ajouter la vidéo'}
+                {adding ? t('tvPage.adding') : t('tvPage.add')}
               </button>
             </form>
 
@@ -335,10 +337,10 @@ export const TvPage: React.FC = () => {
                     <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{clip.title}</div>
                     <div style={{ fontSize: 11, color: colors.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{clip.video_url}</div>
                   </div>
-                  <button onClick={() => removeVideo(clip.id)} style={{ background: 'rgba(255,45,85,0.15)', border: 'none', color: '#ff5c7a', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>Suppr.</button>
+                  <button onClick={() => removeVideo(clip.id)} style={{ background: 'rgba(255,45,85,0.15)', border: 'none', color: '#ff5c7a', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>{t('tvPage.delete')}</button>
                 </div>
               ))}
-              {clips.length === 0 && <div style={{ textAlign: 'center', color: colors.textMuted, padding: 16 }}>Aucune vidéo.</div>}
+              {clips.length === 0 && <div style={{ textAlign: 'center', color: colors.textMuted, padding: 16 }}>{t('tvPage.noVideosList')}</div>}
             </div>
             </div>
           </div>

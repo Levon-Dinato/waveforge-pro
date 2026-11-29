@@ -277,6 +277,25 @@
     "supportTitle": "Contact Support",
     "supportText": "A technical bug? A question about Premium?"
   },
+  "tvPage": {
+    "errorPrefix": "Error: ",
+    "clip": "Clip",
+    "manage": "Manage",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "exitFullscreen": "Exit fullscreen",
+    "fullscreen": "Fullscreen",
+    "loading": "Loading…",
+    "noVideos": "No videos",
+    "noVideosHint": "Add your clips via the '⚙ Manage' button.",
+    "manageTitle": "Manage TV",
+    "clipTitlePlaceholder": "Clip title",
+    "urlPlaceholder": "Video link (mp4, YouTube, TikTok…)",
+    "adding": "Adding…",
+    "add": "Add video",
+    "delete": "Delete",
+    "noVideosList": "No videos."
+  },
   "nav": {
     "home": "Home",
     "discover": "Discover",

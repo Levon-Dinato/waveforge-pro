@@ -30,6 +30,9 @@ export const ArtistToolkit: React.FC = () => {
   const [isSuccess, setIsSuccess] = useState(false);
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiImageUrl, setAiImageUrl] = useState<string | null>(null);
 
   const [smartLinkData, setSmartLinkData] = useState({ 
     title: '', slug: '', coverUrl: '', spotify: '', apple: '', soundcloud: '', youtube: '' 
@@ -158,6 +161,26 @@ export const ArtistToolkit: React.FC = () => {
       setPromoData((prev) => ({ ...prev, coverUrl: reader.result as string }));
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleGenerateAI = async () => {
+    if (!aiPrompt.trim()) { alert('Décris ta pochette.'); return; }
+    setAiGenerating(true);
+    setAiImageUrl(null);
+    try {
+      const res = await fetch('/api/generate-cover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: aiPrompt }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur');
+      setAiImageUrl(data.imageUrl);
+    } catch (err: any) {
+      alert('Erreur : ' + (err.message || 'IA non configurée'));
+    } finally {
+      setAiGenerating(false);
+    }
   };
 
   useEffect(() => {
@@ -358,6 +381,18 @@ export const ArtistToolkit: React.FC = () => {
                     </label>
                     <input type="url" placeholder="…ou colle l'URL de la cover" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                     <button onClick={handleGenerateCard} style={{ marginTop: 10, padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
+
+                    <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${colors.border}` }}>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain, marginBottom: 8 }}>Générer par IA</div>
+                      <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={2} placeholder="Décris ta pochette (ex: pochette électro néon, ambiance futuriste)" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
+                      <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 12, background: colors.textMain, color: colors.bg, border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%' }}>{aiGenerating ? 'Génération…' : 'Générer par IA'}</button>
+                      {aiImageUrl && (
+                        <div style={{ marginTop: 10 }}>
+                          <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}` }} />
+                          <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

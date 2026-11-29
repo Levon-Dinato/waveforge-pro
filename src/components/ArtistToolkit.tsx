@@ -1,7 +1,7 @@
 // src/components/ArtistToolkit.tsx
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import html2canvas from 'html2canvas';
+import { generatePromoCard } from '../utils/promoCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +35,8 @@ export const ArtistToolkit: React.FC = () => {
     title: '', slug: '', coverUrl: '', spotify: '', apple: '', soundcloud: '', youtube: '' 
   });
   const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '' });
+  const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
+  const [cardTemplate, setCardTemplate] = useState<'dark' | 'light'>('dark');
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
   // Pour stocker le lien généré
@@ -120,17 +122,26 @@ export const ArtistToolkit: React.FC = () => {
   };
 
   // --- EXPORT IMAGE ---
-  const handleDownloadImage = async () => {
-    if (!cardRef.current) return;
+  const handleGenerateCard = async () => {
+    if (!promoData.title) { alert('Renseigne au moins le titre du son.'); return; }
+    setIsSubmitting(true);
     try {
-      const canvas = await html2canvas(cardRef.current, { backgroundColor: '#000000', scale: 2, useCORS: true });
+      const dataUrl = await generatePromoCard({
+        coverUrl: promoData.coverUrl,
+        title: promoData.title,
+        artist: promoData.artistName,
+        format: cardFormat,
+        template: cardTemplate,
+      });
       const link = document.createElement('a');
       link.download = `elektraq-promo-${Date.now()}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = dataUrl;
       link.click();
     } catch (err) {
       console.error(err);
-      alert("Erreur lors de la création de l'image.");
+      alert("Erreur lors de la génération de la carte.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -259,26 +270,38 @@ export const ArtistToolkit: React.FC = () => {
             {activeModal === 'promo' && (
               <div>
                 <h2 style={{ fontSize: 24, fontWeight: 900, color: colors.textMain, marginBottom: 8 }}>Générateur de Cartes</h2>
-                <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 24 }}>Un aperçu de votre cover au format Instagram.</p>
+                <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 24 }}>Génère une carte promo haute résolution (1080 px) prête à poster.</p>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
-                  <div ref={cardRef} style={{ width: 280, height: 280, background: '#111', borderRadius: 12, overflow: 'hidden', position: 'relative', border: `1px solid ${colors.border}` }}>
+                  <div ref={cardRef} style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, background: cardTemplate === 'dark' ? '#111' : '#f5f5f7', borderRadius: 12, overflow: 'hidden', position: 'relative', border: `1px solid ${colors.border}` }}>
                     {promoData.coverUrl ? (
                       <img src={promoData.coverUrl} alt="Cover" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
-                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555' }}>Aperçu de l'image</div>
+                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: cardTemplate === 'dark' ? '#555' : '#bbb' }}>Aperçu</div>
                     )}
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, background: 'linear-gradient(transparent, rgba(0,0,0,0.9))' }}>
-                      <div style={{ color: '#fff', fontSize: 18, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{promoData.title || 'Titre du son'}</div>
-                      <div style={{ color: '#ffffff', fontSize: 13, fontWeight: 700 }}>{promoData.artistName || 'Nom de l\'artiste'}</div>
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, background: cardTemplate === 'dark' ? 'linear-gradient(transparent, rgba(0,0,0,0.9))' : 'linear-gradient(transparent, rgba(255,255,255,0.9))' }}>
+                      <div style={{ color: cardTemplate === 'dark' ? '#fff' : '#111', fontSize: 18, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{promoData.title || 'Titre du son'}</div>
+                      <div style={{ color: '#94c748', fontSize: 13, fontWeight: 700 }}>{promoData.artistName || 'Nom de l\'artiste'}</div>
+                      <div style={{ color: cardTemplate === 'dark' ? '#bbb' : '#555', fontSize: 11, fontWeight: 700, marginTop: 6 }}>ELEKTRAQ</div>
                     </div>
+                  </div>
+
+                  <div style={{ width: '100%', display: 'flex', gap: 10 }}>
+                    <select value={cardFormat} onChange={e => setCardFormat(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                      <option value="square">Carré (1080×1080)</option>
+                      <option value="story">Story (1080×1920)</option>
+                    </select>
+                    <select value={cardTemplate} onChange={e => setCardTemplate(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                      <option value="dark">Sombre</option>
+                      <option value="light">Clair</option>
+                    </select>
                   </div>
 
                   <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <input type="text" placeholder="Titre du son" value={promoData.title} onChange={e => setPromoData({...promoData, title: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                     <input type="text" placeholder="Nom de l'artiste" value={promoData.artistName} onChange={e => setPromoData({...promoData, artistName: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                     <input type="url" placeholder="URL de la cover (optionnel)" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
-                    <button onClick={handleDownloadImage} style={{ marginTop: 10, padding: 16, background: '#b0b0b0', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>Télécharger l'image</button>
+                    <button onClick={handleGenerateCard} style={{ marginTop: 10, padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
                   </div>
                 </div>
               </div>

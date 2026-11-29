@@ -658,6 +658,11 @@ export const SettingsPage: React.FC = () => {
                           {track.purchase_url && <span style={{ fontSize: 9, background: 'rgba(251,191,36,0.15)', color: '#b0b0b0', padding: '2px 6px', borderRadius: 4 }}>PAYANT</span>}
                         </div>
                         <div style={{ fontSize: 12, color: colors.textMuted }}>{track.genre || 'Inconnu'} • {track.bpm || 0} BPM</div>
+                        <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2, display: 'flex', gap: 10 }}>
+                          <span>▶️ {track.plays || 0}</span>
+                          <span>❤️ {track.likes_count || 0}</span>
+                          <span>⬇️ {track.downloads || 0}</span>
+                        </div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>

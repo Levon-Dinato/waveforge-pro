@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import {
   ResponsiveContainer,
   LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
@@ -44,6 +45,7 @@ const formatNumber = (n: number) =>
 export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, embedded = false }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const { t: translate } = useTranslation();
 
   const profileId: string | undefined = profile?.id;
   const themeColor: string = profile?.theme_color || '#ffffff';
@@ -91,7 +93,7 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
 
     const genreMap: Record<string, number> = {};
     safe.forEach((t) => {
-      const g = (t.genre || 'Inconnu').trim() || 'Inconnu';
+      const g = (t.genre || translate('premiumStats.unknown')).trim() || translate('premiumStats.unknown');
       genreMap[g] = (genreMap[g] || 0) + (Number(t.plays) || 1);
     });
     const topGenres = Object.entries(genreMap)
@@ -252,33 +254,33 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
       }
     >
       <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 2, color: themeColor, marginBottom: 8 }}>
-        Privé — visible uniquement par vous
+        {translate('premiumStats.private')}
       </div>
       <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 900, letterSpacing: '-0.03em', marginBottom: 32, color: colors.textMain }}>
-        Statistiques
+        {translate('premiumStats.title')}
       </h2>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 24 }}>
         <div style={cardStyle}>
-          <div style={labelStyle}>Vues de page</div>
+          <div style={labelStyle}>{translate('premiumStats.pageViews')}</div>
           <div style={valueStyle}>{loading ? '—' : formatNumber(totalViews)}</div>
         </div>
         <div style={cardStyle}>
-          <div style={labelStyle}>Plays</div>
+          <div style={labelStyle}>{translate('premiumStats.plays')}</div>
           <div style={{ ...valueStyle, color: themeColor }}>{loading ? '—' : formatNumber(totalPlays)}</div>
-          <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 6 }}>{trackStats.avgPlays} en moy. / son</div>
+          <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 6 }}>{translate('premiumStats.avgPerTrack', { avg: trackStats.avgPlays })}</div>
         </div>
         <div style={cardStyle}>
-          <div style={labelStyle}>Téléchargements</div>
+          <div style={labelStyle}>{translate('premiumStats.downloads')}</div>
           <div style={{ ...valueStyle, color: '#b0b0b0' }}>{loading ? '—' : formatNumber(totalDownloads)}</div>
-          <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 6 }}>Conversion {conversionRate}%</div>
+          <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 6 }}>{translate('premiumStats.conversion', { rate: conversionRate })}</div>
         </div>
         <div style={cardStyle}>
-          <div style={labelStyle}>Abonnés</div>
+          <div style={labelStyle}>{translate('premiumStats.followers')}</div>
           <div style={{ ...valueStyle, color: '#b0b0b0' }}>{loading ? '—' : formatNumber(followersCount)}</div>
         </div>
         <div style={cardStyle}>
-          <div style={labelStyle}>Likes</div>
+          <div style={labelStyle}>{translate('premiumStats.likes')}</div>
           <div style={{ ...valueStyle, color: '#b0b0b0' }}>{loading ? '—' : formatNumber(trackStats.totalLikes)}</div>
         </div>
       </div>
@@ -290,15 +292,15 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
         }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <div style={labelStyle}>Revenus estimés</div>
+            <div style={labelStyle}>{translate('premiumStats.estRevenue')}</div>
             <div style={{ fontSize: 40, fontWeight: 900, color: colors.textMain, lineHeight: 1, fontFamily: 'Orbitron, sans-serif' }}>
               {estimatedRevenue.toFixed(2)} €
             </div>
             <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 8 }}>
-              {trackStats.paidDownloadsCounter} téléchargement{trackStats.paidDownloadsCounter !== 1 ? 's' : ''} sur {trackStats.paidTracksCount} son{trackStats.paidTracksCount !== 1 ? 's' : ''} en vente × {avgPrice.toFixed(2)} €
+              {translate('premiumStats.revenueDetail', { downloads: trackStats.paidDownloadsCounter, tracks: trackStats.paidTracksCount, price: avgPrice.toFixed(2) })}
             </div>
             <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 6, opacity: 0.7 }}>
-              Estimation indicative. Pour les revenus réels, connectez Stripe ou Beatport.
+              {translate('premiumStats.revenueHint')}
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
@@ -326,7 +328,7 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
                 border: `1px solid ${themeColor}`, color: themeColor,
                 borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer',
               }}>
-                Modifier le prix moyen
+                {translate('premiumStats.editAvgPrice')}
               </button>
             )}
           </div>
@@ -334,7 +336,7 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
       </div>
 
       <div style={{ ...sectionCardStyle, marginBottom: 24 }}>
-        <h3 style={sectionTitleStyle}>Évolution sur 30 jours</h3>
+        <h3 style={sectionTitleStyle}>{translate('premiumStats.trend30')}</h3>
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
@@ -354,9 +356,9 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
                 itemStyle={{ color: colors.textMain }}
               />
               <Legend wrapperStyle={{ fontSize: 12, color: colors.textMuted }} />
-              <Line type="monotone" dataKey="views" name="Vues" stroke={themeColor} strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="plays" name="Plays" stroke="#b0b0b0" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="downloads" name="Téléchargements" stroke="#b0b0b0" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="views" name={translate('premiumStats.legendViews')} stroke={themeColor} strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="plays" name={translate('premiumStats.plays')} stroke="#b0b0b0" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="downloads" name={translate('premiumStats.downloads')} stroke="#b0b0b0" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -364,10 +366,10 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, marginBottom: 24 }}>
         <div style={sectionCardStyle}>
-          <h3 style={sectionTitleStyle}>Répartition par genre</h3>
+          <h3 style={sectionTitleStyle}>{translate('premiumStats.genreSplit')}</h3>
           {trackStats.topGenres.length === 0 ? (
             <div style={{ textAlign: 'center', color: colors.textMuted, fontSize: 12, padding: 40 }}>
-              Aucune donnée de genre.
+              {translate('premiumStats.noGenre')}
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
@@ -409,10 +411,10 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
         </div>
 
         <div style={sectionCardStyle}>
-          <h3 style={sectionTitleStyle}>🏆 Top 5 des sons</h3>
+          <h3 style={sectionTitleStyle}>{translate('premiumStats.top5')}</h3>
           {trackStats.topTracks.length === 0 ? (
             <div style={{ textAlign: 'center', color: colors.textMuted, fontSize: 12, padding: 40 }}>
-              Pas encore de sons uploadés.
+              {translate('premiumStats.noTracks')}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -444,12 +446,12 @@ export const PremiumStats: React.FC<PremiumStatsProps> = ({ profile, tracks, emb
       </div>
 
       <div style={sectionCardStyle}>
-        <h3 style={sectionTitleStyle}>📚 Bibliothèque</h3>
+        <h3 style={sectionTitleStyle}>{translate('premiumStats.library')}</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-          <LibRow label="Sons publiés" value={trackStats.totalTracks} color={colors.textMain} bg={colors.innerBg} muted={colors.textMuted} />
-          <LibRow label="Téléchargeables" value={trackStats.downloadable} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
-          <LibRow label="En vente" value={trackStats.paidTracksCount} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
-          <LibRow label="Sans DL" value={trackStats.totalTracks - trackStats.downloadable} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
+          <LibRow label={translate('premiumStats.published')} value={trackStats.totalTracks} color={colors.textMain} bg={colors.innerBg} muted={colors.textMuted} />
+          <LibRow label={translate('premiumStats.downloadable')} value={trackStats.downloadable} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
+          <LibRow label={translate('premiumStats.onSale')} value={trackStats.paidTracksCount} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
+          <LibRow label={translate('premiumStats.noDownload')} value={trackStats.totalTracks - trackStats.downloadable} color="#b0b0b0" bg={colors.innerBg} muted={colors.textMuted} />
         </div>
       </div>
     </section>

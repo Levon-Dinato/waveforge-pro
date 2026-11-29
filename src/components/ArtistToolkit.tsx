@@ -39,7 +39,7 @@ export const ArtistToolkit: React.FC = () => {
     title: '', slug: '', coverUrl: '', spotify: '', apple: '', soundcloud: '', youtube: '' 
   });
   const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '', releaseDate: '' });
-  const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
+  const [cardFormat, setCardFormat] = useState<'square' | 'story' | 'wide'>('square');
   const [cardMood, setCardMood] = useState<'minimal' | 'electro' | 'hiphop' | 'jazz' | 'rock' | 'pop' | 'rnb' | 'chill'>('minimal');
   const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
@@ -48,6 +48,8 @@ export const ArtistToolkit: React.FC = () => {
   const [titleColor, setTitleColor] = useState('');
   const [artistColor, setArtistColor] = useState('');
   const [badgeColor, setBadgeColor] = useState('');
+  const [cardShowTitle, setCardShowTitle] = useState(true);
+  const [cardShowArtist, setCardShowArtist] = useState(true);
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
   // Pour stocker le lien généré
@@ -151,6 +153,8 @@ export const ArtistToolkit: React.FC = () => {
         titleColor: titleColor,
         artistColor: artistColor,
         badgeColor: badgeColor,
+        showTitle: cardShowTitle,
+        showArtist: cardShowArtist,
       });
       const link = document.createElement('a');
       link.download = `elektraq-promo-${Date.now()}.png`;
@@ -182,7 +186,7 @@ export const ArtistToolkit: React.FC = () => {
       const res = await fetch('/api/generate-cover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: aiPrompt, aspect_ratio: cardFormat === 'story' ? '9:16' : '1:1' }),
+        body: JSON.stringify({ prompt: aiPrompt, aspect_ratio: cardFormat === 'story' ? '9:16' : cardFormat === 'wide' ? '16:9' : '1:1' }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur');
@@ -214,6 +218,8 @@ export const ArtistToolkit: React.FC = () => {
           titleColor: titleColor,
           artistColor: artistColor,
           badgeColor: badgeColor,
+          showTitle: cardShowTitle,
+          showArtist: cardShowArtist,
         });
         if (!cancelled) setPreviewUrl(url);
       } catch {
@@ -221,7 +227,7 @@ export const ArtistToolkit: React.FC = () => {
       }
     }, 300);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge, cardFont, cardHideBrand, titleColor, artistColor, badgeColor]);
+  }, [activeModal, promoData, cardFormat, cardMood, cardDesign, cardBadge, cardFont, cardHideBrand, titleColor, artistColor, badgeColor, cardShowTitle, cardShowArtist]);
 
   // --- PITCH SUBMIT ---
   const handlePitchSubmit = async (e: React.FormEvent) => {
@@ -356,7 +362,7 @@ export const ArtistToolkit: React.FC = () => {
                     {previewUrl ? (
                       <img src={previewUrl} alt="Aperçu" style={{ width: '100%', borderRadius: 12, border: `1px solid ${colors.border}`, display: 'block' }} />
                     ) : (
-                      <div style={{ aspectRatio: cardFormat === 'story' ? '9/16' : '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Aperçu</div>
+                      <div style={{ aspectRatio: cardFormat === 'story' ? '9/16' : cardFormat === 'wide' ? '16/9' : '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Aperçu</div>
                     )}
 
                   </div>
@@ -392,6 +398,7 @@ export const ArtistToolkit: React.FC = () => {
                           <select value={cardFormat} onChange={e => setCardFormat(e.target.value as any)} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
                             <option value="square">Carré (1080×1080)</option>
                             <option value="story">Story (1080×1920)</option>
+                            <option value="wide">16:9 (1080×608)</option>
                           </select>
                         </div>
                         <div>
@@ -463,6 +470,16 @@ export const ArtistToolkit: React.FC = () => {
                           <input type="checkbox" checked={!cardHideBrand} onChange={e => setCardHideBrand(!e.target.checked)} style={{ width: 16, height: 16 }} />
                           Afficher le logo ELEKTRAQ
                         </label>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.textMain, cursor: 'pointer' }}>
+                            <input type="checkbox" checked={cardShowTitle} onChange={e => setCardShowTitle(e.target.checked)} style={{ width: 16, height: 16 }} />
+                            Afficher le titre
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.textMain, cursor: 'pointer' }}>
+                            <input type="checkbox" checked={cardShowArtist} onChange={e => setCardShowArtist(e.target.checked)} style={{ width: 16, height: 16 }} />
+                            Afficher l'artiste
+                          </label>
+                        </div>
                       </div>
                     </div>
 

@@ -117,7 +117,7 @@ export interface PromoCardOptions {
   coverUrl: string;
   title: string;
   artist: string;
-  format: 'square' | 'story';
+  format: 'square' | 'story' | 'wide';
   mood: PromoMood;
   design: PromoDesign;
   releaseDate?: string;
@@ -127,11 +127,13 @@ export interface PromoCardOptions {
   titleColor?: string;
   artistColor?: string;
   badgeColor?: string;
+  showTitle?: boolean;
+  showArtist?: boolean;
 }
 
 export async function generatePromoCard(opts: PromoCardOptions): Promise<string> {
   const w = 1080;
-  const h = opts.format === 'story' ? 1920 : 1080;
+  const h = opts.format === 'story' ? 1920 : opts.format === 'wide' ? 608 : 1080;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -187,9 +189,9 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     }
     textBase = coverH + 60;
   } else if (opts.design === 'minimal') {
-    const d = opts.format === 'story' ? w * 0.72 : w * 0.62;
+    const d = opts.format === 'story' ? w * 0.72 : opts.format === 'wide' ? h * 0.5 : w * 0.62;
     const cx = w / 2;
-    const cy = opts.format === 'story' ? h * 0.30 : h * 0.38;
+    const cy = opts.format === 'story' ? h * 0.30 : opts.format === 'wide' ? h * 0.40 : h * 0.38;
     if (cover) {
       ctx.save();
       ctx.beginPath();
@@ -219,9 +221,9 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
 
-    const side = opts.format === 'story' ? w * 0.72 : w * 0.55;
+    const side = opts.format === 'story' ? w * 0.72 : opts.format === 'wide' ? h * 0.5 : w * 0.55;
     const cx = w / 2;
-    const cy = opts.format === 'story' ? h * 0.30 : h * 0.38;
+    const cy = opts.format === 'story' ? h * 0.30 : opts.format === 'wide' ? h * 0.40 : h * 0.38;
     if (cover) {
       const r = 28;
       ctx.save();
@@ -253,55 +255,72 @@ export async function generatePromoCard(opts: PromoCardOptions): Promise<string>
   }
 
   const maxW = w - pad * 2;
+  const isWide = opts.format === 'wide';
+  const s = isWide ? 0.62 : 1;
+  const titleSize = Math.round(76 * s);
+  const artistSize = Math.round(48 * s);
+  const dateSize = Math.round(36 * s);
+  const brandSize = Math.round(32 * s);
+  const titleLineH = Math.round(88 * s);
+  const artistLineH = Math.round(64 * s);
+  const dateLineH = Math.round(56 * s);
 
   if (centerText) {
     ctx.textAlign = 'center';
-    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
-    ctx.fillStyle = titleCol;
-    ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
-    for (const line of titleLines) {
-      ctx.fillText(line, w / 2, y);
-      y += 88;
+    if (opts.showTitle !== false) {
+      const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, titleSize, font.title, font.family);
+      ctx.fillStyle = titleCol;
+      ctx.font = `${font.title} ${titleSize}px "${font.family}", sans-serif`;
+      for (const line of titleLines) {
+        ctx.fillText(line, w / 2, y);
+        y += titleLineH;
+      }
     }
-    ctx.fillStyle = artistCol;
-    ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
-    ctx.fillText(opts.artist || 'Artiste', w / 2, y);
-    y += 64;
+    if (opts.showArtist !== false) {
+      ctx.fillStyle = artistCol;
+      ctx.font = `${font.artist} ${artistSize}px "${font.family}", sans-serif`;
+      ctx.fillText(opts.artist || 'Artiste', w / 2, y);
+      y += artistLineH;
+    }
     if (opts.releaseDate) {
       ctx.fillStyle = muted;
-      ctx.font = `${font.date} 36px "${font.family}", sans-serif`;
+      ctx.font = `${font.date} ${dateSize}px "${font.family}", sans-serif`;
       ctx.fillText('Sortie : ' + opts.releaseDate, w / 2, y);
-      y += 56;
+      y += dateLineH;
     }
     if (!opts.hideBrand) {
       ctx.fillStyle = muted;
-      ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
+      ctx.font = `${font.brand} ${brandSize}px "${font.family}", sans-serif`;
       ctx.fillText('ELEKTRAQ', w / 2, h - 48);
     }
   } else {
     ctx.textAlign = 'left';
-    const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, 76, font.title, font.family);
-    ctx.fillStyle = titleCol;
-    ctx.font = `${font.title} 76px "${font.family}", sans-serif`;
     let y = textBase;
-    for (const line of titleLines) {
-      ctx.fillText(line, pad, y);
-      y += 88;
+    if (opts.showTitle !== false) {
+      const titleLines = wrapText(ctx, opts.title || 'Titre du son', maxW, titleSize, font.title, font.family);
+      ctx.fillStyle = titleCol;
+      ctx.font = `${font.title} ${titleSize}px "${font.family}", sans-serif`;
+      for (const line of titleLines) {
+        ctx.fillText(line, pad, y);
+        y += titleLineH;
+      }
     }
-    ctx.fillStyle = artistCol;
-    ctx.font = `${font.artist} 48px "${font.family}", sans-serif`;
-    ctx.fillText(opts.artist || 'Artiste', pad, y);
-    y += 64;
+    if (opts.showArtist !== false) {
+      ctx.fillStyle = artistCol;
+      ctx.font = `${font.artist} ${artistSize}px "${font.family}", sans-serif`;
+      ctx.fillText(opts.artist || 'Artiste', pad, y);
+      y += artistLineH;
+    }
     if (opts.releaseDate) {
       ctx.fillStyle = muted;
-      ctx.font = `${font.date} 36px "${font.family}", sans-serif`;
+      ctx.font = `${font.date} ${dateSize}px "${font.family}", sans-serif`;
       ctx.fillText('Sortie : ' + opts.releaseDate, pad, y);
-      y += 56;
+      y += dateLineH;
     }
     if (!opts.hideBrand) {
       ctx.fillStyle = muted;
-      ctx.font = `${font.brand} 32px "${font.family}", sans-serif`;
+      ctx.font = `${font.brand} ${brandSize}px "${font.family}", sans-serif`;
       ctx.fillText('ELEKTRAQ', pad, h - 48);
     }
   }

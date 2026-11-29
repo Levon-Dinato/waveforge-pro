@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   if (!prompt || !prompt.trim()) {
     return res.status(400).json({ error: 'Prompt manquant' });
   }
-  const aspect = aspect_ratio === '9:16' ? '9:16' : '1:1';
+  const aspect = aspect_ratio === '9:16' || aspect_ratio === '16:9' ? aspect_ratio : '1:1';
 
   try {
     // 1) Lancer la génération (flux-schnell : rapide et économique)

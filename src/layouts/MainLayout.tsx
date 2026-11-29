@@ -105,7 +105,7 @@ export const MainLayout: React.FC = () => {
       const { data } = await supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
       if (data) {
         setNotifications(data);
-        setUnreadCount(data.filter((n: any) => !n.read).length);
+        setUnreadCount(data.filter((n: any) => !n.is_read).length);
       }
     };
     fetchNotifications();
@@ -114,8 +114,8 @@ export const MainLayout: React.FC = () => {
   const toggleNotifications = async () => {
     setShowNotifications(!showNotifications);
     if (!showNotifications && unreadCount > 0 && user) {
-      await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false);
-      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      await supabase.from('notifications').update({ is_read: true }).eq('user_id', user.id).eq('is_read', false);
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
     }
   };

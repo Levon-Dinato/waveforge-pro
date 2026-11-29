@@ -8,6 +8,7 @@ import { usePlayer } from '../contexts/PlayerContext';
 import { fetchArtistInfo } from '../utils/artistInfo';
 import { useTranslation } from 'react-i18next';
 import { DeleteButton } from '../components/DeleteButton';
+import { PageMeta } from '../components/PageMeta';
 
 // --- ICÔNES ---
 const Icons = {
@@ -653,7 +654,7 @@ export const TrackPage: React.FC = () => {
 
   return (
     <div style={{ background: colors.bg, minHeight: '100vh', color: colors.textMain, fontFamily: 'Inter, sans-serif', position: 'relative', overflowX: 'hidden' }}>
-      
+      <PageMeta title={track.title + ' — ' + track.artist} description={track.description || 'Écoutez ce titre sur ELEKTRAQ.'} />
       {track.cover_url && (
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '60vh', backgroundImage: `url(${track.cover_url})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(80px)', opacity: isDark ? 0.3 : 0.15, zIndex: 0 }} />
       )}

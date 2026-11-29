@@ -291,9 +291,9 @@ export const MainLayout: React.FC = () => {
             {user && (
               <div style={{ position: 'relative' }}>
                 <button onClick={toggleNotifications} style={{ background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 6, color: colors.textMain, cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', position: 'relative' }}>
-                  🔔
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
                   {unreadCount > 0 && (
-                    <span style={{ position: 'absolute', top: -7, right: -7, background: '#94c748', color: '#000', fontSize: 10, fontWeight: 900, borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadCount}</span>
+                    <span style={{ position: 'absolute', top: -7, right: -7, background: colors.textMain, color: colors.bg, fontSize: 10, fontWeight: 900, borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadCount}</span>
                   )}
                 </button>
                 {showNotifications && (

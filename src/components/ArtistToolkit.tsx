@@ -1,5 +1,5 @@
 // src/components/ArtistToolkit.tsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { generatePromoCard } from '../utils/promoCard';
 import { useTheme } from '../contexts/ThemeContext';
@@ -29,7 +29,7 @@ export const ArtistToolkit: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const [smartLinkData, setSmartLinkData] = useState({ 
     title: '', slug: '', coverUrl: '', spotify: '', apple: '', soundcloud: '', youtube: '' 
@@ -149,6 +149,29 @@ export const ArtistToolkit: React.FC = () => {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (activeModal !== 'promo') return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const url = await generatePromoCard({
+          coverUrl: promoData.coverUrl,
+          title: promoData.title,
+          artist: promoData.artistName,
+          format: cardFormat,
+          template: cardTemplate,
+          design: cardDesign,
+          releaseDate: promoData.releaseDate,
+          badge: cardBadge,
+        });
+        if (!cancelled) setPreviewUrl(url);
+      } catch {
+        // ignore
+      }
+    }, 300);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [activeModal, promoData, cardFormat, cardTemplate, cardDesign, cardBadge]);
 
   // --- PITCH SUBMIT ---
   const handlePitchSubmit = async (e: React.FormEvent) => {
@@ -278,18 +301,11 @@ export const ArtistToolkit: React.FC = () => {
                 <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 24 }}>Génère une carte promo haute résolution (1080 px) prête à poster.</p>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
-                  <div ref={cardRef} style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, background: cardTemplate === 'dark' ? '#111' : '#f5f5f7', borderRadius: 12, overflow: 'hidden', position: 'relative', border: `1px solid ${colors.border}` }}>
-                    {promoData.coverUrl ? (
-                      <img src={promoData.coverUrl} alt="Cover" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: cardTemplate === 'dark' ? '#555' : '#bbb' }}>Aperçu</div>
-                    )}
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, background: cardTemplate === 'dark' ? 'linear-gradient(transparent, rgba(0,0,0,0.9))' : 'linear-gradient(transparent, rgba(255,255,255,0.9))' }}>
-                      <div style={{ color: cardTemplate === 'dark' ? '#fff' : '#111', fontSize: 18, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{promoData.title || 'Titre du son'}</div>
-                      <div style={{ color: '#94c748', fontSize: 13, fontWeight: 700 }}>{promoData.artistName || 'Nom de l\'artiste'}</div>
-                      <div style={{ color: cardTemplate === 'dark' ? '#bbb' : '#555', fontSize: 11, fontWeight: 700, marginTop: 6 }}>ELEKTRAQ</div>
-                    </div>
-                  </div>
+                  {previewUrl ? (
+                    <img src={previewUrl} alt="Aperçu" style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, objectFit: 'cover', borderRadius: 12, border: `1px solid ${colors.border}` }} />
+                  ) : (
+                    <div style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Génération de l'aperçu…</div>
+                  )}
 
                   <div style={{ width: '100%', display: 'flex', gap: 10 }}>
                     <select value={cardFormat} onChange={e => setCardFormat(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>

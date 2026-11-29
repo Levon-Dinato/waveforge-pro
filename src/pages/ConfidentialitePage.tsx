@@ -55,7 +55,7 @@ export const ConfidentialitePage: React.FC = () => {
         </p>
         <p>
           Pour exercer ces droits, contactez-nous à{' '}
-          <a href="mailto:contact@elektraq.com">contact@elektraq.com</a>.
+          <a href="mailto:djcontrolradiotv1@gmail.com">djcontrolradiotv1@gmail.com</a>.
         </p>
       </div>
     </LegalPageShell>

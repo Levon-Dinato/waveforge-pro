@@ -48,7 +48,7 @@ export const CGUPage: React.FC = () => {
         <p>
           <strong>Procédure de retrait.</strong> Si vous estimez qu'un contenu publié sur ELEKTRAQ porte atteinte à
           vos droits, contactez-nous à{' '}
-          <a href="mailto:contact@elektraq.com">contact@elektraq.com</a> en précisant le titre concerné et la nature
+          <a href="mailto:djcontrolradiotv1@gmail.com">djcontrolradiotv1@gmail.com</a> en précisant le titre concerné et la nature
           de vos droits. Le contenu sera examiné et, le cas échéant, retiré sous 48 heures ouvrées.
         </p>
 
@@ -80,7 +80,7 @@ export const CGUPage: React.FC = () => {
 
         <h2>8. Contact</h2>
         <p>
-          Pour toute question : <a href="mailto:contact@elektraq.com">contact@elektraq.com</a>.
+          Pour toute question : <a href="mailto:djcontrolradiotv1@gmail.com">djcontrolradiotv1@gmail.com</a>.
         </p>
       </div>
     </LegalPageShell>

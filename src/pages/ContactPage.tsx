@@ -28,7 +28,7 @@ export const ContactPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const body = encodeURIComponent(`Nom : ${name}\nEmail : ${email}\n\n${message}`);
-    window.location.href = `mailto:contact@elektraq.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+    window.location.href = `mailto:djcontrolradiotv1@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
     setSent(true);
   };
 
@@ -69,7 +69,7 @@ export const ContactPage: React.FC = () => {
 
         {sent ? (
           <div style={{ padding: 20, background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.3)', borderRadius: 8, color: colors.textMain, fontSize: 14, lineHeight: 1.6 }}>
-            {t('contact.sent')} <a href="mailto:contact@elektraq.com" style={{ color: colors.accent }}>contact@elektraq.com</a>.
+            {t('contact.sent')} <a href="mailto:djcontrolradiotv1@gmail.com" style={{ color: colors.accent }}>djcontrolradiotv1@gmail.com</a>.
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -122,7 +122,7 @@ export const ContactPage: React.FC = () => {
         )}
 
         <div style={{ marginTop: 32, paddingTop: 24, borderTop: `1px solid ${colors.border}`, fontSize: 13, color: colors.textMuted }}>
-          {t('contact.direct')} <a href="mailto:contact@elektraq.com" style={{ color: colors.accent }}>contact@elektraq.com</a>
+          {t('contact.direct')} <a href="mailto:djcontrolradiotv1@gmail.com" style={{ color: colors.accent }}>djcontrolradiotv1@gmail.com</a>
         </div>
       </div>
     </div>

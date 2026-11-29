@@ -15,7 +15,7 @@ export const MentionsLegalesPage: React.FC = () => {
         </p>
         <ul>
           <li><strong>Nom / Raison sociale :</strong> [À compléter — nom de l'éditeur]</li>
-          <li><strong>Email de contact :</strong> <a href="mailto:contact@elektraq.com">contact@elektraq.com</a></li>
+          <li><strong>Email de contact :</strong> <a href="mailto:djcontrolradiotv1@gmail.com">djcontrolradiotv1@gmail.com</a></li>
           <li><strong>Hébergeur :</strong> Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.</li>
         </ul>
 
@@ -51,7 +51,7 @@ export const MentionsLegalesPage: React.FC = () => {
         <h2>6. Contact</h2>
         <p>
           Pour toute question relative aux présentes mentions légales, vous pouvez nous écrire à{' '}
-          <a href="mailto:contact@elektraq.com">contact@elektraq.com</a>.
+          <a href="mailto:djcontrolradiotv1@gmail.com">djcontrolradiotv1@gmail.com</a>.
         </p>
       </div>
     </LegalPageShell>

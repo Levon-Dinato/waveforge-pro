@@ -78,7 +78,7 @@ export const ArtistToolkit: React.FC = () => {
     else if (toolId === 'mastering') navigate('/mastering');
     else if (toolId === 'premium') navigate('/settings');
     else if (toolId === 'stats') navigate(`/premium/${user.user_metadata?.username || user.id}`);
-    else if (toolId === 'support') window.location.href = "mailto:support@elektraq.dj";
+    else if (toolId === 'support') window.location.href = "mailto:djcontrolradiotv1@gmail.com";
     else setActiveModal(toolId);
   };
 

@@ -500,6 +500,27 @@
     "select": "Sélectionner...",
     "create": "Créer"
   },
+  "settingsPage": {
+    "selectVideoFile": "Veuillez sélectionner un fichier vidéo (MP4).",
+    "videoUploaded": "Vidéo uploadée avec succès ! ✅",
+    "selectVideo": "Veuillez sélectionner une vidéo.",
+    "importedVideo": "Vidéo importée",
+    "confirmDeleteVideo": "Supprimer cette vidéo ?",
+    "songUploaded": "Son uploadé avec succès ! 🎵",
+    "errorPrefix": "Erreur : ",
+    "profileUpdated": "Profil mis à jour ! ✅",
+    "missingFields": "Champs obligatoires manquants.",
+    "confirmDeleteTrack": "Supprimer définitivement ce son ?",
+    "premiumDesc": "La personnalisation de votre page et la gestion de votre musique sont réservées aux membres Premium.",
+    "subtitle": "Gère ton identité, ta musique, tes photos et ta radio.",
+    "settings": "Paramètres",
+    "radioStudioDesc": "Gère ta programmation, ajoute des jingles, active tes sons et lance ton direct audio depuis ton propre studio dédié.",
+    "accessRadioStudio": "Accéder au Studio Radio ↗",
+    "sectionReleases": "Section Dernières Sorties",
+    "embedPlaceholder": "Code d'intégration (Beatport, Audio.com, Traxsource...)",
+    "allowDownload": "Autoriser le téléchargement gratuit",
+    "preview": "Aperçu"
+  },
   "nav": {
     "home": "Accueil",
     "discover": "Découvrir",

@@ -500,6 +500,27 @@
     "select": "Select...",
     "create": "Create"
   },
+  "settingsPage": {
+    "selectVideoFile": "Please select a video file (MP4).",
+    "videoUploaded": "Video uploaded successfully! ✅",
+    "selectVideo": "Please select a video.",
+    "importedVideo": "Imported video",
+    "confirmDeleteVideo": "Delete this video?",
+    "songUploaded": "Track uploaded successfully! 🎵",
+    "errorPrefix": "Error: ",
+    "profileUpdated": "Profile updated! ✅",
+    "missingFields": "Required fields are missing.",
+    "confirmDeleteTrack": "Permanently delete this track?",
+    "premiumDesc": "Page customization and music management are reserved for Premium members.",
+    "subtitle": "Manage your identity, music, photos and radio.",
+    "settings": "Settings",
+    "radioStudioDesc": "Manage your scheduling, add jingles, enable your tracks and launch your live audio from your own dedicated studio.",
+    "accessRadioStudio": "Access the Radio Studio ↗",
+    "sectionReleases": "Latest Releases section",
+    "embedPlaceholder": "Embed code (Beatport, Audio.com, Traxsource...)",
+    "allowDownload": "Allow free download",
+    "preview": "Preview"
+  },
   "nav": {
     "home": "Home",
     "discover": "Discover",

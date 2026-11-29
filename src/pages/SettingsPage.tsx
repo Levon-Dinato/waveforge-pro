@@ -190,7 +190,7 @@ export const SettingsPage: React.FC = () => {
 
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file || !user) return;
-    if (!file.type.includes('video')) return alert("Veuillez sélectionner un fichier vidéo (MP4).");
+    if (!file.type.includes('video')) return alert(t('settingsPage.selectVideoFile'));
     setUploadingVideo(true);
     try {
       const fileName = `${user.id}/background-video-${Date.now()}.${file.name.split('.').pop()}`;
@@ -198,13 +198,13 @@ export const SettingsPage: React.FC = () => {
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from('media').getPublicUrl(fileName);
       setForm(prev => ({ ...prev, background_video_url: data.publicUrl }));
-      alert("Vidéo uploadée avec succès ! ✅");
+      alert(t('settingsPage.videoUploaded'));
     } catch (error: any) { alert("Erreur d'upload : " + error.message); } finally { setUploadingVideo(false); }
   };
 
   const handleShortUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file || !user) return;
-    if (!file.type.includes('video')) return alert("Veuillez sélectionner une vidéo.");
+    if (!file.type.includes('video')) return alert(t('settingsPage.selectVideo'));
     setUploadingShort(true);
     try {
       const fileName = `${user.id}/short-${Date.now()}.${file.name.split('.').pop()}`;
@@ -220,14 +220,14 @@ export const SettingsPage: React.FC = () => {
   const handleAddShortByLink = async () => {
     if (!user || !shortLinkInput.trim()) return;
     try {
-      const { error } = await supabase.from('artist_shorts').insert({ user_id: user.id, video_url: shortLinkInput.trim(), title: "Vidéo importée" });
+      const { error } = await supabase.from('artist_shorts').insert({ user_id: user.id, video_url: shortLinkInput.trim(), title: t('settingsPage.importedVideo') });
       if (error) throw error;
       fetchMyShorts(); setShortLinkInput(''); setShowShortLinkInput(false);
     } catch (error: any) { alert("Erreur : " + error.message); }
   };
 
   const handleDeleteShort = async (id: string) => {
-    if (!window.confirm("Supprimer cette vidéo ?")) return;
+    if (!window.confirm(t('settingsPage.confirmDeleteVideo'))) return;
     await supabase.from('artist_shorts').delete().eq('id', id);
     setMyShorts(myShorts.filter(s => s.id !== id));
   };
@@ -341,8 +341,8 @@ export const SettingsPage: React.FC = () => {
       if (dbError) throw dbError;
       if (data) setMyTracks([data, ...myTracks]);
       setShowUploadModal(false); setUploadForm({ title: '', artist: '', genre: '', bpm: '', song_key: '', purchase_url: '', embed_code: '', player_bg_color: '#000000', player_bg_image_url: '', is_downloadable: true }); setAudioFile(null); setCoverFile(null);
-      alert("Son uploadé avec succès ! 🎵");
-    } catch (err: any) { alert("Erreur : " + err.message); } finally { setUploading(false); }
+      alert(t('settingsPage.songUploaded'));
+    } catch (err: any) { alert(t('settingsPage.errorPrefix') + err.message); } finally { setUploading(false); }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -350,12 +350,12 @@ export const SettingsPage: React.FC = () => {
     const { error } = await supabase.from('profiles').update({
       username: form.username, bio: form.bio, hero_tagline: form.hero_tagline, hero_title: form.hero_title, hero_description: form.hero_description, theme_color: form.theme_color, avatar_url: form.avatar_url, background_video_url: form.background_video_url, instagram_url: form.instagram_url, spotify_url: form.spotify_url, soundcloud_url: form.soundcloud_url, tiktok_url: form.tiktok_url, youtube_url: form.youtube_url, beatport_url: form.beatport_url, x_url: form.x_url, facebook_url: form.facebook_url, booking_email: form.booking_email, parcours_images: form.parcours_images, settings: { ...settings, font_family: form.font_family }
     }).eq('id', user.id);
-    if (error) setMessage("Erreur : " + error.message); else setMessage("Profil mis à jour ! ✅");
+    if (error) setMessage(t('settingsPage.errorPrefix') + error.message); else setMessage(t('settingsPage.profileUpdated'));
     setSaving(false);
   };
 
   const handleSaveLink = async () => {
-    if (!user || !linkForm.title || (!linkForm.audio_url && !linkForm.embed_code && !linkForm.purchase_url)) return alert("Champs obligatoires manquants.");
+    if (!user || !linkForm.title || (!linkForm.audio_url && !linkForm.embed_code && !linkForm.purchase_url)) return alert(t('settingsPage.missingFields'));
     setSaving(true);
     try {
       let finalAudioUrl = ''; let finalPurchaseUrl = linkForm.purchase_url;
@@ -364,11 +364,11 @@ export const SettingsPage: React.FC = () => {
       const { data, error } = await supabase.from('tracks').insert({ user_id: user.id, title: linkForm.title, artist: linkForm.artist || form.username || 'Artiste', genre: linkForm.genre || 'Inconnu', purchase_url: finalPurchaseUrl || null, cover_url: linkForm.cover_url || null, embed_code: linkForm.embed_code || null, audio_url: finalAudioUrl, in_radio: true, is_jingle: false, peaks: [], likes_count: 0, downloads: 0 }).select().single();
       if (error) throw error;
       if (data) { setMyTracks([data, ...myTracks]); setShowLinkForm(false); setLinkForm({ title: '', artist: '', genre: '', purchase_url: '', cover_url: '', embed_code: '', audio_url: '' }); }
-    } catch (err: any) { alert("Erreur : " + err.message); } finally { setSaving(false); }
+    } catch (err: any) { alert(t('settingsPage.errorPrefix') + err.message); } finally { setSaving(false); }
   };
 
   const handleDeleteTrack = async (trackId: string) => {
-    if (!window.confirm("Supprimer définitivement ce son ?")) return;
+    if (!window.confirm(t('settingsPage.confirmDeleteTrack'))) return;
     await supabase.from('tracks').delete().eq('id', trackId);
     setMyTracks(myTracks.filter(t => t.id !== trackId));
   };
@@ -395,7 +395,7 @@ export const SettingsPage: React.FC = () => {
         <div style={{ background: isDark ? 'linear-gradient(145deg, rgba(13, 22, 33, 0.95), rgba(6, 13, 20, 0.95))' : 'linear-gradient(145deg, #ffffff, #f0f0f0)', border: '1px solid rgba(255, 255, 255, 0.3)', borderRadius: 24, padding: '50px 40px', textAlign: 'center', maxWidth: 600, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.5), 0 0 40px rgba(255,255,255,0.1)' : '0 10px 30px rgba(0,0,0,0.05)' }}>
           <div style={{ fontSize: 50, marginBottom: 20 }}>✨</div>
           <h1 style={{ fontSize: 32, fontWeight: 900, marginBottom: 16 }}>{t('settings.premium_title')}</h1>
-          <p style={{ color: colors.textMuted, fontSize: 16, lineHeight: 1.6, marginBottom: 30 }}>La personnalisation de votre page et la gestion de votre musique sont réservées aux membres <strong>Premium</strong>.</p>
+          <p style={{ color: colors.textMuted, fontSize: 16, lineHeight: 1.6, marginBottom: 30 }}>{t('settingsPage.premiumDesc')}</p>
           <div style={{ background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.3)', borderRadius: 12, padding: '16px', marginBottom: 24 }}>
             <div style={{ fontSize: 26, fontWeight: 900, color: '#ffffff', marginBottom: 4 }}>9,99 € / mois</div>
             <div style={{ fontSize: 14, color: colors.textMain, fontWeight: 600 }}>Abonnement mensuel ELEKTRAQ Premium</div>
@@ -419,7 +419,7 @@ export const SettingsPage: React.FC = () => {
           <h1 style={{ fontSize: 32, fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
             Espace Artiste <span style={{ fontSize: 12, background: form.theme_color, color: '#000', padding: '4px 8px', borderRadius: 4 }}>PREMIUM</span>
           </h1>
-          <p style={{ color: colors.textMuted, marginTop: 10, margin: '10px 0 0 0' }}>Gère ton identité, ta musique, tes photos et ta radio.</p>
+          <p style={{ color: colors.textMuted, marginTop: 10, margin: '10px 0 0 0' }}>{t('settingsPage.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button onClick={() => setShowGuideModal(true)} style={{ padding: '10px 20px', background: 'transparent', color: form.theme_color, border: `1px solid ${form.theme_color}`, borderRadius: 8, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -436,7 +436,7 @@ export const SettingsPage: React.FC = () => {
         <a href="#modules" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>🎛️ Modules</a>
         <a href="#musique" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>🎵 Musique</a>
         <a href="#galerie" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>📸 Galerie</a>
-        <a href="#parametres" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>⚙️ Paramètres</a>
+        <a href="#parametres" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>⚙️ {t('settingsPage.settings')}</a>
       </div>
 
       {message && <div style={{ padding: 16, background: 'rgba(255,255,255,0.1)', border: '1px solid #ffffff', borderRadius: 8, marginBottom: 24, color: '#ffffff' }}>{message}</div>}
@@ -452,11 +452,11 @@ export const SettingsPage: React.FC = () => {
             📻 Radio Manager
           </h2>
           <p style={{ color: colors.textMuted, fontSize: 14, margin: 0, maxWidth: 500 }}>
-            Gère ta programmation, ajoute des jingles, active tes sons et lance ton direct audio depuis ton propre studio dédié.
+            {t('settingsPage.radioStudioDesc')}
           </p>
         </div>
         <Link to="/radio-manager" style={{ background: 'linear-gradient(135deg, #b0b0b0, #b0b0b0)', color: '#fff', padding: '14px 28px', borderRadius: 30, fontWeight: 800, fontSize: 15, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 8px 20px rgba(176,176,176,0.4)', transition: 'transform 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}>
-          Accéder au Studio Radio ↗
+          {t('settingsPage.accessRadioStudio')}
         </Link>
       </div>
       {/* SECTION SHORTS */}
@@ -542,7 +542,7 @@ export const SettingsPage: React.FC = () => {
               {[
                 { key: 'show_duo', label: 'Section Bio' },
                 { key: 'show_prestations', label: 'Section Prestations' },
-                { key: 'show_releases', label: 'Section Dernières Sorties' },
+                { key: 'show_releases', label: t('settingsPage.sectionReleases') },
                 { key: 'show_sidebar_top', label: 'Sidebar : Top Tracks' },
                 { key: 'show_sidebar_dates', label: 'Sidebar : Prochaines Dates' },
               ].map((item) => (
@@ -593,7 +593,7 @@ export const SettingsPage: React.FC = () => {
             <input type="url" placeholder="Lien direct MP3 (ex: Catbox, Dropbox) — Optionnel" value={linkForm.audio_url} onChange={e => setLinkForm({...linkForm, audio_url: e.target.value})} style={{ padding: 10, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4 }} />
             <input type="url" placeholder="Lien d'achat / Beatport (Optionnel)" value={linkForm.purchase_url} onChange={e => setLinkForm({...linkForm, purchase_url: e.target.value})} style={{ padding: 10, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4 }} />
             <input type="url" placeholder="Lien de l'image de la cover (optionnel)" value={linkForm.cover_url} onChange={e => setLinkForm({...linkForm, cover_url: e.target.value})} style={{ padding: 10, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4 }} />
-            <textarea placeholder="Code d'intégration (Beatport, Audio.com, Traxsource...)" value={linkForm.embed_code} onChange={e => setLinkForm({...linkForm, embed_code: e.target.value})} rows={3} style={{ padding: 10, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4, fontFamily: 'monospace', fontSize: 11 }} />
+            <textarea placeholder={t('settingsPage.embedPlaceholder')} value={linkForm.embed_code} onChange={e => setLinkForm({...linkForm, embed_code: e.target.value})} rows={3} style={{ padding: 10, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4, fontFamily: 'monospace', fontSize: 11 }} />
             <button onClick={handleSaveLink} disabled={saving} style={{ padding: '10px', background: '#ffffff', color: '#000', border: 'none', borderRadius: 4, fontWeight: 'bold', cursor: saving ? 'wait' : 'pointer' }}>{saving ? 'Enregistrement...' : 'Ajouter ce son'}</button>
           </div>
         )}
@@ -614,7 +614,7 @@ export const SettingsPage: React.FC = () => {
                     <textarea value={editTrackForm.embed_code} onChange={e => setEditTrackForm({...editTrackForm, embed_code: e.target.value})} rows={2} style={{ width: '100%', padding: 8, background: colors.panelBg, border: `1px solid ${colors.borderLight}`, color: colors.textMain, borderRadius: 4, fontFamily: 'monospace', fontSize: 11 }} placeholder="Code iframe (Beatport, Audio.com...)" />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4, padding: '8px 12px', background: colors.panelBg, borderRadius: 6, border: `1px solid ${colors.borderLight}` }}>
                       <input type="checkbox" id={`dl-${track.id}`} checked={editTrackForm.is_downloadable} onChange={(e) => setEditTrackForm({...editTrackForm, is_downloadable: e.target.checked})} style={{ width: 16, height: 16, accentColor: form.theme_color, cursor: 'pointer' }} />
-                      <label htmlFor={`dl-${track.id}`} style={{ fontSize: 12, color: colors.textMain, cursor: 'pointer', fontWeight: 600 }}>Autoriser le téléchargement gratuit</label>
+                      <label htmlFor={`dl-${track.id}`} style={{ fontSize: 12, color: colors.textMain, cursor: 'pointer', fontWeight: 600 }}>{t('settingsPage.allowDownload')}</label>
                     </div>
                     <div style={{ padding: 12, background: colors.panelBg, borderRadius: 8, border: `1px dashed ${colors.borderLight}`, marginTop: 4 }}>
                       <p style={{ margin: '0 0 10px 0', fontSize: 12, color: colors.textLight, fontWeight: 'bold' }}>Personnalisation visuelle du Player (Optionnel)</p>
@@ -633,7 +633,7 @@ export const SettingsPage: React.FC = () => {
                       </div>
                       {editTrackForm.player_bg_image_url && (
                         <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <img src={editTrackForm.player_bg_image_url} alt="Aperçu" style={{ width: 60, height: 40, borderRadius: 4, objectFit: 'cover', border: `1px solid ${colors.border}` }} />
+                          <img src={editTrackForm.player_bg_image_url} alt={t('settingsPage.preview')} style={{ width: 60, height: 40, borderRadius: 4, objectFit: 'cover', border: `1px solid ${colors.border}` }} />
                           <span style={{ fontSize: 11, color: '#ffffff' }}>Image de fond chargée ✓</span>
                         </div>
                       )}

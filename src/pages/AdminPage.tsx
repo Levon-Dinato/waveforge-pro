@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { supabase, AUDIO_BUCKET } from '../lib/supabase';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 import { PitchAdmin } from '../components/PitchAdmin';
 import { PremiumStats } from '../components/PremiumStats';
 
@@ -27,6 +28,7 @@ export const AdminPage: React.FC = () => {
   const { theme } = useTheme();
   const { isAdmin, user } = useAuth();
   const isDark = theme === 'dark';
+  const { t } = useTranslation();
 
   const [activeTab, setActiveTab] = useState<Tab>('stats');
   const [users, setUsers] = useState<any[]>([]);
@@ -71,12 +73,12 @@ export const AdminPage: React.FC = () => {
     if (!error) {
       setUsers(users.map(u => u.id === userId ? { ...u, is_premium: newStatus } : u));
     } else {
-      alert("Erreur lors de la modification : " + error.message);
+      alert(t('adminPage.errorModify') + error.message);
     }
   };
 
   const deleteTrack = async (track: any) => {
-    if (!window.confirm(`Supprimer définitivement "${track.title}" ?`)) return;
+    if (!window.confirm(t('adminPage.confirmDelete', { title: track.title }))) return;
     
     try {
       if (track.audio_url) {
@@ -93,7 +95,7 @@ export const AdminPage: React.FC = () => {
       
       setTracks(tracks.filter(t => t.id !== track.id));
     } catch (err) {
-      alert("Erreur lors de la suppression.");
+      alert(t('adminPage.errorDelete'));
     }
   };
 
@@ -104,12 +106,12 @@ export const AdminPage: React.FC = () => {
       const track = tracks.find(t => t.id === trackId);
       if (track?.user_id) {
         const message = status === 'approved'
-          ? `✅ Ton titre « ${track.title} » a été approuvé et est maintenant publié.`
-          : `❌ Ton titre « ${track.title} » a été refusé par la modération.`;
+          ? t('adminPage.approvedMsg', { title: track.title })
+          : t('adminPage.rejectedMsg', { title: track.title });
         await supabase.from('notifications').insert({ user_id: track.user_id, type: 'moderation', message, track_id: trackId });
       }
     } else {
-      alert("Erreur : " + error.message);
+      alert(t('adminPage.errorPrefix') + error.message);
     }
   };
 
@@ -127,8 +129,8 @@ export const AdminPage: React.FC = () => {
   if (!isAdmin) {
     return (
       <div style={{ padding: 40, textAlign: 'center', color: colors.textMain }}>
-        <h1>Accès refusé</h1>
-        <p style={{ color: colors.textMuted }}>Vous devez être administrateur pour voir cette page.</p>
+        <h1>{t('adminPage.accessDenied')}</h1>
+        <p style={{ color: colors.textMuted }}>{t('adminPage.accessDeniedText')}</p>
       </div>
     );
   }
@@ -152,20 +154,20 @@ export const AdminPage: React.FC = () => {
       {/* HEADER & ACCÈS RAPIDES */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20, marginBottom: 32 }}>
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 900, color: colors.textMain, margin: 0, letterSpacing: '-0.5px' }}>Panel Administrateur</h1>
-          <p style={{ color: colors.textMuted, marginTop: 4, fontSize: 14 }}>Gérez votre plateforme ELEKTRAQ en toute simplicité.</p>
+          <h1 style={{ fontSize: 28, fontWeight: 900, color: colors.textMain, margin: 0, letterSpacing: '-0.5px' }}>{t('adminPage.title')}</h1>
+          <p style={{ color: colors.textMuted, marginTop: 4, fontSize: 14 }}>{t('adminPage.subtitle')}</p>
         </div>
         
         {/* Boutons d'accès rapide repensés */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link to="/settings" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 8, textDecoration: 'none', color: colors.textMain, fontSize: 12, fontWeight: 600, transition: 'all 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = colors.accent; e.currentTarget.style.color = colors.accent; }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.color = colors.textMain; }}>
-            {Icons.settings} Espace Artiste
+            {Icons.settings} {t('adminPage.artistSpace')}
           </Link>
           <Link to="/radio-manager" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 8, textDecoration: 'none', color: colors.textMain, fontSize: 12, fontWeight: 600, transition: 'all 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = colors.accent; e.currentTarget.style.color = colors.accent; }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.color = colors.textMain; }}>
-            {Icons.radio} Radio Manager
+            {Icons.radio} {t('adminPage.radioManager')}
           </Link>
           <Link to="/tools" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 8, textDecoration: 'none', color: colors.textMain, fontSize: 12, fontWeight: 600, transition: 'all 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = colors.accent; e.currentTarget.style.color = colors.accent; }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.color = colors.textMain; }}>
-            {Icons.tools} Outils DJ
+            {Icons.tools} {t('adminPage.djTools')}
           </Link>
         </div>
       </div>
@@ -173,11 +175,11 @@ export const AdminPage: React.FC = () => {
       {/* NAVIGATION DES ONGLETS (Style SaaS) */}
       <div style={{ display: 'flex', gap: 24, marginBottom: 32, borderBottom: `1px solid ${colors.border}`, overflowX: 'auto' }}>
         {[
-          { id: 'stats', label: 'Vue d\'ensemble', icon: Icons.chart },
-          { id: 'artist-stats', label: 'Stats Artiste', icon: Icons.analytics },
-          { id: 'users', label: 'Utilisateurs & Premium', icon: Icons.users },
-          { id: 'tracks', label: 'Tous les sons', icon: Icons.music },
-          { id: 'pitches', label: 'Pitchs', icon: Icons.star },
+          { id: 'stats', label: 'adminPage.tabs.overview', icon: Icons.chart },
+          { id: 'artist-stats', label: 'adminPage.tabs.artistStats', icon: Icons.analytics },
+          { id: 'users', label: 'adminPage.tabs.users', icon: Icons.users },
+          { id: 'tracks', label: 'adminPage.tabs.tracks', icon: Icons.music },
+          { id: 'pitches', label: 'adminPage.tabs.pitches', icon: Icons.star },
         ].map(tab => (
           <button
             key={tab.id}
@@ -190,7 +192,7 @@ export const AdminPage: React.FC = () => {
               fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap'
             }}
           >
-            {tab.icon} {tab.label}
+            {tab.icon} {t(tab.label)}
           </button>
         ))}
       </div>
@@ -201,7 +203,7 @@ export const AdminPage: React.FC = () => {
           <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: colors.textMuted }}>{Icons.search}</div>
           <input 
             type="text" 
-            placeholder={`Rechercher un ${activeTab === 'users' ? 'utilisateur' : 'son'}...`}
+            placeholder={activeTab === 'users' ? t('adminPage.searchUser') : t('adminPage.searchTrack')}
             value={search} onChange={e => setSearch(e.target.value)}
             style={{ width: '100%', padding: '10px 12px 10px 36px', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, outline: 'none', fontSize: 14 }}
           />
@@ -209,16 +211,16 @@ export const AdminPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div style={{ color: colors.textMuted, textAlign: 'center', padding: 60, fontSize: 14 }}>Chargement des données...</div>
+        <div style={{ color: colors.textMuted, textAlign: 'center', padding: 60, fontSize: 14 }}>{t('adminPage.loading')}</div>
       ) : (
         <>
           {/* ONGLET VUE D'ENSEMBLE */}
           {activeTab === 'stats' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-              <StatsCard title="Total Artistes" value={users.length} icon={Icons.users} color="#ffffff" />
-              <StatsCard title="Membres Premium" value={premiumCount} icon={Icons.star} color="#b0b0b0" />
-              <StatsCard title="Revenu Est. (99€/an)" value={`${revenueEstimation} €`} icon={Icons.chart} color="#b0b0b0" />
-              <StatsCard title="Total Sons" value={tracks.length} icon={Icons.music} color="#b0b0b0" />
+              <StatsCard title={t('adminPage.totalArtists')} value={users.length} icon={Icons.users} color="#ffffff" />
+              <StatsCard title={t('adminPage.premiumMembers')} value={premiumCount} icon={Icons.star} color="#b0b0b0" />
+              <StatsCard title={t('adminPage.revenueEst')} value={`${revenueEstimation} €`} icon={Icons.chart} color="#b0b0b0" />
+              <StatsCard title={t('adminPage.totalTracks')} value={tracks.length} icon={Icons.music} color="#b0b0b0" />
             </div>
           )}
 
@@ -227,7 +229,7 @@ export const AdminPage: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 24 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Sélectionner un artiste
+                  {t('adminPage.selectArtist')}
                 </label>
                 <select
                   value={selectedArtistId}
@@ -238,10 +240,10 @@ export const AdminPage: React.FC = () => {
                     fontSize: 14, fontWeight: 600, outline: 'none', cursor: 'pointer',
                   }}
                 >
-                  <option value="">— Choisir un artiste —</option>
+                  <option value="">{t('adminPage.chooseArtist')}</option>
                   {users.map(u => (
                     <option key={u.id} value={u.id}>
-                      {u.username}{u.is_premium ? ' ⭐' : ''} ({tracks.filter(t => t.user_id === u.id).length} sons)
+                      {u.username}{u.is_premium ? ' ⭐' : ''} ({tracks.filter(t => t.user_id === u.id).length} {t('adminPage.tracksWord')})
                     </option>
                   ))}
                 </select>
@@ -262,8 +264,8 @@ export const AdminPage: React.FC = () => {
               ) : (
                 <div style={{ background: colors.panelBg, border: `1px dashed ${colors.border}`, borderRadius: 16, padding: 60, textAlign: 'center', color: colors.textMuted }}>
                   <div style={{ marginBottom: 16, color: colors.textMuted, display: 'flex', justifyContent: 'center' }}>{Icons.analytics}</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: colors.textMain }}>Sélectionne un artiste</div>
-                  <div style={{ fontSize: 13, marginTop: 8 }}>Ses statistiques détaillées s'afficheront ici.</div>
+                  <div style={{ fontSize: 16, fontWeight: 600, color: colors.textMain }}>{t('adminPage.selectArtistHint')}</div>
+                  <div style={{ fontSize: 13, marginTop: 8 }}>{t('adminPage.selectArtistHint2')}</div>
                 </div>
               )}
             </div>
@@ -276,14 +278,14 @@ export const AdminPage: React.FC = () => {
               {/* Cartes de résumé intégrées */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
                 <div style={{ background: 'linear-gradient(135deg, rgba(176,176,176,0.08), transparent)', border: '1px solid rgba(176,176,176,0.3)', borderRadius: 12, padding: 20 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#b0b0b0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Revenu Annuel Estimé</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#b0b0b0', textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.annualRevenue')}</div>
                   <div style={{ fontSize: 28, fontWeight: 800, color: colors.textMain, marginTop: 8 }}>{revenueEstimation} €</div>
-                  <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 4 }}>Basé sur {premiumCount} abonné(s)</div>
+                  <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 4 }}>{t('adminPage.basedOn', { count: premiumCount })}</div>
                 </div>
                 <div style={{ background: 'linear-gradient(135deg, rgba(251,191,36,0.08), transparent)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: 12, padding: 20 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#b0b0b0', textTransform: 'uppercase', letterSpacing: 0.5 }}>Membres Premium</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#b0b0b0', textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.premiumMembers')}</div>
                   <div style={{ fontSize: 28, fontWeight: 800, color: colors.textMain, marginTop: 8 }}>{premiumCount}</div>
-                  <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 4 }}>Artistes avec accès complet</div>
+                  <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 4 }}>{t('adminPage.fullAccess')}</div>
                 </div>
               </div>
 
@@ -293,9 +295,9 @@ export const AdminPage: React.FC = () => {
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>
                       <tr style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)', borderBottom: `1px solid ${colors.border}` }}>
-                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Artiste</th>
-                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Statut Actuel</th>
-                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'right' }}>Actions</th>
+                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.colArtist')}</th>
+                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.colStatus')}</th>
+                        <th style={{ padding: '16px 20px', fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'right' }}>{t('adminPage.colActions')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -318,7 +320,7 @@ export const AdminPage: React.FC = () => {
                               color: u.is_premium ? '#b0b0b0' : colors.textMuted 
                             }}>
                               {u.is_premium && Icons.star}
-                              {u.is_premium ? 'PREMIUM' : 'GRATUIT'}
+                              {u.is_premium ? t('adminPage.premium') : t('adminPage.free')}
                             </span>
                           </td>
                           <td style={{ padding: '16px 20px', textAlign: 'right' }}>
@@ -333,7 +335,7 @@ export const AdminPage: React.FC = () => {
                                   borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' 
                                 }}
                               >
-                                {u.is_premium ? 'Retirer' : 'Forcer Premium'}
+                                {u.is_premium ? t('adminPage.remove') : t('adminPage.forcePremium')}
                               </button>
                               <button 
                                 onClick={() => { setSelectedArtistId(u.id); setActiveTab('artist-stats'); }}
@@ -342,7 +344,7 @@ export const AdminPage: React.FC = () => {
                                   color: colors.accent, borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: 'pointer' 
                                 }}
                               >
-                                Stats
+                                {t('adminPage.stats')}
                               </button>
                             </div>
                           </td>
@@ -351,7 +353,7 @@ export const AdminPage: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
-                {filteredUsers.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, fontSize: 14 }}>Aucun utilisateur trouvé.</div>}
+                {filteredUsers.length === 0 && <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, fontSize: 14 }}>{t('adminPage.noUsers')}</div>}
               </div>
             </div>
           )}
@@ -366,8 +368,8 @@ export const AdminPage: React.FC = () => {
                     <div style={{ fontSize: 14, fontWeight: 700, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
                     <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>{t.artist} • {t.genre} • {t.bpm} BPM</div>
                     <div style={{ marginTop: 4 }}>
-                      {t.status === 'pending' && <span style={{ fontSize: 10, fontWeight: 800, color: '#f59e0b', background: 'rgba(245,158,11,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>En attente</span>}
-                      {t.status === 'rejected' && <span style={{ fontSize: 10, fontWeight: 800, color: '#ef4444', background: 'rgba(239,68,68,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>Refusé</span>}
+                      {t.status === 'pending' && <span style={{ fontSize: 10, fontWeight: 800, color: '#f59e0b', background: 'rgba(245,158,11,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.pending')}</span>}
+                      {t.status === 'rejected' && <span style={{ fontSize: 10, fontWeight: 800, color: '#ef4444', background: 'rgba(239,68,68,0.12)', padding: '2px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t('adminPage.rejected')}</span>}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -377,17 +379,17 @@ export const AdminPage: React.FC = () => {
                     </div>
                     {t.status === 'pending' && (
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => setTrackStatus(t.id, 'approved')} style={{ padding: '6px 12px', background: '#94c748', color: '#000', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>Approuver</button>
-                        <button onClick={() => setTrackStatus(t.id, 'rejected')} style={{ padding: '6px 12px', background: 'rgba(239,68,68,0.12)', border: '1px solid #ef4444', color: '#ef4444', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>Refuser</button>
+                        <button onClick={() => setTrackStatus(t.id, 'approved')} style={{ padding: '6px 12px', background: '#94c748', color: '#000', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>{t('adminPage.approve')}</button>
+                        <button onClick={() => setTrackStatus(t.id, 'rejected')} style={{ padding: '6px 12px', background: 'rgba(239,68,68,0.12)', border: '1px solid #ef4444', color: '#ef4444', borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }}>{t('adminPage.reject')}</button>
                       </div>
                     )}
-                    <button onClick={() => deleteTrack(t)} style={{ background: 'rgba(176, 176, 176, 0.1)', border: '1px solid rgba(176, 176, 176, 0.2)', color: '#b0b0b0', padding: '8px', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title="Supprimer">
+                    <button onClick={() => deleteTrack(t)} style={{ background: 'rgba(176, 176, 176, 0.1)', border: '1px solid rgba(176, 176, 176, 0.2)', color: '#b0b0b0', padding: '8px', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title={t('adminPage.delete')}>
                       {Icons.trash}
                     </button>
                   </div>
                 </div>
               ))}
-              {filteredTracks.length === 0 && <div style={{ color: colors.textMuted, textAlign: 'center', padding: 40, fontSize: 14 }}>Aucun son trouvé.</div>}
+              {filteredTracks.length === 0 && <div style={{ color: colors.textMuted, textAlign: 'center', padding: 40, fontSize: 14 }}>{t('adminPage.noTracks')}</div>}
             </div>
           )}
 

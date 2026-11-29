@@ -39,12 +39,15 @@ export const ToolsPage: React.FC = () => {
     <div style={{ maxWidth: 1000, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', background: colors.bg, minHeight: '100vh', transition: 'background 0.3s ease, color 0.3s ease' }}>
       
       {/* En-tête minimaliste */}
-      <div style={{ marginBottom: 48, textAlign: 'left', borderBottom: `1px solid ${colors.border}`, paddingBottom: 24 }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 8px 0', letterSpacing: '-0.5px', color: colors.textMain }}>
-          OUTILS <span style={{ color: '#94c748' }}>DJ</span>
+      <div style={{ marginBottom: 48, textAlign: 'center', borderBottom: `1px solid ${colors.border}`, paddingBottom: 24 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', color: '#94c748', marginBottom: 12 }}>
+          ELEKTRAQ Pro
+        </div>
+        <h1 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', fontWeight: 900, margin: '0 0 8px 0', letterSpacing: '-0.03em', color: colors.textMain }}>
+          La boîte à outils de l'artiste
         </h1>
         <p style={{ color: colors.textMuted, fontSize: '0.9rem', margin: 0 }}>
-          Ta suite premium : soumets tes sons au record pool et masterise tes morceaux.
+          Tout ce dont vous avez besoin pour propulser votre carrière, centralisé au même endroit.
         </p>
       </div>
 

@@ -158,18 +158,6 @@ export const ArtistToolkit: React.FC = () => {
   return (
     <section style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 20px', position: 'relative' }}>
       
-      <div style={{ textAlign: 'center', marginBottom: 50 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', color: colors.accent, marginBottom: 12 }}>
-          ELEKTRAQ Pro
-        </div>
-        <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 900, color: colors.textMain, letterSpacing: '-1px', margin: 0 }}>
-          La boîte à outils de l'artiste
-        </h2>
-        <p style={{ color: colors.textMuted, fontSize: 16, marginTop: 16, maxWidth: 600, margin: '16px auto 0' }}>
-          Tout ce dont vous avez besoin pour propulser votre carrière, centralisé au même endroit.
-        </p>
-      </div>
-
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
         {TOOLS.map((tool, index) => (
           <div 

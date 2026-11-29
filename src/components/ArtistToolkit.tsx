@@ -37,7 +37,7 @@ export const ArtistToolkit: React.FC = () => {
   const [promoData, setPromoData] = useState({ title: '', coverUrl: '', artistName: '', releaseDate: '' });
   const [cardFormat, setCardFormat] = useState<'square' | 'story'>('square');
   const [cardTemplate, setCardTemplate] = useState<'dark' | 'light'>('dark');
-  const [cardLayout, setCardLayout] = useState<'cover' | 'top'>('cover');
+  const [cardDesign, setCardDesign] = useState<'cover' | 'split' | 'minimal' | 'accent'>('cover');
   const [cardBadge, setCardBadge] = useState(false);
   const [pitchData, setPitchData] = useState({ title: '', url: '', message: '' });
   
@@ -134,7 +134,7 @@ export const ArtistToolkit: React.FC = () => {
         artist: promoData.artistName,
         format: cardFormat,
         template: cardTemplate,
-        layout: cardLayout,
+        design: cardDesign,
         releaseDate: promoData.releaseDate,
         badge: cardBadge,
       });
@@ -303,9 +303,11 @@ export const ArtistToolkit: React.FC = () => {
                   </div>
 
                   <div style={{ width: '100%', display: 'flex', gap: 10 }}>
-                    <select value={cardLayout} onChange={e => setCardLayout(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="cover">Image plein fond</option>
-                      <option value="top">Image en haut</option>
+                    <select value={cardDesign} onChange={e => setCardDesign(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                      <option value="cover">Plein fond</option>
+                      <option value="split">Image en haut</option>
+                      <option value="minimal">Minimal (ronde)</option>
+                      <option value="accent">Accent (halo)</option>
                     </select>
                     <input type="text" placeholder="Date de sortie (ex: 12/2026)" value={promoData.releaseDate} onChange={e => setPromoData({...promoData, releaseDate: e.target.value})} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
                   </div>

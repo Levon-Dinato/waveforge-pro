@@ -1,11 +1,13 @@
 // src/contexts/PlayerContext.tsx
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useAuth } from './AuthContext';
 
 export interface PlayerTrack {
   id: string;
   title: string;
   artist: string;
   audio_url: string;
+  preview_url?: string | null;
   cover_url: string | null;
   user_id: string | null;
   duration?: number;
@@ -38,6 +40,7 @@ interface PlayerContextValue {
 const PlayerContext = createContext<PlayerContextValue | undefined>(undefined);
 
 export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { profile } = useAuth();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentTrack, setCurrentTrack] = useState<PlayerTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -106,7 +109,8 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       audioRef.current = null;
     }
 
-    const audio = new Audio(track.audio_url);
+    const url = (track.preview_url && !profile?.is_premium) ? track.preview_url : track.audio_url;
+    const audio = new Audio(url);
     audio.volume = volumeRef.current;
     audioRef.current = audio;
 

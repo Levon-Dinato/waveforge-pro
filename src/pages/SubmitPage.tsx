@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { parseBlob } from 'music-metadata-browser';
 import { supabase, AUDIO_BUCKET } from '../lib/supabase';
+import { audioBufferToWav } from '../audio/wavEncoder';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -142,6 +143,31 @@ export const SubmitPage: React.FC = () => {
         }
       }
 
+      // Génère un aperçu 30s (WAV) pour l'écoute sans téléchargement
+      let previewUrl: string | null = null;
+      try {
+        const arrayBuffer = await audioFile.arrayBuffer();
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        const ctx = new AudioCtx();
+        const decoded = await ctx.decodeAudioData(arrayBuffer);
+        const previewLength = Math.min(Math.floor(decoded.sampleRate * 30), decoded.length);
+        const previewBuffer = ctx.createBuffer(decoded.numberOfChannels, previewLength, decoded.sampleRate);
+        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+          previewBuffer.copyToChannel(decoded.getChannelData(ch).slice(0, previewLength), ch);
+        }
+        const wav = audioBufferToWav(previewBuffer);
+        const previewBlob = new Blob([wav], { type: 'audio/wav' });
+        const previewName = `${user.id}/${Date.now()}-preview.wav`;
+        const { error: previewError } = await supabase.storage.from(AUDIO_BUCKET).upload(previewName, previewBlob, { contentType: 'audio/wav' });
+        if (!previewError) {
+          const { data: previewUrlData } = supabase.storage.from(AUDIO_BUCKET).getPublicUrl(previewName);
+          previewUrl = previewUrlData.publicUrl;
+        }
+        ctx.close();
+      } catch (err) {
+        console.warn('Aperçu 30s non généré', err);
+      }
+
       const purchaseUrl = links.beatport || links.apple || links.spotify || links.soundcloud || null;
 
       const { data: track, error: dbError } = await supabase
@@ -154,6 +180,7 @@ export const SubmitPage: React.FC = () => {
           bpm: Number(form.bpm) || 0,
           song_key: form.song_key || null,
           audio_url: audioUrlData.publicUrl,
+          preview_url: previewUrl,
           cover_url: coverUrl,
           purchase_url: purchaseUrl,
           description: form.description || null,

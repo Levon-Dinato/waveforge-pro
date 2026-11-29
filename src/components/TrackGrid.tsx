@@ -40,7 +40,7 @@ const Icons = {
 export const TrackGrid: React.FC<TrackGridProps> = ({ tracks, onPlay }) => {
   const { theme } = useTheme();
   const { currentTrack, isPlaying } = usePlayer();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const isDark = theme === 'dark';
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -64,7 +64,8 @@ export const TrackGrid: React.FC<TrackGridProps> = ({ tracks, onPlay }) => {
   const handleDownload = (e: React.MouseEvent, track: Track) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) { alert('🔒 Inscris-toi gratuitement pour télécharger les morceaux.'); navigate('/auth'); return; }
+    if (!user) { alert('🔒 Connecte-toi pour télécharger.'); navigate('/auth'); return; }
+    if (!profile?.is_premium) { alert('⭐ Le téléchargement est réservé aux membres Premium.'); navigate('/premium'); return; }
     const filename = `${track.artist} - ${track.title}.mp3`;
     fetch(track.audio_url)
       .then((r) => r.blob())

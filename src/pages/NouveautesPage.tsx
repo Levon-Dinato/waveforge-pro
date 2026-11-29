@@ -84,7 +84,7 @@ export const NouveautesPage: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile(768);
   const { t } = useTranslation();
@@ -340,8 +340,13 @@ export const NouveautesPage: React.FC = () => {
   const handleDownloadClick = (e: React.MouseEvent, track: Track) => {
     e.stopPropagation();
     if (!user) {
-      alert("🔒 Inscrivez-vous gratuitement pour télécharger les morceaux.");
+      alert("🔒 Connecte-toi pour télécharger.");
       navigate('/auth');
+      return;
+    }
+    if (!profile?.is_premium) {
+      alert("⭐ Le téléchargement est réservé aux membres Premium.");
+      navigate('/premium');
       return;
     }
     forceDownload(track.audio_url, `${track.artist} - ${track.title}.mp3`);

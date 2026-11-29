@@ -331,69 +331,99 @@ export const ArtistToolkit: React.FC = () => {
             {activeModal === 'promo' && (
               <div>
                 <h2 style={{ fontSize: 24, fontWeight: 900, color: colors.textMain, marginBottom: 8 }}>Générateur de Cartes</h2>
-                <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 24 }}>Génère une carte promo haute résolution (1080 px) prête à poster.</p>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+                <p style={{ fontSize: 13, color: colors.textMuted, marginBottom: 20 }}>Crée une carte promo 1080 px prête à poster.</p>
+
+                {/* Aperçu */}
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
                   {previewUrl ? (
-                    <img src={previewUrl} alt="Aperçu" style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, objectFit: 'cover', borderRadius: 12, border: `1px solid ${colors.border}` }} />
+                    <img src={previewUrl} alt="Aperçu" style={{ width: 240, height: cardFormat === 'story' ? 426 : 240, objectFit: 'cover', borderRadius: 12, border: `1px solid ${colors.border}` }} />
                   ) : (
-                    <div style={{ width: 260, height: cardFormat === 'story' ? 462 : 260, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Génération de l'aperçu…</div>
+                    <div style={{ width: 240, height: cardFormat === 'story' ? 426 : 240, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${colors.border}`, color: colors.textMuted, fontSize: 13 }}>Aperçu</div>
                   )}
+                </div>
 
-                  <div style={{ width: '100%', display: 'flex', gap: 10 }}>
-                    <select value={cardFormat} onChange={e => setCardFormat(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="square">Carré (1080×1080)</option>
-                      <option value="story">Story (1080×1920)</option>
-                    </select>
-                    <select value={cardMood} onChange={e => setCardMood(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="minimal">Minimal</option>
-                      <option value="electro">Électro</option>
-                      <option value="hiphop">Hip Hop</option>
-                      <option value="jazz">Jazz / Soul</option>
-                      <option value="rock">Rock / Indie</option>
-                      <option value="pop">Pop</option>
-                      <option value="rnb">R&B</option>
-                      <option value="chill">Chill / Ambient</option>
-                    </select>
+                {/* 1. Le morceau */}
+                <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>1. Le morceau</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Titre du son</label>
+                    <input type="text" value={promoData.title} onChange={e => setPromoData({...promoData, title: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} placeholder="Ex: Take On Me" />
                   </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Nom de l'artiste</label>
+                    <input type="text" value={promoData.artistName} onChange={e => setPromoData({...promoData, artistName: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} placeholder="Ex: Levon & Dinato" />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Cover (pochette)</label>
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: colors.inputBg, border: `1px dashed ${colors.border}`, borderRadius: 8, color: colors.textMuted, cursor: 'pointer', fontSize: 13, marginBottom: 8 }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Importer depuis ton PC
+                      <input type="file" accept="image/*" onChange={handleCoverFile} style={{ display: 'none' }} />
+                    </label>
+                    <input type="url" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} placeholder="…ou colle l'URL de la cover" />
+                  </div>
+                </div>
 
-                  <div style={{ width: '100%', display: 'flex', gap: 10 }}>
-                    <select value={cardDesign} onChange={e => setCardDesign(e.target.value as any)} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
-                      <option value="cover">Plein fond</option>
-                      <option value="split">Image en haut</option>
-                      <option value="minimal">Minimal (ronde)</option>
-                      <option value="accent">Accent (halo)</option>
-                    </select>
-                    <input type="text" placeholder="Date de sortie (ex: 12/2026)" value={promoData.releaseDate} onChange={e => setPromoData({...promoData, releaseDate: e.target.value})} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
+                {/* 2. Style */}
+                <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>2. Style</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Format</label>
+                      <select value={cardFormat} onChange={e => setCardFormat(e.target.value as any)} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                        <option value="square">Carré (1080×1080)</option>
+                        <option value="story">Story (1080×1920)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Ambiance</label>
+                      <select value={cardMood} onChange={e => setCardMood(e.target.value as any)} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                        <option value="minimal">Minimal</option>
+                        <option value="electro">Électro</option>
+                        <option value="hiphop">Hip Hop</option>
+                        <option value="jazz">Jazz / Soul</option>
+                        <option value="rock">Rock / Indie</option>
+                        <option value="pop">Pop</option>
+                        <option value="rnb">R&B</option>
+                        <option value="chill">Chill / Ambient</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Modèle</label>
+                      <select value={cardDesign} onChange={e => setCardDesign(e.target.value as any)} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }}>
+                        <option value="cover">Plein fond</option>
+                        <option value="split">Image en haut</option>
+                        <option value="minimal">Minimal (ronde)</option>
+                        <option value="accent">Accent (halo)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Date de sortie</label>
+                      <input type="text" value={promoData.releaseDate} onChange={e => setPromoData({...promoData, releaseDate: e.target.value})} style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} placeholder="12/2026" />
+                    </div>
                   </div>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: colors.textMain, cursor: 'pointer' }}>
                     <input type="checkbox" checked={cardBadge} onChange={e => setCardBadge(e.target.checked)} style={{ width: 16, height: 16 }} />
                     Ajouter le badge « Nouveauté »
                   </label>
+                </div>
 
-                  <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <input type="text" placeholder="Titre du son" value={promoData.title} onChange={e => setPromoData({...promoData, title: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
-                    <input type="text" placeholder="Nom de l'artiste" value={promoData.artistName} onChange={e => setPromoData({...promoData, artistName: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
-                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: colors.inputBg, border: `1px dashed ${colors.border}`, borderRadius: 8, color: colors.textMuted, cursor: 'pointer', fontSize: 13 }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                      Importer une cover depuis ton PC
-                      <input type="file" accept="image/*" onChange={handleCoverFile} style={{ display: 'none' }} />
-                    </label>
-                    <input type="url" placeholder="…ou colle l'URL de la cover" value={promoData.coverUrl} onChange={e => setPromoData({...promoData, coverUrl: e.target.value})} style={{ width: '100%', padding: 12, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain }} />
-                    <button onClick={handleGenerateCard} style={{ marginTop: 10, padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer' }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
+                <button onClick={handleGenerateCard} style={{ width: '100%', padding: 16, background: '#94c748', color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, cursor: 'pointer', marginBottom: 16 }}>{isSubmitting ? 'Génération…' : 'Générer la carte PNG'}</button>
 
-                    <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${colors.border}` }}>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain, marginBottom: 8 }}>Générer par IA</div>
-                      <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={2} placeholder="Décris ta pochette (ex: pochette électro néon, ambiance futuriste)" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
-                      <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 12, background: colors.textMain, color: colors.bg, border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%' }}>{aiGenerating ? 'Génération…' : 'Générer par IA'}</button>
-                      {aiImageUrl && (
-                        <div style={{ marginTop: 10 }}>
-                          <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}` }} />
-                          <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
-                        </div>
-                      )}
+                {/* 3. IA */}
+                <div style={{ paddingTop: 16, borderTop: `1px solid ${colors.border}` }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: '#94c748', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>3. Générer par IA</div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: colors.textMuted, marginBottom: 6 }}>Décris ta pochette</label>
+                  <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} rows={2} placeholder="Ex: pochette électro néon, ambiance futuriste" style={{ width: '100%', padding: 10, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 8, color: colors.textMain, resize: 'vertical', fontSize: 13 }} />
+                  <button onClick={handleGenerateAI} disabled={aiGenerating} style={{ marginTop: 8, padding: 12, background: colors.textMain, color: colors.bg, border: 'none', borderRadius: 8, fontWeight: 800, cursor: aiGenerating ? 'wait' : 'pointer', width: '100%' }}>{aiGenerating ? 'Génération…' : 'Générer par IA'}</button>
+                  {aiImageUrl && (
+                    <div style={{ marginTop: 10 }}>
+                      <img src={aiImageUrl} alt="IA" style={{ width: '100%', borderRadius: 8, border: `1px solid ${colors.border}` }} />
+                      <a href={aiImageUrl} download target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, textAlign: 'center', padding: 10, background: '#94c748', color: '#000', borderRadius: 8, fontWeight: 800, textDecoration: 'none' }}>Télécharger</a>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             )}

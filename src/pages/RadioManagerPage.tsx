@@ -39,6 +39,7 @@ export const RadioManagerPage: React.FC = () => {
   const [showLiveGuide, setShowLiveGuide] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [dragActive, setDragActive] = useState(false);
   
   const [jingleForm, setJingleForm] = useState({ title: '', audioFile: null as File | null });
   const [scheduleForm, setScheduleForm] = useState({ title: '', start_time: '08:00', end_time: '10:00', playlist_id: '', days: [] as string[] });
@@ -226,8 +227,7 @@ export const RadioManagerPage: React.FC = () => {
     setMyTracks(myTracks.filter(t => t.id !== trackId));
   };
 
-  const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
+  const handleBulkUpload = async (files: FileList | File[] | null) => {
     if (!files || files.length === 0 || !user) return;
     setUploading(true);
     setUploadProgress(0);
@@ -1025,10 +1025,16 @@ export const RadioManagerPage: React.FC = () => {
                 {radioTab === 'jingles' ? translate('radioManager.importJingles') : translate('radioManager.importSongs')}
               </h3>
               
-              <label className="dropzone" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 120, cursor: uploading ? 'wait' : 'pointer' }}>
+              <label 
+                className="dropzone" 
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 120, cursor: uploading ? 'wait' : 'pointer', border: dragActive ? `2px dashed ${colors.accent}` : undefined, background: dragActive ? 'rgba(148,199,72,0.08)' : undefined }}
+                onDragOver={(e) => { e.preventDefault(); if (!uploading) setDragActive(true); }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => { e.preventDefault(); setDragActive(false); if (!uploading) handleBulkUpload(e.dataTransfer.files); }}
+              >
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                <span style={{ fontSize: 13, fontWeight: 500, color: colors.textMuted }}>{uploading ? translate('radioManager.import') : translate('radioManager.clickDrop')}</span>
-                <input type="file" accept="audio/*" multiple onChange={handleBulkUpload} disabled={uploading} style={{ display: 'none' }} />
+                <span style={{ fontSize: 13, fontWeight: 500, color: colors.textMuted }}>{uploading ? translate('radioManager.import') : dragActive ? 'Déposez les fichiers ici' : translate('radioManager.clickDrop')}</span>
+                <input type="file" accept="audio/*" multiple onChange={(e) => handleBulkUpload(e.target.files)} disabled={uploading} style={{ display: 'none' }} />
               </label>
               
               {uploading && uploadProgress > 0 && (

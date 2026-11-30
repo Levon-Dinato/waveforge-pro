@@ -431,6 +431,27 @@ export const SettingsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* ✅ PANEL DE CONTRÔLE — accès rapides : radio / page DJ / outils */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 24 }}>
+        <Link to="/radio-manager" style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, textDecoration: 'none', color: colors.textMain, transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = '#94c748'; }} onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = colors.border; }}>
+          <div style={{ fontSize: 28, lineHeight: 1 }}>📻</div>
+          <div style={{ fontWeight: 800, fontSize: 16, marginTop: 10 }}>Ma Radio</div>
+          <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 4 }}>Titres, jingles, programme, direct</div>
+        </Link>
+        {form.username && (
+          <Link to={`/premium/${form.username}`} target="_blank" style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, textDecoration: 'none', color: colors.textMain, transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = '#94c748'; }} onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = colors.border; }}>
+            <div style={{ fontSize: 28, lineHeight: 1 }}>🎤</div>
+            <div style={{ fontWeight: 800, fontSize: 16, marginTop: 10 }}>Ma Page DJ</div>
+            <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 4 }}>Ta vitrine publique</div>
+          </Link>
+        )}
+        <Link to="/tools" style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, textDecoration: 'none', color: colors.textMain, transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = '#94c748'; }} onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = colors.border; }}>
+          <div style={{ fontSize: 28, lineHeight: 1 }}>🎛️</div>
+          <div style={{ fontWeight: 800, fontSize: 16, marginTop: 10 }}>Outils DJ</div>
+          <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 4 }}>Mastering & production</div>
+        </Link>
+      </div>
+
       <div style={{ position: 'sticky', top: 0, zIndex: 100, background: colors.bg, padding: '12px 0', display: 'flex', gap: 10, overflowX: 'auto', borderBottom: `1px solid ${colors.border}`, marginBottom: 24, scrollbarWidth: 'none' }}>
         <a href="#dashboard" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>📊 Dashboard</a>
         <a href="#modules" style={{ padding: '8px 16px', background: colors.inputBg, borderRadius: 20, textDecoration: 'none', color: colors.textMain, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>🎛️ Modules</a>

@@ -170,17 +170,8 @@ export const ChartsPage: React.FC = () => {
     fetchTopTracks();
   }, [timeRange]);
 
-  const incrementPlayCount = async (track: Track) => {
-    if (!user) return;
-
-    try {
-      const { error } = await supabase.rpc('increment_play_count', { track_id_param: track.id });
-      if (!error) {
-        setTracks(prev => prev.map(t => t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t));
-      }
-    } catch (err) {
-      console.error("Erreur RPC:", err);
-    }
+  const incrementPlayCount = (track: Track) => {
+    setTracks(prev => prev.map(t => t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t));
   };
 
   const handlePlay = (track: Track) => {

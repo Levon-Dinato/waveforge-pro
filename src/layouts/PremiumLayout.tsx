@@ -228,7 +228,7 @@ export const PremiumLayout: React.FC = () => {
       const isNew = currentTrack?.id !== track.id;
       const queue = tracks.filter(t => t.audio_url && t.audio_url.length > 0);
       play({ ...track, peaks: track.peaks }, queue);
-      if (isNew) { await supabase.rpc('increment_play_count', { track_id_param: track.id }); setTracks(prev => prev.map(t => t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t)); }
+      if (isNew) { setTracks(prev => prev.map(t => t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t)); }
     }
   };
 

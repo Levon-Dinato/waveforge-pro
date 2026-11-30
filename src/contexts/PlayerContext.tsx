@@ -1,6 +1,7 @@
 // src/contexts/PlayerContext.tsx
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { supabase } from '../lib/supabase';
 
 export interface PlayerTrack {
   id: string;
@@ -108,6 +109,9 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       audioRef.current.pause();
       audioRef.current = null;
     }
+
+    // ✅ Compteur d'écoutes : chaque lecture compte, partout sur le site
+    supabase.rpc('increment_play_count', { track_id_param: track.id }).then(() => {}).catch(() => {});
 
     const url = (track.preview_url && !profile?.is_premium) ? track.preview_url : track.audio_url;
     const audio = new Audio(url);

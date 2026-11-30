@@ -7,6 +7,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { ParticleCanvas } from '../../components/ParticleCanvas';
 import { useRadio } from '../../contexts/RadioContext';
 import { useTranslation } from 'react-i18next';
+import { getRadioFont } from '../../lib/radioFonts';
 
 export const RadioHomePage: React.FC = () => {
   const { username } = useParams<{ username: string }>();
@@ -22,6 +23,8 @@ export const RadioHomePage: React.FC = () => {
     profile, radioTracks, listeners, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText,
     socials, coverImage, totalLikes, totalPlays, SocialLink, recentTracks, handlePlayRadio 
   } = useOutletContext<any>();
+
+  const radioFont = getRadioFont(profile?.radio_font);
 
   // ✅ ON UTILISE CURRENTTRACK POUR LE MARQUEE
   const marqueeItems = [
@@ -52,6 +55,7 @@ export const RadioHomePage: React.FC = () => {
 
   return (
     <>
+      {radioFont.url && <link rel="stylesheet" href={radioFont.url} />}
       <style>{`
         @keyframes beatCircle {
           0% { transform: scaleY(0.3); opacity: 0.5; }
@@ -69,7 +73,7 @@ export const RadioHomePage: React.FC = () => {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 18px', borderRadius: 30, fontSize: 11, fontWeight: 900, letterSpacing: '1.5px', textTransform: 'uppercase', color: visualizerColor, background: `${visualizerColor}12`, border: `1px solid ${visualizerColor}40`, marginBottom: 24 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: visualizerColor, boxShadow: `0 0 10px ${visualizerColor}`, animation: 'pulseLive 2s infinite' }} /> {t('radio.live_badge')}
             </div>
-            <h1 style={{ fontSize: isMobile ? 36 : 60, fontWeight: 900, lineHeight: 1.05, letterSpacing: '-0.03em', margin: '0 0 20px 0' }}>
+            <h1 style={{ fontSize: isMobile ? 36 : 60, fontWeight: 900, lineHeight: 1.05, letterSpacing: '-0.03em', margin: '0 0 20px 0', fontFamily: `'${radioFont.family}', Inter, sans-serif` }}>
               {`${titleText} `.split(' ').map((w, i) => (
                 <React.Fragment key={i}><span style={{ display: 'inline-block' }}>{[...w].map((c, ci) => (<span key={ci} style={{ display: 'inline-block', opacity: 0, transform: 'translateY(24px)', animation: `letterIn 0.6s cubic-bezier(0.2,0.8,0.2,1) ${(i * 5 + ci) * 0.03}s forwards` }}>{c}</span>))}</span>{' '}</React.Fragment>
               ))}
@@ -90,9 +94,9 @@ export const RadioHomePage: React.FC = () => {
               </span>
             </h1>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16, marginTop: -8 }}>
-              <span style={{ fontSize: isMobile ? 12 : 14, fontWeight: 800, color: colors.textMain, letterSpacing: '0.3px' }}>{t('home.founding_1')}</span>
-              <span style={{ fontSize: isMobile ? 12 : 14, fontWeight: 800, color: visualizerColor, letterSpacing: '0.3px' }}>{t('home.founding_2')}</span>
-              <span style={{ fontSize: isMobile ? 12 : 14, fontWeight: 800, color: colors.textMain, letterSpacing: '0.3px' }}>{t('home.founding_3')}</span>
+              <span style={{ fontSize: isMobile ? 13 : 15, fontWeight: 800, color: visualizerColor, letterSpacing: '0.3px', fontFamily: `'${radioFont.family}', Inter, sans-serif` }}>
+                {profile.radio_slogan || `${t('home.founding_1')} ${t('home.founding_2')} ${t('home.founding_3')}`}
+              </span>
             </div>
             <p style={{ fontSize: isMobile ? 14 : 17, color: colors.textMuted, marginBottom: 32, lineHeight: 1.6 }}>{profile.radio_instructions || t('radio.radio_fallback')}</p>
             

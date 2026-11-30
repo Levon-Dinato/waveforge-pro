@@ -7,6 +7,7 @@ import { supabase, AUDIO_BUCKET } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { RADIO_FONTS } from '../lib/radioFonts';
 
 const genPassword = () => {
   const arr = new Uint8Array(12);
@@ -84,6 +85,7 @@ export const RadioManagerPage: React.FC = () => {
   const [radioTitleText, setRadioTitleText] = useState('Le son de');
   const [radioSlogan, setRadioSlogan] = useState('Play the Beat. Feel the Sound. Live the Experience.');
   const [radioName, setRadioName] = useState('ELEKTRAQ Radio');
+  const [radioFont, setRadioFont] = useState('');
 
   // Réglages Player Popup
   const [playerBgType, setPlayerBgType] = useState('color');
@@ -155,6 +157,7 @@ export const RadioManagerPage: React.FC = () => {
         setRadioTitleText(profileData.radio_title_text || 'Le son de');
         setRadioSlogan(profileData.radio_slogan || 'Play the Beat. Feel the Sound. Live the Experience.');
         setRadioName(profileData.radio_name || 'ELEKTRAQ Radio');
+        setRadioFont(profileData.radio_font || '');
         
         setPlayerBgType(profileData.player_bg_type || 'color');
         setPlayerBgValue(profileData.player_bg_value || '#05050a');
@@ -457,6 +460,7 @@ export const RadioManagerPage: React.FC = () => {
       radio_title_text: radioTitleText,
       radio_slogan: radioSlogan,
       radio_name: radioName,
+      radio_font: radioFont,
       player_bg_type: playerBgType,
       player_bg_value: playerBgValue,
       player_bg_animation: playerBgAnimation
@@ -866,6 +870,16 @@ export const RadioManagerPage: React.FC = () => {
                 <div>
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: colors.textMuted }}>Slogan</label>
                   <input type="text" value={radioSlogan} onChange={(e) => setRadioSlogan(e.target.value)} className="dash-input" placeholder="Play the Beat..." />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 8, color: colors.textMuted }}>Typographie</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+                    {RADIO_FONTS.map((f) => (
+                      <button key={f.id} type="button" onClick={() => setRadioFont(f.id)} style={{ padding: '12px 10px', borderRadius: 8, border: `1px solid ${radioFont === f.id ? colors.accent : colors.border}`, background: radioFont === f.id ? colors.inputBg : 'transparent', color: colors.textMain, cursor: 'pointer', fontFamily: `'${f.family}', sans-serif`, fontWeight: 700, fontSize: 14, textAlign: 'center', lineHeight: 1.2 }}>
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

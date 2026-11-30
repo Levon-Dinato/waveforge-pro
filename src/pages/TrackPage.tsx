@@ -303,22 +303,14 @@ export const TrackPage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, [shareOpen, playlistOpen]);
 
-  // ✅ COMPTABILISATION DES ÉCOUTES VIA RPC
+  // ✅ COMPTABILISATION DES ÉCOUTES VIA RPC (chaque écoute compte, y compris l'auteur)
   const incrementPlayCount = async () => {
     if (!track || !user) return;
-    if (user.id === track.user_id) return;
-
-    const listenKey = `listened_${track.id}_${user.id}`;
-    const lastListen = localStorage.getItem(listenKey);
-    const now = Date.now();
-    
-    if (lastListen && now - parseInt(lastListen) < 0.1 * 60 * 1000) return; 
 
     try {
       const { error } = await supabase.rpc('increment_play_count', { track_id_param: track.id });
       if (!error) {
         setTrack((prev: any) => ({ ...prev, plays: (prev.plays || 0) + 1 }));
-        localStorage.setItem(listenKey, now.toString());
       }
     } catch (err) { console.error(err); }
   };

@@ -459,6 +459,7 @@ export const SettingsPage: React.FC = () => {
           {t('settingsPage.accessRadioStudio')}
         </Link>
       </div>
+
       {/* SECTION SHORTS */}
       <div id="shorts" style={{ background: colors.panelBg, padding: 24, borderRadius: 12, border: `1px solid ${colors.border}`, marginBottom: 24, scrollMarginTop: 80 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>

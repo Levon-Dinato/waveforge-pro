@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bannière TV (320x180) temporaire — à remplacer par une vraie image -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="45"
+                android:startColor="#94c748"
+                android:endColor="#4d7a20" />
+        </shape>
+    </item>
+</layer-list>

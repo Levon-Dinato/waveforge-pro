@@ -410,24 +410,17 @@ export const FeedPage: React.FC = () => {
     const isNew = currentTrack?.id !== track.id;
     play(track);
 
-    if (isNew && user.id !== track.user_id) {
-      const listenKey = `listened_${track.id}_${user.id}`;
-      const lastListen = localStorage.getItem(listenKey);
-      const now = Date.now();
-
-      if (!lastListen || now - parseInt(lastListen) >= 30 * 60 * 1000) {
-        try {
-          const { error } = await supabase.rpc('increment_play_count', { track_id_param: track.id });
-          if (!error) {
-            setFeedItems((prev) => prev.map((item) =>
-              isTrackItem(item) && item.data.id === track.id
-                ? { ...item, data: { ...item.data, plays: (item.data.plays || 0) + 1 } }
-                : item
-            ));
-            localStorage.setItem(listenKey, now.toString());
-          }
-        } catch (err) { console.error(err); }
-      }
+    if (isNew) {
+      try {
+        const { error } = await supabase.rpc('increment_play_count', { track_id_param: track.id });
+        if (!error) {
+          setFeedItems((prev) => prev.map((item) =>
+            isTrackItem(item) && item.data.id === track.id
+              ? { ...item, data: { ...item.data, plays: (item.data.plays || 0) + 1 } }
+              : item
+          ));
+        }
+      } catch (err) { console.error(err); }
     }
   };
 

@@ -119,19 +119,12 @@ export const HomePage = () => {
   }, []);
 
   const incrementPlayCount = async (track: ExtendedTrack) => {
-    if (!user || user.id === track.user_id) return; 
-    
-    const listenKey = `listened_${track.id}_${user.id}`;
-    const lastListen = localStorage.getItem(listenKey);
-    const now = Date.now();
-    
-    if (lastListen && now - parseInt(lastListen) < 0.1 * 60 * 1000) return; 
+    if (!user) return; 
 
     try {
       const { error } = await supabase.rpc('increment_play_count', { track_id_param: track.id });
       if (!error) {
         setTracks(prev => prev.map(t => t.id === track.id ? { ...t, plays: (t.plays || 0) + 1 } : t));
-        localStorage.setItem(listenKey, now.toString());
       }
     } catch (err) { console.error("Erreur RPC:", err); }
   };

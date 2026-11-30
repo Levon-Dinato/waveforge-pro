@@ -40,6 +40,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ de
 const RadioManagerPage = lazy(() => import('./pages/RadioManagerPage').then((m) => ({ default: m.RadioManagerPage })));
 const NouveautesPage = lazy(() => import('./pages/NouveautesPage').then((m) => ({ default: m.NouveautesPage })));
 const TvPage = lazy(() => import('./pages/TvPage').then((m) => ({ default: m.TvPage })));
+const TvManagerPage = lazy(() => import('./pages/TvManagerPage').then((m) => ({ default: m.TvManagerPage })));
 const SubmitPage = lazy(() => import('./pages/SubmitPage').then((m) => ({ default: m.SubmitPage })));
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const AuthCallback = lazy(() => import('./pages/AuthCallback').then((m) => ({ default: m.AuthCallback })));
@@ -138,6 +139,7 @@ function AnimatedRoutes() {
           <Route path="submit" element={<PageTransition><PremiumGuard><SubmitPage /></PremiumGuard></PageTransition>} />
           <Route path="tools" element={<PageTransition><PremiumGuard><ToolsPage /></PremiumGuard></PageTransition>} />
           <Route path="radio-manager" element={<PageTransition><PremiumGuard><RadioManagerPage /></PremiumGuard></PageTransition>} />
+          <Route path="tv-manager" element={<PageTransition><PremiumGuard><TvManagerPage /></PremiumGuard></PageTransition>} />
           <Route path="settings" element={<PageTransition><PremiumGuard><SettingsPage /></PremiumGuard></PageTransition>} />
           <Route path="ia-videos" element={<PageTransition><PremiumGuard><ElektraqVideosPage /></PremiumGuard></PageTransition>} />
 

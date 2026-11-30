@@ -8,6 +8,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 
+const genPassword = () => {
+  const arr = new Uint8Array(12);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
 export const RadioManagerPage: React.FC = () => {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -54,6 +60,10 @@ export const RadioManagerPage: React.FC = () => {
   const [isLive, setIsLive] = useState(false);
   const [liveUrl, setLiveUrl] = useState('');
   const [profileUsername, setProfileUsername] = useState('');
+  const [streamHost, setStreamHost] = useState('');
+  const [streamPort, setStreamPort] = useState<number | null>(null);
+  const [streamPassword, setStreamPassword] = useState('');
+  const [streamMount, setStreamMount] = useState('');
   
   // Réglages Page Web
   const [radioBgUrl, setRadioBgUrl] = useState('');
@@ -109,8 +119,28 @@ export const RadioManagerPage: React.FC = () => {
       const { data: profileData } = await supabase.from('profiles').select('*').eq('id', user.id).single();
       if (profileData) {
         setIsLive(profileData.is_live || false);
-        setLiveUrl(profileData.live_url || '');
         setProfileUsername(profileData.username || '');
+
+        // Identifiants de diffusion (multi-radios) — générés à la 1ère visite si absents
+        let sh = profileData.radio_stream_host || '';
+        let sp: number | null = profileData.radio_stream_port || null;
+        let spw = profileData.radio_stream_password || '';
+        let sm = profileData.radio_stream_mount || '';
+        if (!sm && profileData.username) {
+          sm = profileData.username.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          spw = genPassword();
+          const { data: portsData } = await supabase.from('profiles').select('radio_stream_port').not('radio_stream_port', 'is', null);
+          const maxPort = (portsData || []).reduce((m: number, p: any) => Math.max(m, Number(p.radio_stream_port) || 0), 8004);
+          sp = maxPort + 1;
+          sh = '134.209.206.13';
+          const flux = `http://${sh}:8000/${sm}`;
+          await supabase.from('profiles').update({ radio_stream_host: sh, radio_stream_port: sp, radio_stream_password: spw, radio_stream_mount: sm, live_url: flux }).eq('id', user.id);
+        }
+        setStreamHost(sh);
+        setStreamPort(sp);
+        setStreamPassword(spw);
+        setStreamMount(sm);
+        setLiveUrl(profileData.live_url || (sm ? `http://${sh}:8000/${sm}` : ''));
         setRadioBgUrl(profileData.radio_bg_url || '');
         setRadioBgType(profileData.radio_bg_type || 'animated');
         setRadioBgOpacity(profileData.radio_bg_opacity ?? 0.6);
@@ -581,29 +611,47 @@ export const RadioManagerPage: React.FC = () => {
 
         {showLiveGuide && (
           <div style={{ marginTop: 20, padding: 20, background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 12, fontSize: 13, lineHeight: 1.7 }}>
-            <h3 style={{ margin: '0 0 12px 0', fontSize: 13, fontWeight: 800 }}>Comment diffuser en direct (gratuit)</h3>
+            <h3 style={{ margin: '0 0 12px 0', fontSize: 13, fontWeight: 800 }}>🎙️ Passer en direct — mode d'emploi</h3>
+
+            <div style={{ padding: 14, background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 8, marginBottom: 16 }}>
+              <div style={{ fontWeight: 800, marginBottom: 8 }}>🔑 Tes identifiants de connexion</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
+                <div><span style={{ color: colors.textMuted }}>Serveur :</span> <strong>{streamHost}</strong></div>
+                <div><span style={{ color: colors.textMuted }}>Port :</span> <strong>{streamPort}</strong></div>
+                <div><span style={{ color: colors.textMuted }}>Mot de passe :</span> <strong>{streamPassword}</strong></div>
+              </div>
+            </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>1</span>
-                <div><strong>Prépare ton flux.</strong> Utilise un logiciel gratuit (OBS Studio, BUTT) qui envoie ton son vers un serveur Icecast. Ce serveur peut être un VPS (~4€/mois) ou un hébergeur radio gratuit.</div>
+                <div><strong>Mets ton lien d'écoute</strong> dans le champ ci-dessus : <code style={{ background: colors.border, padding: '2px 6px', borderRadius: 4 }}>{`http://${streamHost}:8000/${streamMount}`}</code></div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>2</span>
-                <div><strong>Récupère l'URL d'écoute</strong> de ton flux (elle ressemble à <code style={{ background: colors.border, padding: '2px 6px', borderRadius: 4 }}>http://…/live</code>). C'est le lien que tes auditeurs utiliseront.</div>
+                <div><strong>Télécharge BUTT</strong> (gratuit, le plus simple) : <code style={{ background: colors.border, padding: '2px 6px', borderRadius: 4 }}>danielnoethen.de/butt</code></div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>3</span>
-                <div><strong>Colle ce lien</strong> dans le champ ci-dessus et clique « Passer en Direct ». Ta radio bascule instantanément en live pour tous.</div>
+                <div><strong>Configure BUTT :</strong> ⚙ Settings → ADD server → Type <strong>Icecast</strong>, Address <strong>{streamHost}</strong>, Port <strong>{streamPort}</strong>, Password <strong>{streamPassword}</strong>.</div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>4</span>
-                <div><strong>Termine</strong> en cliquant « Arrêter le direct » : la radio revient automatiquement à ta playlist.</div>
+                <div><strong>Choisis ton son :</strong> onglet Audio → ton micro (ou ta sortie DJ) + codec <strong>MP3 / 128 kbps</strong>.</div>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>5</span>
+                <div><strong>Lance</strong> le gros bouton rond ▶ de BUTT, puis clique « Passer en direct » ci-dessus. Tes auditeurs t'entendent !</div>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>6</span>
+                <div><strong>Pour arrêter :</strong> coupe BUTT (re-clic ▶), puis « Arrêter le direct » → l'auto-DJ reprend tout seul.</div>
               </div>
             </div>
 
             <p style={{ margin: '16px 0 0 0', fontSize: 12, color: colors.textMuted }}>
-              💡 Pas encore de serveur ? Le plus rapide : un hébergeur radio gratuit, ou un mini VPS avec Icecast. (Une diffusion directe directement depuis le micro du navigateur arrivera dans une prochaine mise à jour.)
+              💡 <strong>Logiciel DJ</strong> (VirtualDJ, Traktor, Serato…) ? Installe un câble virtuel (VB-Cable) et choisis-le comme « Audio device » dans BUTT.<br/>
+              🛠️ <strong>Ça ne marche pas ?</strong> Vérifie : port {streamPort} (pas 8000), mot de passe exact, et le bon micro sélectionné.
             </p>
           </div>
         )}

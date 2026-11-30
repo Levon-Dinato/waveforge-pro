@@ -174,7 +174,7 @@ export const MainLayout: React.FC = () => {
             </button>
 
             {user && (
-              <Link to={`/profil/${user.id}`} className="avatar-circle" style={{ width: 34, height: 34, overflow: 'hidden', background: colors.hoverBg, border: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: colors.textMain, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
+              <Link to={isAdmin ? '/admin' : '/settings'} className="avatar-circle" style={{ width: 34, height: 34, overflow: 'hidden', background: colors.hoverBg, border: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: colors.textMain, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
                 {avatarUrl ? <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : displayName.charAt(0).toUpperCase()}
               </Link>
             )}
@@ -314,7 +314,7 @@ export const MainLayout: React.FC = () => {
               </div>
             )}
             {user ? (
-              <Link to={`/profil/${user.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: colors.textMain }}>
+              <Link to={isAdmin ? '/admin' : '/settings'} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: colors.textMain }}>
                 <div style={{ width: 32, height: 32, borderRadius: '50%', background: colors.hoverBg, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${colors.border}` }}>
                   {avatarUrl ? <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : displayName.charAt(0).toUpperCase()}
                 </div>

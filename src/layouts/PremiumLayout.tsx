@@ -339,9 +339,15 @@ export const PremiumLayout: React.FC = () => {
         </div>
       )}
 
-      {location.pathname.split('/').filter(Boolean).length !== 2 && profile.background_image_url && (
+      {location.pathname.split('/').filter(Boolean).length !== 2 && (profile.background_image_url || profile.background_video_url) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-          <img src={profile.background_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: effectiveOpacity, filter: isDark ? 'grayscale(50%) contrast(1.2) brightness(0.8)' : 'grayscale(40%) contrast(1) brightness(0.9)' }} />
+          {profile.background_image_url ? (
+            <img src={profile.background_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: effectiveOpacity, filter: isDark ? 'grayscale(50%) contrast(1.2) brightness(0.8)' : 'grayscale(40%) contrast(1) brightness(0.9)' }} />
+          ) : (
+            <video autoPlay muted loop playsInline poster={profile.avatar_url || "/logo.jpg"} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: effectiveOpacity, filter: isDark ? 'grayscale(50%) contrast(1.2) brightness(0.8)' : 'grayscale(40%) contrast(1) brightness(0.9)' }}>
+              <source src={profile.background_video_url || "/background.mp4"} type="video/mp4" />
+            </video>
+          )}
           {!isDark && <div style={{ position: 'absolute', inset: 0, background: 'rgba(245,245,247,0.5)' }} />}
           <div style={{ position: 'absolute', inset: 0, background: effectiveOverlayColor, mixBlendMode: 'overlay', opacity: isDark ? 0.5 : 0.2 }} />
           <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom, ${isDark ? 'rgba(5,5,5,0.9) 0%, rgba(5,5,5,0) 20%, rgba(5,5,5,0) 70%, #050505 100%' : 'rgba(245,245,247,0.9) 0%, rgba(245,245,247,0) 20%, rgba(245,245,247,0) 70%, #f5f5f7 100%'})` }} />

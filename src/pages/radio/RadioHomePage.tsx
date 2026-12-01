@@ -21,15 +21,20 @@ export const RadioHomePage: React.FC = () => {
   
   const { 
     profile, radioTracks, listeners, currentTitle, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText,
-    socials, coverImage, totalLikes, totalPlays, SocialLink, recentTracks, handlePlayRadio 
+    socials, coverImage, nowPlaying, djLive, totalLikes, totalPlays, SocialLink, recentTracks, handlePlayRadio 
   } = useOutletContext<any>();
+
+  // Titre/pochette réellement en cours (nowPlaying prioritaire), sinon repli.
+  const nowCover = nowPlaying?.cover_url || currentTrack?.cover_url || coverImage;
+  const nowTitle = nowPlaying?.title || currentTrack?.title || t('radio.waiting');
+  const nowArtist = nowPlaying?.artist || currentTrack?.artist || 'ELEKTRAQ Radio';
 
   const radioFont = getRadioFont(profile?.radio_font);
 
   // ✅ ON UTILISE CURRENTTRACK POUR LE MARQUEE
   const marqueeItems = [
     `${(profile.radio_name || profile.username).toUpperCase()}`, 
-    `${t('radio.on_air')} : ${currentTitle || currentTrack?.title || t('radio.live_radio')}`, 
+    `${t('radio.on_air')} : ${nowTitle}`, 
     `${totalLikes} ${t('radio.likes_upper')}`,
     t('radio.live_upper'), 
     `${listeners} ${t('radio.listeners_upper')}`, 
@@ -70,9 +75,11 @@ export const RadioHomePage: React.FC = () => {
           
           {/* COLONNE GAUCHE : Texte */}
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 18px', borderRadius: 30, fontSize: 11, fontWeight: 900, letterSpacing: '1.5px', textTransform: 'uppercase', color: visualizerColor, background: `${visualizerColor}12`, border: `1px solid ${visualizerColor}40`, marginBottom: 24 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: visualizerColor, boxShadow: `0 0 10px ${visualizerColor}`, animation: 'pulseLive 2s infinite' }} /> {t('radio.live_badge')}
-            </div>
+            {djLive && (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 18px', borderRadius: 30, fontSize: 11, fontWeight: 900, letterSpacing: '1.5px', textTransform: 'uppercase', color: '#ff2d55', background: 'rgba(255,45,85,0.12)', border: '1px solid rgba(255,45,85,0.4)', marginBottom: 24 }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff2d55', boxShadow: '0 0 10px #ff2d55', animation: 'pulseLive 2s infinite' }} /> {t('radio.live_badge')}
+              </div>
+            )}
             <h1 style={{ fontSize: isMobile ? 36 : 60, fontWeight: 900, lineHeight: 1.05, letterSpacing: '-0.03em', margin: '0 0 20px 0', fontFamily: `'${radioFont.family}', Inter, sans-serif` }}>
               {`${titleText} `.split(' ').map((w, i) => (
                 <React.Fragment key={i}><span style={{ display: 'inline-block' }}>{[...w].map((c, ci) => (<span key={ci} style={{ display: 'inline-block', opacity: 0, transform: 'translateY(24px)', animation: `letterIn 0.6s cubic-bezier(0.2,0.8,0.2,1) ${(i * 5 + ci) * 0.03}s forwards` }}>{c}</span>))}</span>{' '}</React.Fragment>
@@ -182,11 +189,11 @@ export const RadioHomePage: React.FC = () => {
                 </div>
 
                 <div className="rp-vinyl-spin" style={{ width: vinylSize, height: vinylSize, borderRadius: '50%', background: '#000', boxShadow: isDark ? `0 30px 80px rgba(0,0,0,0.8), inset 0 0 40px rgba(255,255,255,0.1), 0 0 60px ${visualizerColor}40` : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 4 }}>
-                  {isLive && (<div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 6, background: '#ff2d55', color: '#fff', padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 900, letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: 6, boxShadow: '0 0 16px rgba(255,45,85,0.7)', animation: 'pulseLive 1.5s infinite' }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }} /> LIVE</div>)}
+                  {djLive && (<div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 6, background: '#ff2d55', color: '#fff', padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 900, letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: 6, boxShadow: '0 0 16px rgba(255,45,85,0.7)', animation: 'pulseLive 1.5s infinite' }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }} /> LIVE</div>)}
                   {/* ✅ IMAGE DU VINYLE AVEC KEY POUR FORCER LA MISE À JOUR */}
                   <img 
-                    key={currentTrack?.id || 'vinyl-cover'}
-                    src={isLive ? coverImage : currentTrack?.cover_url || coverImage} 
+                    key={nowPlaying?.id || currentTrack?.id || 'vinyl-cover'}
+                    src={nowCover} 
                     alt="Cover" 
                     style={{ width: '82%', height: '82%', borderRadius: '50%', objectFit: 'cover', border: '4px solid rgba(255,255,255,0.1)' }} 
                   />
@@ -241,14 +248,14 @@ export const RadioHomePage: React.FC = () => {
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
             {/* ✅ IMAGE DE LA CARTE INFOS AVEC KEY */}
             <img 
-              key={currentTrack?.id || 'card-cover'}
-              src={isLive ? coverImage : currentTrack?.cover_url || coverImage} 
+              key={nowPlaying?.id || currentTrack?.id || 'card-cover'}
+              src={nowCover} 
               alt="Now playing" 
               style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: `2px solid ${visualizerColor}40` }} 
             />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: isLive ? '#ff2d55' : undefined }}>{currentTitle || currentTrack?.title || t('radio.waiting')}</div>
-              <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isLive ? t('radio.live_radio') : currentTrack?.artist || 'ELEKTRAQ Radio'}</div>
+              <div style={{ fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: djLive ? '#ff2d55' : undefined }}>{nowTitle}</div>
+              <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nowArtist}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 11, color: colors.textMuted, fontWeight: 700 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b0b0b0' }} /> {listeners} {t('radio.listener', { count: listeners })}
               </div>

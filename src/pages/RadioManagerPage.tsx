@@ -136,14 +136,14 @@ export const RadioManagerPage: React.FC = () => {
           const maxPort = (portsData || []).reduce((m: number, p: any) => Math.max(m, Number(p.radio_stream_port) || 0), 8004);
           sp = maxPort + 1;
           sh = '134.209.206.13';
-          const flux = `http://${sh}:8000/${sm}`;
+          const flux = `https://${sh}.sslip.io/${sm}`;
           await supabase.from('profiles').update({ radio_stream_host: sh, radio_stream_port: sp, radio_stream_password: spw, radio_stream_mount: sm, live_url: flux }).eq('id', user.id);
         }
         setStreamHost(sh);
         setStreamPort(sp);
         setStreamPassword(spw);
         setStreamMount(sm);
-        setLiveUrl(profileData.live_url || (sm ? `http://${sh}:8000/${sm}` : ''));
+        setLiveUrl(profileData.live_url || (sm ? `https://${sh}.sslip.io/${sm}` : ''));
         setRadioBgUrl(profileData.radio_bg_url || '');
         setRadioBgType(profileData.radio_bg_type || 'animated');
         setRadioBgOpacity(profileData.radio_bg_opacity ?? 0.6);
@@ -629,7 +629,7 @@ export const RadioManagerPage: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>1</span>
-                <div><strong>Mets ton lien d'écoute</strong> dans le champ ci-dessus : <code style={{ background: colors.border, padding: '2px 6px', borderRadius: 4 }}>{`http://${streamHost}:8000/${streamMount}`}</code></div>
+                <div><strong>Mets ton lien d'écoute</strong> dans le champ ci-dessus : <code style={{ background: colors.border, padding: '2px 6px', borderRadius: 4 }}>{`https://${streamHost}.sslip.io/${streamMount}`}</code></div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', background: colors.accent, color: isDark ? '#000' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900 }}>2</span>

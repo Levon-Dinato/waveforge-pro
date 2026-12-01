@@ -37,6 +37,9 @@ export const SettingsPage: React.FC = () => {
   const [message, setMessage] = useState('');
   
   const [isPremium, setIsPremium] = useState(false);
+  const [djVerif, setDjVerif] = useState({ status: 'none', club_name: '', sound_system: '', city: '' });
+  const [djSubmitting, setDjSubmitting] = useState(false);
+  const [djMessage, setDjMessage] = useState('');
   const [myTracks, setMyTracks] = useState<any[]>([]);
   const [myShorts, setMyShorts] = useState<any[]>([]);
   const [editingTrackId, setEditingTrackId] = useState<string | null>(null);
@@ -129,6 +132,7 @@ export const SettingsPage: React.FC = () => {
       const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
       if (data) {
         setIsPremium(data.is_premium || false);
+        setDjVerif({ status: data.dj_verification_status || 'none', club_name: data.dj_club_name || '', sound_system: data.dj_sound_system || '', city: data.dj_city || '' });
         setForm({
           username: data.username || '', bio: data.bio || '',
           hero_tagline: data.hero_tagline || 'Nouveaux remixes disponibles',
@@ -415,11 +419,55 @@ export const SettingsPage: React.FC = () => {
     if (!error) { setMyTracks(myTracks.map(t => t.id === trackId ? { ...t, ...editTrackForm } : t)); setEditingTrackId(null); } else { alert("Erreur : " + error.message); }
   };
 
+  const submitDjVerification = async () => {
+    if (!user) return;
+    if (!djVerif.club_name.trim() && !djVerif.sound_system.trim()) {
+      setDjMessage('Renseigne au moins ton club ou ta sonorisation.');
+      return;
+    }
+    setDjSubmitting(true);
+    setDjMessage('');
+    const { error } = await supabase.from('profiles').update({
+      dj_club_name: djVerif.club_name.trim(),
+      dj_sound_system: djVerif.sound_system.trim(),
+      dj_city: djVerif.city.trim(),
+      dj_verification_status: 'pending'
+    }).eq('id', user.id);
+    setDjSubmitting(false);
+    if (error) { setDjMessage('Erreur : ' + error.message); return; }
+    setDjVerif(prev => ({ ...prev, status: 'pending' }));
+    setDjMessage('Demande envoyée ! Un admin va vérifier ton profil.');
+  };
+
   if (loading) return <div style={{ padding: 40, color: colors.textMain, textAlign: 'center', background: colors.bg, minHeight: '100vh' }}>Chargement...</div>;
 
   if (!isPremium) {
     return (
-      <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', display: 'flex', justifyContent: 'center', background: colors.bg, minHeight: '100vh' }}>
+      <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, background: colors.bg, minHeight: '100vh' }}>
+        {/* 🎧 DJ Vérifié — accessible sans Premium */}
+        <div style={{ width: '100%', maxWidth: 600, background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 28, textAlign: 'left', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <span style={{ fontSize: 24 }}>🎧</span>
+            <h2 style={{ fontSize: 20, fontWeight: 900, color: colors.textMain, margin: 0 }}>DJ Vérifié</h2>
+            {djVerif.status === 'approved' && <span style={{ fontSize: 10, fontWeight: 900, color: '#000', background: '#94c748', padding: '3px 10px', borderRadius: 20 }}>✓ VÉRIFIÉ</span>}
+          </div>
+          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 18px 0', lineHeight: 1.5 }}>Déclare ton club ou ta sonorisation pour accéder aux téléchargements du record pool. Réservé aux DJs professionnels.</p>
+          {djVerif.status === 'none' || djVerif.status === 'rejected' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {djVerif.status === 'rejected' && <div style={{ fontSize: 12, color: '#ff5c7a', fontWeight: 700 }}>⚠️ Ta demande a été refusée. Corrige et renvoie.</div>}
+              <input value={djVerif.club_name} onChange={(e) => setDjVerif(prev => ({ ...prev, club_name: e.target.value }))} placeholder="Nom du club / structure" style={{ padding: '12px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <input value={djVerif.sound_system} onChange={(e) => setDjVerif(prev => ({ ...prev, sound_system: e.target.value }))} placeholder="Sonorisation (ex : 2x CDJ-3000, Xone:96…)" style={{ padding: '12px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <input value={djVerif.city} onChange={(e) => setDjVerif(prev => ({ ...prev, city: e.target.value }))} placeholder="Ville" style={{ padding: '12px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <button onClick={submitDjVerification} disabled={djSubmitting} style={{ padding: '12px 20px', background: '#94c748', color: '#000', border: 'none', borderRadius: 10, fontWeight: 800, fontSize: 14, cursor: 'pointer', marginTop: 4 }}>{djSubmitting ? 'Envoi…' : 'Demander la vérification'}</button>
+              {djMessage && <div style={{ fontSize: 12, color: colors.textMuted, fontWeight: 600 }}>{djMessage}</div>}
+            </div>
+          ) : djVerif.status === 'pending' ? (
+            <div style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700, padding: 14, background: 'rgba(251,191,36,0.1)', borderRadius: 10 }}>⏳ Demande en cours de vérification par un admin…</div>
+          ) : (
+            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700, padding: 14, background: 'rgba(148,199,72,0.1)', borderRadius: 10 }}>✓ Profil vérifié — tu as accès aux téléchargements.</div>
+          )}
+        </div>
+
         <div style={{ background: isDark ? 'linear-gradient(145deg, rgba(13, 22, 33, 0.95), rgba(6, 13, 20, 0.95))' : 'linear-gradient(145deg, #ffffff, #f0f0f0)', border: '1px solid rgba(255, 255, 255, 0.3)', borderRadius: 24, padding: '50px 40px', textAlign: 'center', maxWidth: 600, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.5), 0 0 40px rgba(255,255,255,0.1)' : '0 10px 30px rgba(0,0,0,0.05)' }}>
           <div style={{ fontSize: 50, marginBottom: 20 }}>✨</div>
           <h1 style={{ fontSize: 32, fontWeight: 900, marginBottom: 16 }}>{t('settings.premium_title')}</h1>

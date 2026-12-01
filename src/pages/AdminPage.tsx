@@ -23,7 +23,7 @@ const Icons = {
   tv: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>,
 };
 
-type Tab = 'stats' | 'users' | 'tracks' | 'pitches' | 'artist-stats';
+type Tab = 'stats' | 'users' | 'tracks' | 'pitches' | 'artist-stats' | 'dj';
 
 export const AdminPage: React.FC = () => {
   const { theme } = useTheme();
@@ -116,6 +116,15 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const setDjStatus = async (userId: string, status: 'approved' | 'rejected') => {
+    const { error } = await supabase.from('profiles').update({ dj_verification_status: status }).eq('id', userId);
+    if (!error) {
+      setUsers(users.map(u => u.id === userId ? { ...u, dj_verification_status: status } : u));
+    } else {
+      alert('Erreur : ' + error.message);
+    }
+  };
+
   const filteredUsers = users.filter(u => u.username?.toLowerCase().includes(search.toLowerCase()));
   const filteredTracks = tracks.filter(t => t.title?.toLowerCase().includes(search.toLowerCase()) || t.artist?.toLowerCase().includes(search.toLowerCase()));
 
@@ -126,6 +135,7 @@ export const AdminPage: React.FC = () => {
 
   const premiumCount = users.filter(u => u.is_premium).length;
   const revenueEstimation = premiumCount * 99;
+  const pendingDjs = users.filter(u => u.dj_verification_status === 'pending');
 
   if (!isAdmin) {
     return (
@@ -184,6 +194,7 @@ export const AdminPage: React.FC = () => {
           { id: 'users', label: 'adminPage.tabs.users', icon: Icons.users },
           { id: 'tracks', label: 'adminPage.tabs.tracks', icon: Icons.music },
           { id: 'pitches', label: 'adminPage.tabs.pitches', icon: Icons.star },
+          { id: 'dj', label: 'DJ Vérifiés', icon: Icons.radio },
         ].map(tab => (
           <button
             key={tab.id}
@@ -225,6 +236,32 @@ export const AdminPage: React.FC = () => {
               <StatsCard title={t('adminPage.premiumMembers')} value={premiumCount} icon={Icons.star} color="#b0b0b0" />
               <StatsCard title={t('adminPage.revenueEst')} value={`${revenueEstimation} €`} icon={Icons.chart} color="#b0b0b0" />
               <StatsCard title={t('adminPage.totalTracks')} value={tracks.length} icon={Icons.music} color="#b0b0b0" />
+            </div>
+          )}
+
+          {/* ONGLET VÉRIFICATIONS DJ */}
+          {activeTab === 'dj' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ fontSize: 14, color: colors.textMuted }}>{pendingDjs.length} demande(s) en attente de vérification DJ.</div>
+              {pendingDjs.length === 0 ? (
+                <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, background: colors.panelBg, borderRadius: 12, border: `1px solid ${colors.border}` }}>Aucune demande en attente.</div>
+              ) : (
+                pendingDjs.map(dj => (
+                  <div key={dj.id} style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 20 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                      <div style={{ width: 44, height: 44, borderRadius: '50%', background: dj.avatar_url ? `url(${dj.avatar_url}) center/cover` : colors.inputBg, flexShrink: 0 }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: colors.textMain }}>{dj.username}</div>
+                        <div style={{ fontSize: 12, color: colors.textMuted }}>🎧 {dj.dj_club_name || '—'} · {dj.dj_sound_system || '—'} · {dj.dj_city || '—'}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button onClick={() => setDjStatus(dj.id, 'approved')} style={{ padding: '8px 16px', background: colors.accent, color: '#000', border: 'none', borderRadius: 8, fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>✓ Approuver</button>
+                        <button onClick={() => setDjStatus(dj.id, 'rejected')} style={{ padding: '8px 16px', background: 'transparent', color: '#ff5c7a', border: `1px solid #ff5c7a`, borderRadius: 8, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>✕ Refuser</button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           )}
 

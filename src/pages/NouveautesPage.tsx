@@ -344,8 +344,8 @@ export const NouveautesPage: React.FC = () => {
       navigate('/auth');
       return;
     }
-    if (!profile?.is_premium) {
-      alert("⭐ Le téléchargement est réservé aux membres Premium.");
+    if (!profile?.is_premium && profile?.dj_verification_status !== 'approved') {
+      alert("⭐ Le téléchargement est réservé aux membres Premium ou aux DJs vérifiés.");
       navigate('/premium');
       return;
     }

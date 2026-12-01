@@ -20,7 +20,7 @@ export const RadioHomePage: React.FC = () => {
   const { t } = useTranslation();
   
   const { 
-    profile, radioTracks, listeners, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText,
+    profile, radioTracks, listeners, currentTitle, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText,
     socials, coverImage, totalLikes, totalPlays, SocialLink, recentTracks, handlePlayRadio 
   } = useOutletContext<any>();
 
@@ -29,7 +29,7 @@ export const RadioHomePage: React.FC = () => {
   // ✅ ON UTILISE CURRENTTRACK POUR LE MARQUEE
   const marqueeItems = [
     `${(profile.radio_name || profile.username).toUpperCase()}`, 
-    `${t('radio.on_air')} : ${isLive ? '🎙️ ' + t('radio.live_badge') : currentTrack?.title || t('radio.live_radio')}`, 
+    `${t('radio.on_air')} : ${currentTitle || currentTrack?.title || t('radio.live_radio')}`, 
     `${totalLikes} ${t('radio.likes_upper')}`,
     t('radio.live_upper'), 
     `${listeners} ${t('radio.listeners_upper')}`, 
@@ -247,7 +247,7 @@ export const RadioHomePage: React.FC = () => {
               style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: `2px solid ${visualizerColor}40` }} 
             />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: isLive ? '#ff2d55' : undefined }}>{isLive ? '🎙️ ' + t('radio.live_badge') : currentTrack?.title || t('radio.waiting')}</div>
+              <div style={{ fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: isLive ? '#ff2d55' : undefined }}>{currentTitle || currentTrack?.title || t('radio.waiting')}</div>
               <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isLive ? t('radio.live_radio') : currentTrack?.artist || 'ELEKTRAQ Radio'}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 11, color: colors.textMuted, fontWeight: 700 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b0b0b0' }} /> {listeners} {t('radio.listener', { count: listeners })}

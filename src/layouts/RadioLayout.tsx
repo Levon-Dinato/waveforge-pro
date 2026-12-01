@@ -65,7 +65,7 @@ export const RadioLayout: React.FC = () => {
   const [recentTracks, setRecentTracks] = useState<any[]>([]);
   const [activeSchedule, setActiveSchedule] = useState<string | null>(null);
 
-  const { listeners, views, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
+  const { listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -496,7 +496,7 @@ export const RadioLayout: React.FC = () => {
 
   const outletContext = {
     profile, userProfile, radioTracks, topTracks, latestReleases, schedules, activeSchedule,
-    listeners, views, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText, socials, coverImage, totalLikes, totalPlays, recentTracks,
+    listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike, colors, visualizerColor, iconColor, titleColorStart, titleColor, titleSplitStart, titleSplitEnd, titleText, socials, coverImage, totalLikes, totalPlays, recentTracks,
     handleOpenPlayer, handlePlayRadio, handleTogglePlay, handleSendMessage, messages, newMessage, setNewMessage, isChatOpen, setIsChatOpen, chatEndRef,
     SocialLink
   };

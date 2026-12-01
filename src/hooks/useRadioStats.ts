@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export interface RadioStats {
   listeners: number;
+  currentTitle: string;
   views: number;
   radioLikes: number;
   isRadioLiked: boolean;
@@ -19,6 +20,7 @@ export function useRadioStats(profileId?: string): RadioStats {
   const { t } = useTranslation();
 
   const [listeners, setListeners] = useState(1);
+  const [currentTitle, setCurrentTitle] = useState('');
   const [views, setViews] = useState(0);
   const [radioLikes, setRadioLikes] = useState(0);
   const [isRadioLiked, setIsRadioLiked] = useState(false);
@@ -58,9 +60,10 @@ export function useRadioStats(profileId?: string): RadioStats {
   useEffect(() => {
     if (!profileId) return;
     const poll = async () => {
-      const { data } = await supabase.from('profiles').select('radio_current_listeners').eq('id', profileId).single();
-      if (data && data.radio_current_listeners) {
-        setListeners(Math.max(1, data.radio_current_listeners));
+      const { data } = await supabase.from('profiles').select('radio_current_listeners, radio_current_title').eq('id', profileId).single();
+      if (data) {
+        if (data.radio_current_listeners) setListeners(Math.max(1, data.radio_current_listeners));
+        if (data.radio_current_title) setCurrentTitle(data.radio_current_title);
       }
     };
     poll();
@@ -148,5 +151,5 @@ export function useRadioStats(profileId?: string): RadioStats {
     })();
   }, [profileId, user, isRadioLiked]);
 
-  return { listeners, views, radioLikes, isRadioLiked, toggleRadioLike };
+  return { listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike };
 }

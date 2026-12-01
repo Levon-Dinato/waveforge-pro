@@ -269,10 +269,10 @@ export const MainLayout: React.FC = () => {
       {/* HEADER TOP BAR (style Beatport) — fixe en haut */}
       <header style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, background: isDark ? '#1c1c21' : '#f3f4f6', borderBottom: `1px solid ${colors.border}`, boxShadow: '0 6px 24px rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column' }}>
         <style>{`header nav::-webkit-scrollbar { display: none; } header nav { scrollbar-width: none; }`}</style>
-        {isAdmin && (
+        {user && (
           <div style={{ width: '100%', background: '#94c748', display: 'flex', justifyContent: 'flex-end', padding: '4px 24px' }}>
-            <Link to="/admin" style={{ color: '#000', fontWeight: 800, fontSize: 11, textTransform: 'uppercase', letterSpacing: '1px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-              {Icons.admin} Panel Admin
+            <Link to={isAdmin ? '/admin' : '/settings'} style={{ color: '#000', fontWeight: 800, fontSize: 11, textTransform: 'uppercase', letterSpacing: '1px', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+              {Icons.admin} {isAdmin ? 'Panel Admin' : 'Mon Espace'}
             </Link>
           </div>
         )}

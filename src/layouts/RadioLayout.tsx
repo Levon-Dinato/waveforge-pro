@@ -511,6 +511,8 @@ export const RadioLayout: React.FC = () => {
   const currentUrl = window.location.href;
   const djLive = !!profile.is_live;
   const currentCover = isLive ? (nowPlaying?.cover_url || coverImage) : (currentTrack?.cover_url || coverImage);
+  const bottomTitle = isLive ? (nowPlaying?.title || 'En attente') : (currentTrack?.title || 'En attente');
+  const bottomArtist = isLive ? (nowPlaying?.artist || 'ELEKTRAQ Radio') : (currentTrack?.artist || 'ELEKTRAQ Radio');
 
   const SocialLink = ({ url, icon, name }: { url: string; icon: React.ReactNode; name: string }) => {
     if (!url) return null;
@@ -550,6 +552,7 @@ export const RadioLayout: React.FC = () => {
 
       <style>{`
         @keyframes pulseLive { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes liveProgress { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
         @keyframes letterIn { to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -757,9 +760,9 @@ export const RadioLayout: React.FC = () => {
                 </Link>
               )}
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: isLive ? '#b0b0b0' : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'), padding: '7px 14px', borderRadius: 20, border: isLive ? 'none' : `1px solid ${colors.border}` }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: isLive ? '#fff' : (isDark ? '#ffffff' : '#111111'), animation: 'pulseLive 1s infinite' }} />
-                <span style={{ fontSize: 10, fontWeight: 900, color: isLive ? '#fff' : colors.textMain, letterSpacing: '0.5px' }}>{isLive ? 'ON AIR' : activeSchedule ? `PROG: ${activeSchedule}` : 'RADIO AUTO'}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: djLive ? '#b0b0b0' : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'), padding: '7px 14px', borderRadius: 20, border: djLive ? 'none' : `1px solid ${colors.border}` }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: djLive ? '#fff' : (isDark ? '#ffffff' : '#111111'), animation: 'pulseLive 1s infinite' }} />
+                <span style={{ fontSize: 10, fontWeight: 900, color: djLive ? '#fff' : colors.textMain, letterSpacing: '0.5px' }}>{djLive ? 'ON AIR' : activeSchedule ? `PROG: ${activeSchedule}` : 'RADIO AUTO'}</span>
               </div>
               <button onClick={handleOpenPlayer} className="rp-btn-3d" style={{ background: visualizerColor, color: iconColor, border: 'none', padding: '10px 22px', borderRadius: 12, fontSize: 12, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> ÉCOUTER
@@ -791,17 +794,19 @@ export const RadioLayout: React.FC = () => {
         </div>
 
         <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 90, background: isDark ? 'rgba(10,10,16,0.96)' : 'rgba(255,255,255,0.96)', backdropFilter: 'blur(30px)', borderTop: `1px solid ${colors.border}`, boxShadow: '0 -10px 40px rgba(0,0,0,0.4)' }}>
-          {!isLive && (
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: colors.chipBg }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: colors.chipBg, overflow: 'hidden' }}>
+            {isLive ? (
+              <div style={{ width: '35%', height: '100%', background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`, animation: 'liveProgress 1.6s linear infinite' }} />
+            ) : (
               <div style={{ width: `${progressPercent}%`, height: '100%', background: accentColor, boxShadow: `0 0 10px ${accentColor}`, transition: 'width 1s linear' }} />
-            </div>
-          )}
+            )}
+          </div>
 
           <div style={{ padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0, flex: 1 }}>
               
               {/* ✅ AJOUT DE LA KEY POUR FORCER LA MISE À JOUR DE L'IMAGE */}
-              <div key={currentTrack?.id || 'cover'} style={{ 
+              <div key={nowPlaying?.id || currentTrack?.id || 'cover'} style={{ 
                 width: 42, height: 42, borderRadius: 10, 
                 background: currentCover ? `url(${currentCover}) center/cover` : `linear-gradient(135deg, ${visualizerColor}, #b0b0b0)`, 
                 border: `1px solid ${colors.border}`, flexShrink: 0,
@@ -811,8 +816,8 @@ export const RadioLayout: React.FC = () => {
               </div>
 
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isLive ? '🎙️ EN DIRECT' : currentTrack?.title || 'En attente'}</div>
-                <div style={{ fontSize: 11, color: colors.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentTrack?.artist || 'ELEKTRAQ Radio'}</div>
+                <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bottomTitle}</div>
+                <div style={{ fontSize: 11, color: colors.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bottomArtist}</div>
               </div>
             </div>
 

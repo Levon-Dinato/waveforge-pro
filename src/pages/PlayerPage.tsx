@@ -131,7 +131,11 @@ export const PlayerPage: React.FC = () => {
             t -= durations[i];
           }
 
-          startRadio(mixedTracks, data.is_live || false, data.live_url || '', startIndex, t, true);
+          if (data.live_url) {
+            startRadio([], true, data.live_url, 0, 0, true);
+          } else {
+            startRadio(mixedTracks, false, '', startIndex, t, true);
+          }
         }
       }
 

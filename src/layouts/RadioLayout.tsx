@@ -325,9 +325,13 @@ export const RadioLayout: React.FC = () => {
 
           if (!isRadioStartedRef.current) {
             isRadioStartedRef.current = true;
-            // ✅ force=true : repositionne toujours la radio au point calculé par l'epoch,
-            // même au rechargement de la page (radio synchronisée, pas de retour au début).
-            startRadio(mixedTracks, profileData.is_live || false, profileData.live_url || '', startIndex, t, true);
+            // ✅ Le flux Icecast (live_url) est la source unique : le site lit le flux
+            // (même musique que TunedRadios). Repli sur le lecteur client si pas de flux.
+            if (profileData.live_url) {
+              startRadio([], true, profileData.live_url, 0, 0, true);
+            } else {
+              startRadio(mixedTracks, false, '', startIndex, t, true);
+            }
           }
         }
 
@@ -384,11 +388,11 @@ export const RadioLayout: React.FC = () => {
   };
 
   const handlePlayRadio = () => {
-    if (radioTracks.length === 0) return;
+    if (radioTracks.length === 0 && !profile?.live_url) return;
 
-    if (profile?.is_live) {
+    if (profile?.live_url) {
       stopRadio();
-      startRadio(radioTracks, true, profile.live_url || '', 0);
+      startRadio([], true, profile.live_url, 0);
     } else {
       const RADIO_EPOCH = new Date('2024-01-01T00:00:00Z').getTime();
       const elapsed = Math.floor((Date.now() - RADIO_EPOCH) / 1000);
@@ -409,9 +413,9 @@ export const RadioLayout: React.FC = () => {
     if (isPlaying) {
       togglePlay();
     } else {
-      if (profile?.is_live) {
+      if (profile?.live_url) {
         if (!isRadioActive) {
-          startRadio(radioTracks, true, profile.live_url || '', 0);
+          startRadio([], true, profile.live_url, 0);
         } else {
           togglePlay();
         }

@@ -8,6 +8,7 @@ import { RadioPlayer } from '../components/RadioPlayer';
 import { useTheme } from '../contexts/ThemeContext';
 import { useRadioStats } from '../hooks/useRadioStats';
 import { seededShuffle } from '../lib/shuffle';
+import { computeNowPlaying, matchTrackByTitle } from '../lib/radioPosition';
 
 export const PlayerPage: React.FC = () => {
   const { username } = useParams<{ username: string }>();
@@ -31,13 +32,15 @@ export const PlayerPage: React.FC = () => {
 
   const [recentTracks, setRecentTracks] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'chat' | 'history'>('chat');
+  const [radioProgram, setRadioProgram] = useState<any[]>([]);
+  const [nowPlaying, setNowPlaying] = useState<any>(null);
 
   // 📲 Installation PWA (app radio)
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
 
   // 📊 Compteurs réels de la radio (auditeurs + likes radio)
-  const { listeners, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
+  const { listeners, currentTitle, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
 
   useEffect(() => {
     const handler = (e: any) => {
@@ -131,6 +134,7 @@ export const PlayerPage: React.FC = () => {
             t -= durations[i];
           }
 
+          setRadioProgram(mixedTracks);
           if (data.live_url) {
             startRadio([], true, data.live_url, 0, 0, true);
           } else {
@@ -161,6 +165,34 @@ export const PlayerPage: React.FC = () => {
       isMounted = false; 
     };
   }, [username, startRadio, user]);
+
+  // ⏱️ Titre en cours : on privilégie le titre RÉEL du flux (currentTitle), sinon repli déterministe.
+  useEffect(() => {
+    if (!radioProgram.length) return;
+    const update = () => {
+      const matched = matchTrackByTitle(currentTitle, radioProgram);
+      setNowPlaying(matched || computeNowPlaying(radioProgram));
+    };
+    update();
+    const interval = setInterval(update, 10000);
+    return () => clearInterval(interval);
+  }, [currentTitle, radioProgram]);
+
+  // 📜 Historique à jour : marque le titre en cours comme « joué » et rafraîchit la liste.
+  useEffect(() => {
+    if (!nowPlaying?.id || !profile?.id || nowPlaying.is_jingle) return;
+    (async () => {
+      await supabase.from('tracks').update({ last_played_at: new Date().toISOString() }).eq('id', nowPlaying.id);
+      const { data } = await supabase
+        .from('tracks')
+        .select('id, title, artist, cover_url, last_played_at')
+        .eq('user_id', profile.id)
+        .not('last_played_at', 'is', null)
+        .order('last_played_at', { ascending: false })
+        .limit(10);
+      if (data) setRecentTracks(data);
+    })();
+  }, [nowPlaying?.id, profile?.id]);
 
   // 📡 Abonnement temps réel au chat (créé UNE SEULE FOIS pour éviter les doublons)
   useEffect(() => {
@@ -289,7 +321,7 @@ export const PlayerPage: React.FC = () => {
       )}
 
       <div style={{ width: '100%', display: 'flex', justifyContent: 'center', zIndex: 1 }}>
-        <RadioPlayer profile={profile} visualizerColor={visualizerColor} iconColor={iconColor} isMobile={true} compact={true} />
+        <RadioPlayer profile={profile} visualizerColor={visualizerColor} iconColor={iconColor} isMobile={true} compact={true} nowPlaying={nowPlaying} />
       </div>
 
       <div style={{ width: '100%', maxWidth: 380, marginTop: 12, display: 'flex', gap: 6, padding: 4, background: colors.chipBg, borderRadius: 12, backdropFilter: 'blur(10px)', zIndex: 1 }}>

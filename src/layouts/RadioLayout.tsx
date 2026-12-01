@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useRadio } from '../contexts/RadioContext';
 import { useRadioStats } from '../hooks/useRadioStats';
 import { seededShuffle } from '../lib/shuffle';
+import { computeNowPlaying, matchTrackByTitle } from '../lib/radioPosition';
 
 export const RadioLayout: React.FC = () => {
   const { username } = useParams<{ username: string }>();
@@ -59,6 +60,7 @@ export const RadioLayout: React.FC = () => {
   }, [isRadioActive]);
 
   const [radioTracks, setRadioTracks] = useState<any[]>([]);
+  const [nowPlaying, setNowPlaying] = useState<any>(null);
   const [topTracks, setTopTracks] = useState<any[]>([]);
   const [latestReleases, setLatestReleases] = useState<any[]>([]);
   const [schedules, setSchedules] = useState<any[]>([]);
@@ -66,6 +68,34 @@ export const RadioLayout: React.FC = () => {
   const [activeSchedule, setActiveSchedule] = useState<string | null>(null);
 
   const { listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
+
+  // ⏱️ Titre en cours : titre RÉEL du flux (currentTitle) prioritaire, sinon repli déterministe.
+  useEffect(() => {
+    if (!radioTracks.length) return;
+    const update = () => {
+      const matched = matchTrackByTitle(currentTitle, radioTracks);
+      setNowPlaying(matched || computeNowPlaying(radioTracks));
+    };
+    update();
+    const interval = setInterval(update, 10000);
+    return () => clearInterval(interval);
+  }, [currentTitle, radioTracks]);
+
+  // 📜 Historique à jour : marque le titre en cours comme « joué » et rafraîchit la liste.
+  useEffect(() => {
+    if (!nowPlaying?.id || !profile?.id || nowPlaying.is_jingle) return;
+    (async () => {
+      await supabase.from('tracks').update({ last_played_at: new Date().toISOString() }).eq('id', nowPlaying.id);
+      const { data } = await supabase
+        .from('tracks')
+        .select('id, title, artist, cover_url, last_played_at')
+        .eq('user_id', profile.id)
+        .not('last_played_at', 'is', null)
+        .order('last_played_at', { ascending: false })
+        .limit(5);
+      if (data) setRecentTracks(data);
+    })();
+  }, [nowPlaying?.id, profile?.id]);
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -479,7 +509,8 @@ export const RadioLayout: React.FC = () => {
   const totalPlays = topTracks.reduce((a, t) => a + (Number(t.plays) || 0), 0);
   const isOwner = user && user.id === profile.id;
   const currentUrl = window.location.href;
-  const currentCover = isLive ? coverImage : currentTrack?.cover_url || coverImage;
+  const djLive = !!profile.is_live;
+  const currentCover = isLive ? (nowPlaying?.cover_url || coverImage) : (currentTrack?.cover_url || coverImage);
 
   const SocialLink = ({ url, icon, name }: { url: string; icon: React.ReactNode; name: string }) => {
     if (!url) return null;

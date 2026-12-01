@@ -694,6 +694,21 @@
     "cta_create": "Créer un compte gratuit",
     "cta_premium": "Découvrir Premium"
   },
+  "manifesto": {
+    "title": "L'écosystème complet du DJ indépendant",
+    "intro": "ELEKTRAQ réunit tout ce dont un artiste indépendant a besoin, au même endroit — sans gatekeeper, sans intermédiaire.",
+    "p1_title": "Le record pool — la découverte",
+    "p1_text": "Dépose tes nouveautés directement. Les DJs du monde entier les découvrent, les testent et les jouent. 100 % légal et tourné vers les plateformes officielles : chaque écoute et chaque download soutiennent réellement ta musique.",
+    "p2_title": "La radio 24/7 — la diffusion",
+    "p2_text": "Chaque artiste a sa propre radio, diffusée en continu. Ton son tourne jour et nuit, et tes auditeurs t'écoutent en direct — partout, à toute heure.",
+    "p3_title": "Le mastering — la finition",
+    "p3_text": "Un outil de mastering intégré pour polir tes tracks et les rendre prêtes pour le club, les DJ sets et les plateformes.",
+    "p4_title": "La TV — l'image",
+    "p4_text": "Une chaîne vidéo pour raconter ton univers : clips, lives, visuels.",
+    "closing": "Une seule règle : rendre la scène aux artistes.",
+    "closing_sub": "Pas de porte à forcer. Pas de réseau à avoir. Juste ton son, et une communauté qui le fait tourner.",
+    "cta": "Rejoins le mouvement"
+  },
   "track": {
     "back": "Retour",
     "official_promo": "Promo officielle — uploadée par l'artiste",

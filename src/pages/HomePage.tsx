@@ -310,6 +310,36 @@ export const HomePage = () => {
           ))}
         </div>
 
+        {/* 2.5 MANIFESTO — Ce que fait ELEKTRAQ */}
+        <section>
+          <div style={{ textAlign: 'center', marginBottom: isMobile ? 24 : 40 }}>
+            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', color: colors.accent, marginBottom: 6 }}>ELEKTRAQ</div>
+            <h2 style={{ fontSize: isMobile ? 22 : 32, fontWeight: 900, color: colors.textMain, margin: 0, letterSpacing: '-0.5px' }}>{t('manifesto.title')}</h2>
+            <p style={{ fontSize: isMobile ? 14 : 16, color: colors.textMuted, margin: '12px auto 0 auto', maxWidth: 560, lineHeight: 1.6 }}>{t('manifesto.intro')}</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', gap: 16 }}>
+            {[
+              { icon: '🎵', title: t('manifesto.p1_title'), text: t('manifesto.p1_text') },
+              { icon: '📻', title: t('manifesto.p2_title'), text: t('manifesto.p2_text') },
+              { icon: '🎚️', title: t('manifesto.p3_title'), text: t('manifesto.p3_text') },
+              { icon: '📺', title: t('manifesto.p4_title'), text: t('manifesto.p4_text') },
+            ].map((p, i) => (
+              <div key={i} style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 24, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+                <div style={{ fontSize: 28, flexShrink: 0, lineHeight: 1 }}>{p.icon}</div>
+                <div>
+                  <h3 style={{ fontSize: 16, fontWeight: 800, color: colors.textMain, margin: '0 0 6px 0' }}>{p.title}</h3>
+                  <p style={{ fontSize: 13, color: colors.textMuted, margin: 0, lineHeight: 1.6 }}>{p.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ textAlign: 'center', marginTop: 24, padding: 28, background: `${colors.accent}0d`, border: `1px solid ${colors.accent}30`, borderRadius: 16 }}>
+            <div style={{ fontSize: 18, fontWeight: 900, color: colors.textMain }}>{t('manifesto.closing')}</div>
+            <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 6 }}>{t('manifesto.closing_sub')}</div>
+            <Link to="/auth" style={{ display: 'inline-block', marginTop: 18, padding: '12px 28px', background: colors.accent, color: '#000', borderRadius: 30, fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>{t('manifesto.cta')}</Link>
+          </div>
+        </section>
+
         {/* 3. TRACK À LA UNE */}
         {featured ? (
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, overflow: 'hidden', height: isMobile ? 'auto' : 320, position: 'relative' }}>

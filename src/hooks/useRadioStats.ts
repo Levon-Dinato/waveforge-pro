@@ -54,6 +54,20 @@ export function useRadioStats(profileId?: string): RadioStats {
     };
   }, [profileId, user?.id]);
 
+  // 🎧 Auditeurs du flux (site + TunedRadios) : poll depuis radio_current_listeners
+  useEffect(() => {
+    if (!profileId) return;
+    const poll = async () => {
+      const { data } = await supabase.from('profiles').select('radio_current_listeners').eq('id', profileId).single();
+      if (data && data.radio_current_listeners) {
+        setListeners(Math.max(1, data.radio_current_listeners));
+      }
+    };
+    poll();
+    const interval = setInterval(poll, 15000);
+    return () => clearInterval(interval);
+  }, [profileId]);
+
   // 👁️ Vues cumulées : 1 vue unique par session (clé persistée), puis lecture du total.
   useEffect(() => {
     if (!profileId) return;

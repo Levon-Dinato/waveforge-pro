@@ -74,6 +74,7 @@ export const SettingsPage: React.FC = () => {
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingBgImage, setUploadingBgImage] = useState(false);
+  const [uploadingVideoSecondary, setUploadingVideoSecondary] = useState(false);
   const [galleryImages, setGalleryImages] = useState<any[]>([]);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -81,7 +82,7 @@ export const SettingsPage: React.FC = () => {
 
   const [form, setForm] = useState({
     username: '', bio: '', hero_tagline: 'Nouveaux remixes disponibles', hero_title: '', hero_description: '',
-    theme_color: '#ffffff', avatar_url: '', background_video_url: '', background_image_url: '',
+    theme_color: '#ffffff', avatar_url: '', background_video_url: '', background_image_url: '', background_video_url_secondary: '',
     font_family: 'Inter',
     instagram_url: '', spotify_url: '', soundcloud_url: '', tiktok_url: '', youtube_url: '',
     beatport_url: '', x_url: '', facebook_url: '',
@@ -133,7 +134,7 @@ export const SettingsPage: React.FC = () => {
           hero_tagline: data.hero_tagline || 'Nouveaux remixes disponibles',
           hero_title: data.hero_title || '', hero_description: data.hero_description || '',
           theme_color: data.theme_color || '#ffffff', avatar_url: data.avatar_url || '',
-          background_video_url: data.background_video_url || '', background_image_url: data.background_image_url || '',
+          background_video_url: data.background_video_url || '', background_image_url: data.background_image_url || '', background_video_url_secondary: data.background_video_url_secondary || '',
           font_family: data.settings?.font_family || 'Inter',
           instagram_url: data.instagram_url || '', spotify_url: data.spotify_url || '',
           soundcloud_url: data.soundcloud_url || '', tiktok_url: data.tiktok_url || '',
@@ -214,6 +215,19 @@ export const SettingsPage: React.FC = () => {
       const { data } = supabase.storage.from('media').getPublicUrl(fileName);
       setForm(prev => ({ ...prev, background_image_url: data.publicUrl }));
     } catch (error: any) { alert("Erreur d'upload : " + error.message); } finally { setUploadingBgImage(false); }
+  };
+
+  const handleVideoSecondaryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]; if (!file || !user) return;
+    if (!file.type.includes('video')) return alert("Sélectionnez une vidéo.");
+    setUploadingVideoSecondary(true);
+    try {
+      const fileName = `${user.id}/background-video-secondary-${Date.now()}.${file.name.split('.').pop()}`;
+      const { error: uploadError } = await supabase.storage.from('media').upload(fileName, file);
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from('media').getPublicUrl(fileName);
+      setForm(prev => ({ ...prev, background_video_url_secondary: data.publicUrl }));
+    } catch (error: any) { alert("Erreur d'upload : " + error.message); } finally { setUploadingVideoSecondary(false); }
   };
 
   const handleShortUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -362,7 +376,7 @@ export const SettingsPage: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault(); if (!user) return; setSaving(true); setMessage('');
     const { error } = await supabase.from('profiles').update({
-      username: form.username, bio: form.bio, hero_tagline: form.hero_tagline, hero_title: form.hero_title, hero_description: form.hero_description, theme_color: form.theme_color, avatar_url: form.avatar_url, background_video_url: form.background_video_url, background_image_url: form.background_image_url, instagram_url: form.instagram_url, spotify_url: form.spotify_url, soundcloud_url: form.soundcloud_url, tiktok_url: form.tiktok_url, youtube_url: form.youtube_url, beatport_url: form.beatport_url, x_url: form.x_url, facebook_url: form.facebook_url, booking_email: form.booking_email, parcours_images: form.parcours_images, settings: { ...settings, font_family: form.font_family }
+      username: form.username, bio: form.bio, hero_tagline: form.hero_tagline, hero_title: form.hero_title, hero_description: form.hero_description, theme_color: form.theme_color, avatar_url: form.avatar_url, background_video_url: form.background_video_url, background_image_url: form.background_image_url, background_video_url_secondary: form.background_video_url_secondary, instagram_url: form.instagram_url, spotify_url: form.spotify_url, soundcloud_url: form.soundcloud_url, tiktok_url: form.tiktok_url, youtube_url: form.youtube_url, beatport_url: form.beatport_url, x_url: form.x_url, facebook_url: form.facebook_url, booking_email: form.booking_email, parcours_images: form.parcours_images, settings: { ...settings, font_family: form.font_family }
     }).eq('id', user.id);
     if (error) setMessage(t('settingsPage.errorPrefix') + error.message); else setMessage(t('settingsPage.profileUpdated'));
     setSaving(false);
@@ -831,6 +845,22 @@ export const SettingsPage: React.FC = () => {
               <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
                 <img src={form.background_image_url} alt="Fond" style={{ width: 80, height: 50, borderRadius: 4, objectFit: 'cover', border: `1px solid ${colors.borderLight}` }} />
                 <span style={{ fontSize: 11, color: form.theme_color }}>Image de fond chargée ✓</span>
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
+            <label style={{ fontSize: 13, color: colors.textLight }}>Vidéo de fond (pages hors accueil)</label>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <input type="url" value={form.background_video_url_secondary} onChange={(e) => setForm({ ...form, background_video_url_secondary: e.target.value })} placeholder="URL de la vidéo (https://...)" style={{ flex: 1, minWidth: 200, padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain }} />
+              <label style={{ background: uploadingVideoSecondary ? colors.borderLight : form.theme_color, color: '#000', padding: '12px 20px', borderRadius: 8, cursor: uploadingVideoSecondary ? 'wait' : 'pointer', fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+                {uploadingVideoSecondary ? 'Upload...' : '📁 Choisir une vidéo'}
+                <input type="file" accept="video/mp4,video/webm" onChange={handleVideoSecondaryUpload} disabled={uploadingVideoSecondary} style={{ display: 'none' }} />
+              </label>
+            </div>
+            {form.background_video_url_secondary && (
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+                <video src={form.background_video_url_secondary} muted style={{ width: 80, height: 50, borderRadius: 4, objectFit: 'cover', border: `1px solid ${colors.borderLight}` }} />
+                <span style={{ fontSize: 11, color: form.theme_color }}>Vidéo (hors accueil) chargée ✓</span>
               </div>
             )}
           </div>

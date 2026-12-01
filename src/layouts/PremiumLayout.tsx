@@ -339,13 +339,13 @@ export const PremiumLayout: React.FC = () => {
         </div>
       )}
 
-      {location.pathname.split('/').filter(Boolean).length !== 2 && (profile.background_image_url || profile.background_video_url) && (
+      {location.pathname.split('/').filter(Boolean).length !== 2 && (profile.background_image_url || profile.background_video_url_secondary || profile.background_video_url) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
           {profile.background_image_url ? (
             <img src={profile.background_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: effectiveOpacity, filter: isDark ? 'grayscale(50%) contrast(1.2) brightness(0.8)' : 'grayscale(40%) contrast(1) brightness(0.9)' }} />
           ) : (
             <video autoPlay muted loop playsInline poster={profile.avatar_url || "/logo.jpg"} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: effectiveOpacity, filter: isDark ? 'grayscale(50%) contrast(1.2) brightness(0.8)' : 'grayscale(40%) contrast(1) brightness(0.9)' }}>
-              <source src={profile.background_video_url || "/background.mp4"} type="video/mp4" />
+              <source src={profile.background_video_url_secondary || profile.background_video_url || "/background.mp4"} type="video/mp4" />
             </video>
           )}
           {!isDark && <div style={{ position: 'absolute', inset: 0, background: 'rgba(245,245,247,0.5)' }} />}

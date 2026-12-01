@@ -58,11 +58,22 @@ export const RadioPlayer: React.FC<RadioPlayerProps> = ({ profile, visualizerCol
   };
 
   if (isLive) {
+    const liveArt = profile?.radio_custom_logo_url || profile?.avatar_url || '';
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
-        <div style={{ width: size, height: size, borderRadius: '50%', background: `linear-gradient(135deg, ${visualizerColor}, ${visualizerColor}80)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 80px ${visualizerColor}90`, animation: 'pulseGlow 3s infinite' }}>
-          <div style={{ fontSize: compact ? 60 : 80 }}>🎙️</div>
-          <div style={{ fontSize: 14, fontWeight: 900, color: iconColor, letterSpacing: '3px', marginTop: 10 }}>LIVE</div>
+        <div style={{ position: 'relative', width: size, height: size, borderRadius: '50%', background: `linear-gradient(135deg, ${visualizerColor}, ${visualizerColor}80)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 80px ${visualizerColor}90`, animation: 'pulseGlow 3s infinite', overflow: 'hidden' }}>
+          {liveArt ? (
+            <img src={liveArt} alt="Logo radio" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ fontSize: compact ? 60 : 80 }}>🎙️</div>
+              <div style={{ fontSize: 14, fontWeight: 900, color: iconColor, letterSpacing: '3px', marginTop: 10 }}>LIVE</div>
+            </div>
+          )}
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)', color: '#fff', fontSize: 12, fontWeight: 900, letterSpacing: '2px', padding: '7px 0', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#ff3b30', boxShadow: '0 0 6px #ff3b30', display: 'inline-block', animation: 'pulse 1.5s infinite' }} />
+            LIVE
+          </div>
         </div>
         <button onClick={togglePlay} style={{ width: 56, height: 56, borderRadius: '50%', background: visualizerColor, color: iconColor, border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: `0 10px 20px ${visualizerColor}60` }}>
           {isPlaying ? <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg> : <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: 3 }}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>}

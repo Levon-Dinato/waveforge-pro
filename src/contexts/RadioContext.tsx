@@ -415,9 +415,10 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   useEffect(() => {
     const currentAudio = activePlayerRef.current === 'A' ? audioARef.current : audioBRef.current;
-    if (!currentAudio || !currentTrack) return;
+    // ✅ En mode LIVE, currentTrack est undefined (tracks = []) : on lit le flux liveUrl.
+    if (!currentAudio) return;
 
-    const desiredSrc = isLive ? liveUrl : currentTrack.audio_url;
+    const desiredSrc = isLive ? liveUrl : (currentTrack?.audio_url || '');
     if (!desiredSrc) return;
 
     if (currentAudio.src !== desiredSrc) {

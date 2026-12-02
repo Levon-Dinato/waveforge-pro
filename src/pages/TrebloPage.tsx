@@ -1,7 +1,5 @@
 // src/pages/TrebloPage.tsx
-// Générateur de musique IA — white-label ELEKTRAQ (inspiré du modèle Treblo).
-// INACTIF pour le grand public : route /musique-ia non liée dans la nav.
-// Layout pleine largeur : création à gauche, visuel « en cours de création » à droite.
+// Générateur de musique IA — white-label ELEKTRAQ. Réservé à l'admin (développement).
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -61,20 +59,22 @@ export const TrebloPage: React.FC = () => {
 
   useEffect(() => { fetchProjects(); }, [fetchProjects]);
 
+  const A = '#94c748';
   const colors = {
-    bg: isDark ? '#0a0a0a' : '#f5f5f7',
-    panelBg: isDark ? '#121212' : '#ffffff',
-    inputBg: isDark ? '#1f1f1f' : '#f3f4f6',
-    border: isDark ? '#333333' : '#e5e7eb',
-    textMain: isDark ? '#ffffff' : '#1a1a1a',
-    textMuted: isDark ? '#a1a1aa' : '#666666',
-    accent: '#94c748',
+    bg: isDark ? '#08080c' : '#f7f8fa',
+    panelBg: isDark ? '#141419' : '#ffffff',
+    inputBg: isDark ? '#1b1b22' : '#f2f3f7',
+    border: isDark ? '#2a2a33' : '#e6e8ef',
+    textMain: isDark ? '#ffffff' : '#14151a',
+    textMuted: isDark ? '#9a9aa6' : '#6b6c76',
+    textSubtle: isDark ? '#6b6c76' : '#9a9aa6',
   };
 
   const inputStyle: React.CSSProperties = {
-    width: '100%', padding: '12px 14px', background: colors.inputBg,
-    border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain,
-    fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'Inter, sans-serif',
+    width: '100%', padding: '14px 16px', background: colors.inputBg,
+    border: `1px solid ${colors.border}`, borderRadius: 12, color: colors.textMain,
+    fontSize: 15, outline: 'none', boxSizing: 'border-box', fontFamily: 'Inter, sans-serif',
+    transition: 'border-color 0.2s, box-shadow 0.2s',
   };
 
   const modes: { id: Mode; label: string; icon: string }[] = [
@@ -194,10 +194,10 @@ export const TrebloPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: '60px 20px', color: colors.textMain, background: colors.bg, minHeight: '100vh', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
-        <div style={{ fontSize: 40, marginBottom: 16 }}>🔒</div>
-        <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px 0' }}>Accès réservé au développement</h1>
-        <p style={{ color: colors.textMuted, fontSize: 14 }}>Cette fonction est en cours de développement et n'est accessible qu'à l'administrateur.</p>
+      <div style={{ maxWidth: 760, margin: '0 auto', padding: '80px 20px', color: colors.textMain, background: colors.bg, minHeight: '100vh', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
+        <div style={{ fontSize: 44, marginBottom: 16 }}>🔒</div>
+        <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px 0', letterSpacing: '-0.5px' }}>Accès réservé au développement</h1>
+        <p style={{ color: colors.textMuted, fontSize: 14 }}>Cette fonction n'est accessible qu'à l'administrateur.</p>
       </div>
     );
   }
@@ -205,161 +205,191 @@ export const TrebloPage: React.FC = () => {
   const modeLabel = mode === 'remix' ? '🔀 Remix' : mode === 'extend' ? '➕ Extrait' : '🎹 Génération';
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '28px 16px' : '40px 24px', color: colors.textMain, background: colors.bg, minHeight: '100vh', fontFamily: 'Inter, sans-serif' }}>
-      {/* EN-TÊTE */}
-      <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <h1 style={{ fontSize: 30, fontWeight: 900, margin: '0 0 6px 0', letterSpacing: '-1px' }}>Commence ton chef-d'œuvre</h1>
-        <p style={{ color: colors.textMuted, fontSize: 14, margin: 0 }}>
-          Décris un morceau, ou upload une piste pour la remixer / l'étendre.
-          <span style={{ fontSize: 10, fontWeight: 900, color: colors.accent, border: `1px solid ${colors.accent}`, padding: '2px 8px', borderRadius: 20, marginLeft: 8 }}>PRIVÉ · BÊTA</span>
-        </p>
-      </div>
+    <div style={{ position: 'relative', minHeight: '100vh', color: colors.textMain, background: colors.bg, fontFamily: 'Inter, sans-serif', overflow: 'hidden' }}>
+      {/* Halo décoratif d'arrière-plan */}
+      <div style={{ position: 'fixed', top: -200, left: '50%', transform: 'translateX(-50%)', width: 700, height: 500, background: `radial-gradient(circle, ${A}22 0%, transparent 60%)`, pointerEvents: 'none', zIndex: 0 }} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) 360px', gap: 24, alignItems: 'start' }}>
-        {/* COLONNE GAUCHE : création + projets */}
-        <div style={{ minWidth: 0 }}>
-          <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 20 }}>
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Description du morceau… ex : « un house piano entraînant, vocal féminin, pour le club »"
-              rows={3}
-              style={{ ...inputStyle, fontSize: 16, resize: 'vertical' }}
-            />
+      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: isMobile ? '28px 16px' : '48px 24px' }}>
+        {/* EN-TÊTE */}
+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 14px', borderRadius: 30, fontSize: 11, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase', color: A, background: `${A}14`, border: `1px solid ${A}40`, marginBottom: 16 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: A, boxShadow: `0 0 10px ${A}`, animation: 'pulseDot 2s infinite' }} />
+            Musique IA · Bêta privée
+          </div>
+          <h1 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 900, margin: '0 0 10px 0', letterSpacing: '-1.5px', lineHeight: 1.05 }}>
+            Commence ton{' '}<span style={{ background: `linear-gradient(120deg, ${A}, #c5e88a)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>chef-d'œuvre</span>
+          </h1>
+          <p style={{ color: colors.textMuted, fontSize: 15, margin: 0, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.6 }}>
+            Décris un morceau, ou upload une piste pour la remixer / l'étendre.
+          </p>
+        </div>
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-              {modes.map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setMode(m.id)}
-                  style={{
-                    padding: '8px 16px', background: mode === m.id ? colors.accent : 'transparent',
-                    color: mode === m.id ? '#000' : colors.textMain, border: `1px solid ${mode === m.id ? colors.accent : colors.border}`,
-                    borderRadius: 20, fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-                  }}
-                >
-                  {m.icon} {m.label}
-                </button>
-              ))}
-              <button onClick={() => setShowOptions((v) => !v)} style={{ padding: '8px 14px', background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 20, color: colors.textMuted, fontWeight: 700, fontSize: 12, cursor: 'pointer', marginLeft: 'auto' }}>
-                {showOptions ? '−' : '+'} Options
-              </button>
-            </div>
-
-            {showOptions && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${colors.border}` }}>
-                {(mode === 'remix' || mode === 'extend') && (
-                  <div>
-                    <label style={{ fontSize: 12, fontWeight: 800, color: colors.textMuted, display: 'block', marginBottom: 6 }}>
-                      {mode === 'remix' ? '🔀 Piste à remixer (MP3/WAV/FLAC, max 40 Mo)' : '➕ Morceau à étendre'}
-                    </label>
-                    <input type="file" accept="audio/*" onChange={handleFileChange} style={{ fontSize: 13, color: colors.textMuted }} />
-                    {uploadingRef && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>⏳ Upload…</div>}
-                    {refUrl && !uploadingRef && <div style={{ fontSize: 12, color: colors.accent, marginTop: 6, fontWeight: 700 }}>✓ Piste prête ({refFile?.name || 'réutilisée'})</div>}
-                  </div>
-                )}
-
-                <input
-                  value={tags}
-                  onChange={(e) => setTags(e.target.value)}
-                  placeholder="Tags séparés par des virgules (ex : house, piano, female vocalist)"
-                  style={{ ...inputStyle, fontSize: 13 }}
-                />
-
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} style={{ width: 16, height: 16, accentColor: colors.accent, cursor: 'pointer' }} />
-                  Instrumental
-                </label>
-
-                {mode === 'generate' && !instrumental && (
-                  <textarea
-                    value={lyrics}
-                    onChange={(e) => setLyrics(e.target.value)}
-                    placeholder={'[Verse]\nTes paroles…\n\n[Chorus]\n…'}
-                    rows={5}
-                    style={{ ...inputStyle, fontSize: 13, resize: 'vertical', fontFamily: 'monospace' }}
-                  />
-                )}
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) 380px', gap: 28, alignItems: 'start' }}>
+          {/* COLONNE GAUCHE */}
+          <div style={{ minWidth: 0 }}>
+            <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 24, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(20,21,26,0.06)' }}>
+              {/* Sélecteur de mode */}
+              <div style={{ display: 'flex', gap: 6, padding: 5, background: colors.inputBg, borderRadius: 14, marginBottom: 18, width: 'fit-content' }}>
+                {modes.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setMode(m.id)}
+                    style={{
+                      padding: '9px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
+                      background: mode === m.id ? A : 'transparent',
+                      color: mode === m.id ? '#0a0a0a' : colors.textMuted,
+                      fontWeight: 800, fontSize: 13, transition: 'all 0.2s',
+                      display: 'flex', alignItems: 'center', gap: 6, boxShadow: mode === m.id ? `0 4px 14px ${A}50` : 'none',
+                    }}
+                  >
+                    {m.icon} {m.label}
+                  </button>
+                ))}
               </div>
-            )}
 
-            <button
-              onClick={handleGenerate}
-              disabled={generating || uploadingRef}
-              style={{ marginTop: 16, width: '100%', padding: '14px 24px', background: colors.accent, color: '#000', border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: (generating || uploadingRef) ? 'default' : 'pointer', opacity: (generating || uploadingRef) ? 0.7 : 1 }}
-            >
-              {generating ? 'Génération en cours…' : mode === 'remix' ? '🔀 Remixer' : mode === 'extend' ? '➕ Étendre' : '🎹 Générer'}
-            </button>
-            {error && <div style={{ fontSize: 13, color: '#ff5c7a', fontWeight: 700, marginTop: 12 }}>⚠️ {error}</div>}
-          </div>
+              {/* Prompt */}
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onFocus={(e) => { e.target.style.borderColor = A; e.target.style.boxShadow = `0 0 0 3px ${A}22`; }}
+                onBlur={(e) => { e.target.style.borderColor = colors.border; e.target.style.boxShadow = 'none'; }}
+                placeholder={mode === 'remix' ? 'Décris la nouvelle version (ex : version house piano, plus lente…)' : mode === 'extend' ? 'Décris la suite (ex : ajoute un solo puis un dernier refrain)' : 'Décris ton morceau… ex : « un house piano entraînant, vocal féminin, pour le club »'}
+                rows={3}
+                style={{ ...inputStyle, fontSize: 16, resize: 'vertical' }}
+              />
 
-          {/* PROJETS */}
-          <div style={{ marginTop: 28 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 900, margin: 0 }}>Tes morceaux vivent ici</h2>
-            <p style={{ fontSize: 12, color: colors.textMuted, margin: '4px 0 16px 0' }}>Reprends, télécharge ou supprime tes créations.</p>
-          </div>
+              {/* Barre d'options */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
+                <button onClick={() => setShowOptions((v) => !v)} style={{ padding: '9px 16px', background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMuted, fontWeight: 700, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s' }}>
+                  {showOptions ? '−' : '+'} Options
+                </button>
+                <div style={{ flex: 1 }} />
+                <button
+                  onClick={handleGenerate}
+                  disabled={generating || uploadingRef}
+                  style={{
+                    padding: '13px 28px', background: `linear-gradient(135deg, ${A}, #7fb92e)`, color: '#0a0a0a',
+                    border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: (generating || uploadingRef) ? 'default' : 'pointer',
+                    opacity: (generating || uploadingRef) ? 0.7 : 1, boxShadow: `0 8px 24px ${A}45`, transition: 'transform 0.15s',
+                  }}
+                  onMouseEnter={(e) => { if (!generating && !uploadingRef) e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+                >
+                  {generating ? 'Génération…' : mode === 'remix' ? '🔀 Remixer' : mode === 'extend' ? '➕ Étendre' : '🎹 Générer'}
+                </button>
+              </div>
 
-          {projects.length === 0 ? (
-            <div style={{ padding: 32, textAlign: 'center', color: colors.textMuted, background: colors.panelBg, borderRadius: 12, border: `1px dashed ${colors.border}`, fontSize: 13 }}>
-              Aucun projet pour le moment. Génère ton premier morceau !
+              {showOptions && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16, paddingTop: 16, borderTop: `1px solid ${colors.border}` }}>
+                  {(mode === 'remix' || mode === 'extend') && (
+                    <div>
+                      <label style={{ fontSize: 12, fontWeight: 800, color: colors.textMuted, display: 'block', marginBottom: 6 }}>
+                        {mode === 'remix' ? '🔀 Piste à remixer (MP3/WAV/FLAC, max 40 Mo)' : '➕ Morceau à étendre'}
+                      </label>
+                      <input type="file" accept="audio/*" onChange={handleFileChange} style={{ fontSize: 13, color: colors.textMuted }} />
+                      {uploadingRef && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>⏳ Upload…</div>}
+                      {refUrl && !uploadingRef && <div style={{ fontSize: 12, color: A, marginTop: 6, fontWeight: 700 }}>✓ Piste prête ({refFile?.name || 'réutilisée'})</div>}
+                    </div>
+                  )}
+
+                  <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags : house, piano, female vocalist…" style={{ ...inputStyle, fontSize: 13 }} />
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', width: 'fit-content' }}>
+                    <input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} style={{ width: 16, height: 16, accentColor: A, cursor: 'pointer' }} />
+                    Instrumental
+                  </label>
+
+                  {mode === 'generate' && !instrumental && (
+                    <textarea value={lyrics} onChange={(e) => setLyrics(e.target.value)} placeholder={'[Verse]\nTes paroles…\n\n[Chorus]\n…'} rows={5} style={{ ...inputStyle, fontSize: 13, resize: 'vertical', fontFamily: 'monospace' }} />
+                  )}
+                </div>
+              )}
+
+              {error && <div style={{ fontSize: 13, color: '#ff5c7a', fontWeight: 700, marginTop: 14 }}>⚠️ {error}</div>}
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {projects.map((p) => (
-                <div key={p.id} style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 12, padding: 14 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</div>
-                      <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
-                        {p.mode === 'remix' ? '🔀 Remix' : p.mode === 'extend' ? '➕ Extrait' : '🎹 Généré'} · {new Date(p.created_at).toLocaleDateString('fr-FR')}
+
+            {/* PROJETS */}
+            <div style={{ marginTop: 32, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
+              <div>
+                <h2 style={{ fontSize: 19, fontWeight: 900, margin: 0, letterSpacing: '-0.4px' }}>Tes morceaux</h2>
+                <p style={{ fontSize: 12, color: colors.textMuted, margin: '4px 0 0 0' }}>Reprends, télécharge ou supprime.</p>
+              </div>
+              {projects.length > 0 && <span style={{ fontSize: 12, fontWeight: 800, color: colors.textSubtle }}>{projects.length} morceau{projects.length > 1 ? 'x' : ''}</span>}
+            </div>
+
+            {projects.length === 0 ? (
+              <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, background: colors.panelBg, borderRadius: 16, border: `1px dashed ${colors.border}`, fontSize: 13 }}>
+                <div style={{ fontSize: 28, marginBottom: 8 }}>🎵</div>
+                Aucun projet pour le moment. Génère ton premier morceau !
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {projects.map((p) => (
+                  <div key={p.id} style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 16, transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                      <div style={{ width: 42, height: 42, borderRadius: 12, background: `linear-gradient(135deg, ${A}30, ${A}10)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
+                        {p.mode === 'remix' ? '🔀' : p.mode === 'extend' ? '➕' : '🎹'}
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</div>
+                        <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{new Date(p.created_at).toLocaleDateString('fr-FR')} · {new Date(p.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <a href={p.audio_url} target="_blank" rel="noreferrer" download title="Télécharger" style={{ fontSize: 13, fontWeight: 700, color: A, textDecoration: 'none', padding: '7px 12px', border: `1px solid ${A}40`, borderRadius: 10 }}>⬇️</a>
+                        <button onClick={() => resumeProject(p)} title="Reprendre" style={{ fontSize: 13, fontWeight: 700, color: colors.textMain, background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, padding: '7px 12px', cursor: 'pointer' }}>↻</button>
+                        <button onClick={() => deleteProject(p.id)} title="Supprimer" style={{ fontSize: 13, fontWeight: 700, color: '#ff5c7a', background: 'transparent', border: `1px solid #ff5c7a40`, borderRadius: 10, padding: '7px 10px', cursor: 'pointer' }}>✕</button>
                       </div>
                     </div>
-                    <a href={p.audio_url} target="_blank" rel="noreferrer" download style={{ fontSize: 12, fontWeight: 700, color: colors.accent, textDecoration: 'none', padding: '6px 12px', border: `1px solid ${colors.accent}`, borderRadius: 8 }}>⬇️</a>
-                    <button onClick={() => resumeProject(p)} style={{ fontSize: 12, fontWeight: 700, color: colors.textMain, background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 8, padding: '6px 12px', cursor: 'pointer' }}>↻ Reprendre</button>
-                    <button onClick={() => deleteProject(p.id)} style={{ fontSize: 12, fontWeight: 700, color: '#ff5c7a', background: 'transparent', border: `1px solid #ff5c7a`, borderRadius: 8, padding: '6px 10px', cursor: 'pointer' }}>✕</button>
+                    <audio controls style={{ width: '100%' }} src={p.audio_url} preload="none" />
                   </div>
-                  <audio controls style={{ width: '100%' }} src={p.audio_url} preload="none" />
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* COLONNE DROITE : visuel en cours de création */}
+          <div style={{ position: 'sticky', top: 24 }}>
+            <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 28, textAlign: 'center', minHeight: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(20,21,26,0.06)' }}>
+              <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 2, color: colors.textSubtle, marginBottom: 24 }}>En cours de création</div>
+
+              {!generating && !audioUrl && (
+                <>
+                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}22, transparent 70%)`, border: `2px dashed ${A}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 56, marginBottom: 20 }}>🎵</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: colors.textMain }}>{modeLabel}</div>
+                  <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 6, maxWidth: 240, lineHeight: 1.5 }}>Ton morceau apparaîtra ici une fois généré.</div>
+                </>
+              )}
+
+              {generating && (
+                <>
+                  <div style={{ position: 'relative', width: 140, height: 140, marginBottom: 20 }}>
+                    <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${A}30`, animation: 'ripple 2s infinite' }} />
+                    <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${A}30`, animation: 'ripple 2s infinite 0.6s' }} />
+                    <div style={{ position: 'absolute', inset: 16, borderRadius: '50%', background: `linear-gradient(135deg, ${A}, ${A}70)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, boxShadow: `0 0 50px ${A}60` }}>🎚️</div>
+                  </div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: colors.textMain }}>Génération en cours…</div>
+                  <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>{status}</div>
+                  <div style={{ fontSize: 11, color: colors.textSubtle, marginTop: 4 }}>Ça arrive dans ~1-2 min</div>
+                </>
+              )}
+
+              {audioUrl && (
+                <>
+                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}30, transparent 70%)`, border: `2px solid ${A}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, marginBottom: 20, boxShadow: `0 0 40px ${A}40` }}>✅</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: A, marginBottom: 16 }}>Morceau prêt</div>
+                  <audio controls autoPlay style={{ width: '100%' }} src={audioUrl} />
+                  <a href={audioUrl} target="_blank" rel="noreferrer" download style={{ display: 'inline-block', marginTop: 16, padding: '12px 24px', background: `linear-gradient(135deg, ${A}, #7fb92e)`, color: '#0a0a0a', borderRadius: 12, fontWeight: 800, fontSize: 13, textDecoration: 'none', boxShadow: `0 8px 24px ${A}45` }}>⬇️ Télécharger</a>
+                </>
+              )}
             </div>
-          )}
-        </div>
-
-        {/* COLONNE DROITE : visuel en cours de création */}
-        <div style={{ position: 'sticky', top: 24 }}>
-          <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 24, textAlign: 'center', minHeight: 320, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 2, color: colors.textMuted, marginBottom: 20 }}>En cours de création</div>
-
-            {!generating && !audioUrl && (
-              <>
-                <div style={{ width: 120, height: 120, borderRadius: '50%', background: `linear-gradient(135deg, ${colors.accent}30, ${colors.accent}10)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 48, marginBottom: 16, border: `2px dashed ${colors.accent}40` }}>🎵</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain }}>{modeLabel}</div>
-                <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6, maxWidth: 240 }}>Ton morceau apparaîtra ici une fois généré.</div>
-              </>
-            )}
-
-            {generating && (
-              <>
-                <div style={{ width: 120, height: 120, borderRadius: '50%', background: `linear-gradient(135deg, ${colors.accent}, ${colors.accent}70)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 48, marginBottom: 16, animation: 'pulseLive 1.5s infinite', boxShadow: `0 0 60px ${colors.accent}60` }}>🎚️</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain }}>Génération en cours…</div>
-                <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>{status}</div>
-                <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>Ça arrive dans ~1-2 min</div>
-              </>
-            )}
-
-            {audioUrl && (
-              <>
-                <div style={{ width: 120, height: 120, borderRadius: '50%', background: `linear-gradient(135deg, ${colors.accent}, ${colors.accent}70)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 48, marginBottom: 16, boxShadow: `0 0 60px ${colors.accent}50` }}>✅</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: colors.accent, marginBottom: 12 }}>Morceau prêt</div>
-                <audio controls autoPlay style={{ width: '100%' }} src={audioUrl} />
-                <a href={audioUrl} target="_blank" rel="noreferrer" download style={{ display: 'inline-block', marginTop: 14, padding: '10px 20px', background: colors.accent, color: '#000', borderRadius: 10, fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>⬇️ Télécharger</a>
-              </>
-            )}
           </div>
         </div>
       </div>
 
-      <style>{`@keyframes pulseLive { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }`}</style>
+      <style>{`
+        @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+        @keyframes ripple { 0% { transform: scale(0.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+      `}</style>
     </div>
   );
 };

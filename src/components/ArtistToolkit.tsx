@@ -24,7 +24,7 @@ const Icons = {
 export const ArtistToolkit: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -90,7 +90,7 @@ export const ArtistToolkit: React.FC = () => {
     setGeneratedLink('');
     if (toolId === 'submit') navigate('/submit');
     else if (toolId === 'mastering') navigate('/mastering');
-    else if (toolId === 'musique-ia') alert('🎵 Musique IA — bientôt disponible (bêta privée).');
+    else if (toolId === 'musique-ia') { if (isAdmin) navigate('/musique-ia'); else alert('🎵 Musique IA — bientôt disponible (bêta privée).'); }
     else if (toolId === 'premium') navigate('/settings');
     else if (toolId === 'stats') navigate(`/premium/${user.user_metadata?.username || user.id}`);
     else if (toolId === 'support') window.location.href = "mailto:djcontrolradiotv1@gmail.com";
@@ -291,8 +291,8 @@ export const ArtistToolkit: React.FC = () => {
             </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.textMain, margin: '0 0 8px 0' }}>{t(tool.titleKey)}</h3>
             <p style={{ fontSize: '0.85rem', color: colors.textMuted, lineHeight: 1.5, margin: 0, flex: 1 }}>{t(tool.descKey)}</p>
-            <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: tool.locked ? '#94c748' : colors.textMuted }}>
-              {tool.locked ? '🔒 Bientôt' : t('toolkit.launch')}
+            <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: (tool.locked && !isAdmin) ? '#94c748' : colors.textMuted }}>
+              {(tool.locked && !isAdmin) ? '🔒 Bientôt' : t('toolkit.launch')}
             </div>
           </div>
         ))}

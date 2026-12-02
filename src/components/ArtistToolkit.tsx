@@ -71,6 +71,7 @@ export const ArtistToolkit: React.FC = () => {
   const TOOLS = [
     { id: 'submit', icon: Icons.music, titleKey: 'toolkit.tools.submit_title', descKey: 'toolkit.tools.submit_desc', color: '#94c748' },
     { id: 'mastering', icon: Icons.sliders, titleKey: 'toolkit.tools.mastering_title', descKey: 'toolkit.tools.mastering_desc', color: '#94c748' },
+    { id: 'musique-ia', icon: Icons.music, titleKey: 'toolkit.tools.musique_ia_title', descKey: 'toolkit.tools.musique_ia_desc', color: '#94c748', beta: true, locked: true },
     { id: 'smartlink', icon: Icons.link, titleKey: 'toolkit.tools.smartlink_title', descKey: 'toolkit.tools.smartlink_desc', color: '#94c748' },
     { id: 'promo', icon: Icons.image, titleKey: 'toolkit.tools.promo_title', descKey: 'toolkit.tools.promo_desc', color: '#94c748' },
     { id: 'pitch', icon: Icons.music, titleKey: 'toolkit.tools.pitch_title', descKey: 'toolkit.tools.pitch_desc', color: '#94c748' },
@@ -89,6 +90,7 @@ export const ArtistToolkit: React.FC = () => {
     setGeneratedLink('');
     if (toolId === 'submit') navigate('/submit');
     else if (toolId === 'mastering') navigate('/mastering');
+    else if (toolId === 'musique-ia') alert('🎵 Musique IA — bientôt disponible (bêta privée).');
     else if (toolId === 'premium') navigate('/settings');
     else if (toolId === 'stats') navigate(`/premium/${user.user_metadata?.username || user.id}`);
     else if (toolId === 'support') window.location.href = "mailto:djcontrolradiotv1@gmail.com";
@@ -281,13 +283,16 @@ export const ArtistToolkit: React.FC = () => {
               e.currentTarget.style.boxShadow = 'none';
             }}
           >
+            {tool.beta && (
+              <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 9, fontWeight: 900, letterSpacing: 1, color: '#94c748', border: `1px solid #94c748`, padding: '2px 8px', borderRadius: 20, textTransform: 'uppercase' }}>Bêta</span>
+            )}
             <div style={{ width: 48, height: 48, borderRadius: 10, background: 'rgba(148,199,72,0.12)', color: '#94c748', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16, border: `1px solid ${colors.border}` }}>
               {tool.icon}
             </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: colors.textMain, margin: '0 0 8px 0' }}>{t(tool.titleKey)}</h3>
             <p style={{ fontSize: '0.85rem', color: colors.textMuted, lineHeight: 1.5, margin: 0, flex: 1 }}>{t(tool.descKey)}</p>
-            <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: colors.textMuted }}>
-              {t('toolkit.launch')}
+            <div style={{ marginTop: 20, fontSize: '0.8rem', fontWeight: 600, color: tool.locked ? '#94c748' : colors.textMuted }}>
+              {tool.locked ? '🔒 Bientôt' : t('toolkit.launch')}
             </div>
           </div>
         ))}

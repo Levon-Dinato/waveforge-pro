@@ -176,31 +176,30 @@ export const PremiumLayout: React.FC = () => {
         if (error) { setProfile(null); setLoading(false); return; }
 
         setProfile(p);
-        const { data: t } = await supabase.from('tracks').select('*').eq('user_id', p.id).neq('is_jingle', true).or('is_private.is.null,is_private.eq.false').order('created_at', { ascending: false });
-        if (t) {
-          const formatted = t.map(x => ({ ...x, peaks: typeof x.peaks === 'string' ? JSON.parse(x.peaks) : x.peaks || [] }));
-          setTracks(formatted);
-          formatted.forEach(track => { if (track.audio_url && !track.duration) { const a = new Audio(track.audio_url); a.onloadedmetadata = () => setTracks(prev => prev.map(x => x.id === track.id ? { ...x, duration: a.duration } : x)); } });
-        }
 
         const today = new Date().toISOString().split('T')[0];
-        const { data: e } = await supabase.from('events').select('*').eq('created_by', p.id).gte('event_date', today).order('event_date');
-        if (e) setEvents(e);
-
-        const { data: g } = await supabase.from('profile_gallery').select('*').eq('user_id', p.id);
-        if (g) setGallery(g);
-
         const nowIso = new Date().toISOString();
-        const { data: liveSlots } = await supabase.from('events').select('*').eq('created_by', p.id).eq('location', 'LIVE').lte('event_date', nowIso).gte('city', nowIso).order('event_date', { ascending: true }).limit(1);
-        if (liveSlots && liveSlots.length > 0) setUpcomingLive(liveSlots[0]);
 
-        const { data: s } = await supabase.from('artist_shorts').select('*').eq('user_id', p.id).order('created_at', { ascending: false });
-        if (s) setShorts(s);
+        const [t, e, g, liveSlots, s, f1, f2] = await Promise.all([
+          supabase.from('tracks').select('*').eq('user_id', p.id).neq('is_jingle', true).or('is_private.is.null,is_private.eq.false').order('created_at', { ascending: false }),
+          supabase.from('events').select('*').eq('created_by', p.id).gte('event_date', today).order('event_date'),
+          supabase.from('profile_gallery').select('*').eq('user_id', p.id),
+          supabase.from('events').select('*').eq('created_by', p.id).eq('location', 'LIVE').lte('event_date', nowIso).gte('city', nowIso).order('event_date', { ascending: true }).limit(1),
+          supabase.from('artist_shorts').select('*').eq('user_id', p.id).order('created_at', { ascending: false }),
+          supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', p.id),
+          supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', p.id),
+        ]);
 
-        const { count: f1 } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', p.id);
-        setFollowersCount(f1 || 0);
-        const { count: f2 } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', p.id);
-        setFollowingCount(f2 || 0);
+        if (t.data) {
+          const formatted = t.data.map((x: any) => ({ ...x, peaks: typeof x.peaks === 'string' ? JSON.parse(x.peaks) : x.peaks || [] }));
+          setTracks(formatted);
+        }
+        if (e.data) setEvents(e.data);
+        if (g.data) setGallery(g.data);
+        if (liveSlots.data && liveSlots.data.length > 0) setUpcomingLive(liveSlots.data[0]);
+        if (s.data) setShorts(s.data);
+        setFollowersCount(f1.count || 0);
+        setFollowingCount(f2.count || 0);
 
         if (user && user.id !== p.id) {
           const { data: f } = await supabase.from('follows').select('id').eq('follower_id', user.id).eq('following_id', p.id).maybeSingle();

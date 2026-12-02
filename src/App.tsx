@@ -14,6 +14,7 @@ import { PrivateRoute } from './components/PrivateRoute';
 import { PageTransition } from './components/PageTransition';
 import { PremiumGuard } from './components/PremiumGuard';
 import { PlayerPage } from './pages/PlayerPage';
+import { TrebloPage } from './pages/TrebloPage';
 
 // ✅ NOUVELLE ARCHITECTURE RADIO
 import { RadioLayout } from './layouts/RadioLayout';
@@ -142,6 +143,7 @@ function AnimatedRoutes() {
           <Route path="tv-manager" element={<PageTransition><PremiumGuard><TvManagerPage /></PremiumGuard></PageTransition>} />
           <Route path="settings" element={<PageTransition><PremiumGuard><SettingsPage /></PremiumGuard></PageTransition>} />
           <Route path="ia-videos" element={<PageTransition><PremiumGuard><ElektraqVideosPage /></PremiumGuard></PageTransition>} />
+          <Route path="treblo" element={<PageTransition><TrebloPage /></PageTransition>} />
 
           {/* ✅ Outils audio (Tone.js chargé en lazy uniquement ici) */}
           <Route element={<PremiumAudioLayout />}>

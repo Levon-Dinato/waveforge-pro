@@ -19,6 +19,18 @@ interface Project {
   created_at: string;
 }
 
+// Icônes SVG minimalistes (trait fin)
+const Ic = {
+  music: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>,
+  shuffle: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" /><polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" /></svg>,
+  plus: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>,
+  download: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>,
+  refresh: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>,
+  trash: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>,
+  check: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>,
+  wave: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>,
+};
+
 export const TrebloPage: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -77,10 +89,10 @@ export const TrebloPage: React.FC = () => {
     transition: 'border-color 0.2s, box-shadow 0.2s',
   };
 
-  const modes: { id: Mode; label: string; icon: string }[] = [
-    { id: 'generate', label: 'Générer', icon: '🎹' },
-    { id: 'remix', label: 'Remixer', icon: '🔀' },
-    { id: 'extend', label: 'Étendre', icon: '➕' },
+  const modes: { id: Mode; label: string; icon: (s?: number) => React.ReactNode }[] = [
+    { id: 'generate', label: 'Générer', icon: Ic.music },
+    { id: 'remix', label: 'Remixer', icon: Ic.shuffle },
+    { id: 'extend', label: 'Étendre', icon: Ic.plus },
   ];
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -202,15 +214,13 @@ export const TrebloPage: React.FC = () => {
     );
   }
 
-  const modeLabel = mode === 'remix' ? '🔀 Remix' : mode === 'extend' ? '➕ Extrait' : '🎹 Génération';
+  const modeLabel = mode === 'remix' ? 'Remix' : mode === 'extend' ? 'Extrait' : 'Génération';
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh', color: colors.textMain, background: colors.bg, fontFamily: 'Inter, sans-serif', overflow: 'hidden' }}>
-      {/* Halo décoratif d'arrière-plan */}
       <div style={{ position: 'fixed', top: -200, left: '50%', transform: 'translateX(-50%)', width: 700, height: 500, background: `radial-gradient(circle, ${A}22 0%, transparent 60%)`, pointerEvents: 'none', zIndex: 0 }} />
 
       <div style={{ position: 'relative', zIndex: 1, maxWidth: 1180, margin: '0 auto', padding: isMobile ? '28px 16px' : '48px 24px' }}>
-        {/* EN-TÊTE */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 14px', borderRadius: 30, fontSize: 11, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase', color: A, background: `${A}14`, border: `1px solid ${A}40`, marginBottom: 16 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: A, boxShadow: `0 0 10px ${A}`, animation: 'pulseDot 2s infinite' }} />
@@ -228,7 +238,6 @@ export const TrebloPage: React.FC = () => {
           {/* COLONNE GAUCHE */}
           <div style={{ minWidth: 0 }}>
             <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 24, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(20,21,26,0.06)' }}>
-              {/* Sélecteur de mode */}
               <div style={{ display: 'flex', gap: 6, padding: 5, background: colors.inputBg, borderRadius: 14, marginBottom: 18, width: 'fit-content' }}>
                 {modes.map((m) => (
                   <button
@@ -239,15 +248,14 @@ export const TrebloPage: React.FC = () => {
                       background: mode === m.id ? A : 'transparent',
                       color: mode === m.id ? '#0a0a0a' : colors.textMuted,
                       fontWeight: 800, fontSize: 13, transition: 'all 0.2s',
-                      display: 'flex', alignItems: 'center', gap: 6, boxShadow: mode === m.id ? `0 4px 14px ${A}50` : 'none',
+                      display: 'flex', alignItems: 'center', gap: 7, boxShadow: mode === m.id ? `0 4px 14px ${A}50` : 'none',
                     }}
                   >
-                    {m.icon} {m.label}
+                    {m.icon(15)} {m.label}
                   </button>
                 ))}
               </div>
 
-              {/* Prompt */}
               <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
@@ -258,7 +266,6 @@ export const TrebloPage: React.FC = () => {
                 style={{ ...inputStyle, fontSize: 16, resize: 'vertical' }}
               />
 
-              {/* Barre d'options */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
                 <button onClick={() => setShowOptions((v) => !v)} style={{ padding: '9px 16px', background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMuted, fontWeight: 700, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s' }}>
                   {showOptions ? '−' : '+'} Options
@@ -271,11 +278,12 @@ export const TrebloPage: React.FC = () => {
                     padding: '13px 28px', background: `linear-gradient(135deg, ${A}, #7fb92e)`, color: '#0a0a0a',
                     border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: (generating || uploadingRef) ? 'default' : 'pointer',
                     opacity: (generating || uploadingRef) ? 0.7 : 1, boxShadow: `0 8px 24px ${A}45`, transition: 'transform 0.15s',
+                    display: 'flex', alignItems: 'center', gap: 8,
                   }}
                   onMouseEnter={(e) => { if (!generating && !uploadingRef) e.currentTarget.style.transform = 'translateY(-1px)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
                 >
-                  {generating ? 'Génération…' : mode === 'remix' ? '🔀 Remixer' : mode === 'extend' ? '➕ Étendre' : '🎹 Générer'}
+                  {generating ? 'Génération…' : mode === 'remix' ? <> {Ic.shuffle(16)} Remixer</> : mode === 'extend' ? <> {Ic.plus(16)} Étendre</> : <> {Ic.music(16)} Générer</>}
                 </button>
               </div>
 
@@ -284,10 +292,10 @@ export const TrebloPage: React.FC = () => {
                   {(mode === 'remix' || mode === 'extend') && (
                     <div>
                       <label style={{ fontSize: 12, fontWeight: 800, color: colors.textMuted, display: 'block', marginBottom: 6 }}>
-                        {mode === 'remix' ? '🔀 Piste à remixer (MP3/WAV/FLAC, max 40 Mo)' : '➕ Morceau à étendre'}
+                        {mode === 'remix' ? 'Piste à remixer (MP3/WAV/FLAC, max 40 Mo)' : 'Morceau à étendre'}
                       </label>
                       <input type="file" accept="audio/*" onChange={handleFileChange} style={{ fontSize: 13, color: colors.textMuted }} />
-                      {uploadingRef && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>⏳ Upload…</div>}
+                      {uploadingRef && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>Upload…</div>}
                       {refUrl && !uploadingRef && <div style={{ fontSize: 12, color: A, marginTop: 6, fontWeight: 700 }}>✓ Piste prête ({refFile?.name || 'réutilisée'})</div>}
                     </div>
                   )}
@@ -318,8 +326,8 @@ export const TrebloPage: React.FC = () => {
             </div>
 
             {projects.length === 0 ? (
-              <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, background: colors.panelBg, borderRadius: 16, border: `1px dashed ${colors.border}`, fontSize: 13 }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>🎵</div>
+              <div style={{ padding: 40, textAlign: 'center', color: colors.textMuted, background: colors.panelBg, borderRadius: 16, border: `1px dashed ${colors.border}`, fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <span style={{ color: colors.textSubtle }}>{Ic.music(26)}</span>
                 Aucun projet pour le moment. Génère ton premier morceau !
               </div>
             ) : (
@@ -327,17 +335,17 @@ export const TrebloPage: React.FC = () => {
                 {projects.map((p) => (
                   <div key={p.id} style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 16, padding: 16, transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                      <div style={{ width: 42, height: 42, borderRadius: 12, background: `linear-gradient(135deg, ${A}30, ${A}10)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
-                        {p.mode === 'remix' ? '🔀' : p.mode === 'extend' ? '➕' : '🎹'}
+                      <div style={{ width: 42, height: 42, borderRadius: 12, background: `linear-gradient(135deg, ${A}30, ${A}10)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: A }}>
+                        {p.mode === 'remix' ? Ic.shuffle(18) : p.mode === 'extend' ? Ic.plus(18) : Ic.music(18)}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 800, color: colors.textMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</div>
                         <div style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{new Date(p.created_at).toLocaleDateString('fr-FR')} · {new Date(p.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <a href={p.audio_url} target="_blank" rel="noreferrer" download title="Télécharger" style={{ fontSize: 13, fontWeight: 700, color: A, textDecoration: 'none', padding: '7px 12px', border: `1px solid ${A}40`, borderRadius: 10 }}>⬇️</a>
-                        <button onClick={() => resumeProject(p)} title="Reprendre" style={{ fontSize: 13, fontWeight: 700, color: colors.textMain, background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, padding: '7px 12px', cursor: 'pointer' }}>↻</button>
-                        <button onClick={() => deleteProject(p.id)} title="Supprimer" style={{ fontSize: 13, fontWeight: 700, color: '#ff5c7a', background: 'transparent', border: `1px solid #ff5c7a40`, borderRadius: 10, padding: '7px 10px', cursor: 'pointer' }}>✕</button>
+                        <a href={p.audio_url} target="_blank" rel="noreferrer" download title="Télécharger" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, color: A, border: `1px solid ${A}40`, borderRadius: 10 }}>{Ic.download(15)}</a>
+                        <button onClick={() => resumeProject(p)} title="Reprendre" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, color: colors.textMain, background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, cursor: 'pointer' }}>{Ic.refresh(15)}</button>
+                        <button onClick={() => deleteProject(p.id)} title="Supprimer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, color: '#ff5c7a', background: 'transparent', border: `1px solid #ff5c7a40`, borderRadius: 10, cursor: 'pointer' }}>{Ic.trash(15)}</button>
                       </div>
                     </div>
                     <audio controls style={{ width: '100%' }} src={p.audio_url} preload="none" />
@@ -347,14 +355,14 @@ export const TrebloPage: React.FC = () => {
             )}
           </div>
 
-          {/* COLONNE DROITE : visuel en cours de création */}
+          {/* COLONNE DROITE */}
           <div style={{ position: 'sticky', top: 24 }}>
             <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 20, padding: 28, textAlign: 'center', minHeight: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(20,21,26,0.06)' }}>
               <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 2, color: colors.textSubtle, marginBottom: 24 }}>En cours de création</div>
 
               {!generating && !audioUrl && (
                 <>
-                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}22, transparent 70%)`, border: `2px dashed ${A}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 56, marginBottom: 20 }}>🎵</div>
+                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}22, transparent 70%)`, border: `2px dashed ${A}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: A, marginBottom: 20 }}>{Ic.music(48)}</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: colors.textMain }}>{modeLabel}</div>
                   <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 6, maxWidth: 240, lineHeight: 1.5 }}>Ton morceau apparaîtra ici une fois généré.</div>
                 </>
@@ -365,7 +373,7 @@ export const TrebloPage: React.FC = () => {
                   <div style={{ position: 'relative', width: 140, height: 140, marginBottom: 20 }}>
                     <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${A}30`, animation: 'ripple 2s infinite' }} />
                     <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${A}30`, animation: 'ripple 2s infinite 0.6s' }} />
-                    <div style={{ position: 'absolute', inset: 16, borderRadius: '50%', background: `linear-gradient(135deg, ${A}, ${A}70)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, boxShadow: `0 0 50px ${A}60` }}>🎚️</div>
+                    <div style={{ position: 'absolute', inset: 16, borderRadius: '50%', background: `linear-gradient(135deg, ${A}, ${A}70)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0a0a0a', boxShadow: `0 0 50px ${A}60` }}>{Ic.wave(40)}</div>
                   </div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: colors.textMain }}>Génération en cours…</div>
                   <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 6 }}>{status}</div>
@@ -375,10 +383,10 @@ export const TrebloPage: React.FC = () => {
 
               {audioUrl && (
                 <>
-                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}30, transparent 70%)`, border: `2px solid ${A}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44, marginBottom: 20, boxShadow: `0 0 40px ${A}40` }}>✅</div>
+                  <div style={{ width: 140, height: 140, borderRadius: '50%', background: `radial-gradient(circle, ${A}30, transparent 70%)`, border: `2px solid ${A}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: A, marginBottom: 20, boxShadow: `0 0 40px ${A}40` }}>{Ic.check(48)}</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: A, marginBottom: 16 }}>Morceau prêt</div>
                   <audio controls autoPlay style={{ width: '100%' }} src={audioUrl} />
-                  <a href={audioUrl} target="_blank" rel="noreferrer" download style={{ display: 'inline-block', marginTop: 16, padding: '12px 24px', background: `linear-gradient(135deg, ${A}, #7fb92e)`, color: '#0a0a0a', borderRadius: 12, fontWeight: 800, fontSize: 13, textDecoration: 'none', boxShadow: `0 8px 24px ${A}45` }}>⬇️ Télécharger</a>
+                  <a href={audioUrl} target="_blank" rel="noreferrer" download style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 16, padding: '12px 24px', background: `linear-gradient(135deg, ${A}, #7fb92e)`, color: '#0a0a0a', borderRadius: 12, fontWeight: 800, fontSize: 13, textDecoration: 'none', boxShadow: `0 8px 24px ${A}45` }}>{Ic.download(15)} Télécharger</a>
                 </>
               )}
             </div>

@@ -141,7 +141,7 @@ function AnimatedRoutes() {
           <Route path="tools" element={<PageTransition><PremiumGuard><ToolsPage /></PremiumGuard></PageTransition>} />
           <Route path="radio-manager" element={<PageTransition><PremiumGuard><RadioManagerPage /></PremiumGuard></PageTransition>} />
           <Route path="tv-manager" element={<PageTransition><PremiumGuard><TvManagerPage /></PremiumGuard></PageTransition>} />
-          <Route path="settings" element={<PageTransition><PremiumGuard><SettingsPage /></PremiumGuard></PageTransition>} />
+          <Route path="settings" element={<PageTransition><SettingsPage /></PageTransition>} />
           <Route path="ia-videos" element={<PageTransition><PremiumGuard><ElektraqVideosPage /></PremiumGuard></PageTransition>} />
           <Route path="musique-ia" element={<PageTransition><TrebloPage /></PageTransition>} />
 

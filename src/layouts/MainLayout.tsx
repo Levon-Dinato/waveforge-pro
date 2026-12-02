@@ -351,7 +351,7 @@ export const MainLayout: React.FC = () => {
         </nav>
       </header>
 
-      <main style={{ flex: 1, width: '100%', maxWidth: 1600, margin: '0 auto', padding: `${isAdmin ? 144 : 116}px 24px ${showGlobalPlayer ? 80 : 0}px` }}>
+      <main style={{ flex: 1, width: '100%', maxWidth: 1600, margin: '0 auto', padding: `${user ? 144 : 116}px 24px ${showGlobalPlayer ? 80 : 0}px` }}>
         <Outlet />
       </main>
 

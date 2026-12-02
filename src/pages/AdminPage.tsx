@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { PitchAdmin } from '../components/PitchAdmin';
 import { PremiumStats } from '../components/PremiumStats';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const Icons = {
   users: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>,
@@ -30,6 +31,7 @@ export const AdminPage: React.FC = () => {
   const { isAdmin, user } = useAuth();
   const isDark = theme === 'dark';
   const { t } = useTranslation();
+  const isMobile = useIsMobile(768);
 
   const [activeTab, setActiveTab] = useState<Tab>('stats');
   const [users, setUsers] = useState<any[]>([]);
@@ -136,6 +138,16 @@ export const AdminPage: React.FC = () => {
   const premiumCount = users.filter(u => u.is_premium).length;
   const revenueEstimation = premiumCount * 99;
   const pendingDjs = users.filter(u => u.dj_verification_status === 'pending');
+
+  if (isMobile) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center', color: colors.textMain, minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: colors.bg }}>
+        <div style={{ fontSize: 44, marginBottom: 12 }}>💻</div>
+        <h1 style={{ fontSize: 20, fontWeight: 900, margin: '0 0 8px 0' }}>Panel admin disponible sur PC uniquement</h1>
+        <p style={{ color: colors.textMuted, fontSize: 14, maxWidth: 280 }}>Trop d'informations pour un écran mobile. Ouvre-le sur un ordinateur.</p>
+      </div>
+    );
+  }
 
   if (!isAdmin) {
     return (

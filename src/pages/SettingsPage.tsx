@@ -862,6 +862,7 @@ export const SettingsPage: React.FC = () => {
               <label style={{ fontSize: 13, color: colors.textLight }}>Pseudo (URL)</label>
               <input type="text" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} style={{ padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain }} />
             </div>
+            {isPremium && (
             <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <label style={{ fontSize: 13, color: colors.textLight }}>Couleur du site</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -869,7 +870,9 @@ export const SettingsPage: React.FC = () => {
                 <input type="text" value={form.theme_color} onChange={(e) => setForm({ ...form, theme_color: e.target.value })} style={{ flex: 1, padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain }} />
               </div>
             </div>
+            )}
           </div>
+          {isPremium && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
             <label style={{ fontSize: 13, color: colors.textLight }}>{t('settings.typography')}</label>
             <select value={form.font_family} onChange={(e) => setForm({ ...form, font_family: e.target.value })} style={{ padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain, fontFamily: form.font_family }}>
@@ -883,6 +886,7 @@ export const SettingsPage: React.FC = () => {
               <option value="Space Grotesk, sans-serif">Space Grotesk (Techno)</option>
             </select>
           </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
             <label style={{ fontSize: 13, color: colors.textLight }}>Image de profil (Avatar)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -890,6 +894,7 @@ export const SettingsPage: React.FC = () => {
               <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploadingImage} style={{ flex: 1, padding: 10, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain }} />
             </div>
           </div>
+          {isPremium && (<>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
             <label style={{ fontSize: 13, color: colors.textLight }}>{t('settings.bg_video')}</label>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -949,8 +954,10 @@ export const SettingsPage: React.FC = () => {
             <label style={{ fontSize: 13, color: colors.textLight }}>Intensité vidéo : {Math.round((settings.video_opacity ?? 0.6) * 100)}%</label>
             <input type="range" min="0" max="1" step="0.05" value={settings.video_opacity ?? 0.6} onChange={(e) => setSettings({ ...settings, video_opacity: parseFloat(e.target.value) })} style={{ width: '100%', accentColor: form.theme_color, cursor: 'pointer' }} />
           </div>
+          </>)}
         </div>
 
+        {isPremium && (
         <div style={{ background: colors.panelBg, padding: 24, borderRadius: 12, border: `1px solid ${colors.border}` }}>
           <h2 style={{ fontSize: 18, marginBottom: 20, color: colors.textMain, display: 'flex', alignItems: 'center', gap: 8 }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="#1DB954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.24 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
@@ -963,13 +970,16 @@ export const SettingsPage: React.FC = () => {
             <span style={{ fontSize: 11, color: colors.textMuted, marginTop: 8, display: 'block' }}>Exemple : https://open.spotify.com/artist/4zRPcTUuUYL9VLqBxDoE5S</span>
           </div>
         </div>
+        )}
 
+        {isPremium && (
         <div style={{ background: colors.panelBg, padding: 24, borderRadius: 12, border: `1px solid ${colors.border}` }}>
           <h2 style={{ fontSize: 18, marginBottom: 20, color: colors.textMain }}>{t('settings.banner')}</h2>
           <input type="text" value={form.hero_tagline} onChange={(e) => setForm({ ...form, hero_tagline: e.target.value })} placeholder="Badge" style={{ padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain, width: '100%', marginBottom: 20 }} />
           <input type="text" value={form.hero_title} onChange={(e) => setForm({ ...form, hero_title: e.target.value })} placeholder="Titre" style={{ padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain, width: '100%', marginBottom: 20 }} />
           <textarea value={form.hero_description} onChange={(e) => setForm({ ...form, hero_description: e.target.value })} rows={3} placeholder="Description" style={{ padding: 12, background: colors.inputBg, border: `1px solid ${colors.borderLight}`, borderRadius: 8, color: colors.textMain, width: '100%' }} />
         </div>
+        )}
 
         <div style={{ background: colors.panelBg, padding: 24, borderRadius: 12, border: `1px solid ${colors.border}` }}>
           <h2 style={{ fontSize: 18, marginBottom: 20, color: colors.textMain }}>Biographie</h2>

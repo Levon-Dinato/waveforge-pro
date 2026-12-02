@@ -56,7 +56,7 @@ export const AdminPage: React.FC = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const { data: usersData } = await supabase.from('profiles').select('*').order('username');
+        const { data: usersData } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
         if (usersData) setUsers(usersData);
 
         const { data: tracksData } = await supabase.from('tracks').select('*').order('created_at', { ascending: false });

@@ -92,7 +92,7 @@ export const TrebloPage: React.FC = () => {
         <span style={{ fontSize: 10, fontWeight: 900, color: colors.accent, border: `1px solid ${colors.accent}`, padding: '3px 10px', borderRadius: 20 }}>PRIVÉ · BÊTA</span>
       </div>
       <p style={{ color: colors.textMuted, fontSize: 14, margin: '0 0 24px 0', lineHeight: 1.5 }}>
-        Génère un morceau via Treblo (Melodia v3). Fonction inactive pour le grand public — accessible en direct uniquement.
+        Décris ton morceau, choisis un style, et l'IA ELEKTRAQ le génère en quelques secondes. Fonction privée — accessible en direct uniquement.
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

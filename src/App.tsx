@@ -143,7 +143,7 @@ function AnimatedRoutes() {
           <Route path="tv-manager" element={<PageTransition><PremiumGuard><TvManagerPage /></PremiumGuard></PageTransition>} />
           <Route path="settings" element={<PageTransition><PremiumGuard><SettingsPage /></PremiumGuard></PageTransition>} />
           <Route path="ia-videos" element={<PageTransition><PremiumGuard><ElektraqVideosPage /></PremiumGuard></PageTransition>} />
-          <Route path="treblo" element={<PageTransition><TrebloPage /></PageTransition>} />
+          <Route path="musique-ia" element={<PageTransition><TrebloPage /></PageTransition>} />
 
           {/* ✅ Outils audio (Tone.js chargé en lazy uniquement ici) */}
           <Route element={<PremiumAudioLayout />}>

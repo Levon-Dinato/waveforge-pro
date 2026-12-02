@@ -441,7 +441,7 @@ export const SettingsPage: React.FC = () => {
 
   if (loading) return <div style={{ padding: 40, color: colors.textMain, textAlign: 'center', background: colors.bg, minHeight: '100vh' }}>Chargement...</div>;
 
-  if (!isPremium) {
+  if (false) { // ✅ paywall désactivé : les non-Premium accèdent aux réglages de base
     return (
       <div style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px', color: colors.textMain, fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, background: colors.bg, minHeight: '100vh' }}>
         {/* 🎧 DJ Vérifié — accessible sans Premium */}
@@ -493,7 +493,7 @@ export const SettingsPage: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
         <div>
           <h1 style={{ fontSize: 32, fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            Espace Artiste <span style={{ fontSize: 12, background: form.theme_color, color: '#000', padding: '4px 8px', borderRadius: 4 }}>PREMIUM</span>
+            Espace Artiste <span style={{ fontSize: 12, background: form.theme_color, color: '#000', padding: '4px 8px', borderRadius: 4 }}>{isPremium ? 'PREMIUM' : 'GRATUIT'}</span>
           </h1>
           <p style={{ color: colors.textMuted, marginTop: 10, margin: '10px 0 0 0' }}>{t('settingsPage.subtitle')}</p>
         </div>
@@ -507,6 +507,30 @@ export const SettingsPage: React.FC = () => {
         </div>
       </div>
 
+      {!isPremium && (
+        <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, marginBottom: 24 }}>
+          <h2 style={{ fontSize: 18, fontWeight: 900, color: colors.textMain, margin: '0 0 6px 0' }}>🎧 DJ Vérifié</h2>
+          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 14px 0' }}>Déclare ton club ou ta sonorisation pour accéder aux téléchargements.</p>
+          {djVerif.status === 'none' || djVerif.status === 'rejected' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <input value={djVerif.club_name} onChange={(e) => setDjVerif(prev => ({ ...prev, club_name: e.target.value }))} placeholder="Nom du club / structure" style={{ padding: '11px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <input value={djVerif.sound_system} onChange={(e) => setDjVerif(prev => ({ ...prev, sound_system: e.target.value }))} placeholder="Sonorisation (ex : 2x CDJ-3000…)" style={{ padding: '11px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <input value={djVerif.city} onChange={(e) => setDjVerif(prev => ({ ...prev, city: e.target.value }))} placeholder="Ville" style={{ padding: '11px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
+              <button onClick={submitDjVerification} disabled={djSubmitting} style={{ padding: '11px 20px', background: '#94c748', color: '#000', border: 'none', borderRadius: 10, fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>{djSubmitting ? 'Envoi…' : 'Demander la vérification'}</button>
+              {djMessage && <div style={{ fontSize: 12, color: colors.textMuted }}>{djMessage}</div>}
+            </div>
+          ) : djVerif.status === 'pending' ? (
+            <div style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700 }}>⏳ Demande en cours de vérification…</div>
+          ) : (
+            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700 }}>✓ Profil vérifié — accès aux téléchargements.</div>
+          )}
+          <div style={{ marginTop: 16, padding: 14, background: `${form.theme_color}10`, border: `1px solid ${form.theme_color}30`, borderRadius: 10 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain }}>✨ Passe Premium pour débloquer ta radio, le mastering et plus.</div>
+          </div>
+        </div>
+      )}
+
+      {isPremium && (<>
       {/* ✅ PANEL DE CONTRÔLE — accès rapides : radio / page DJ / outils */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 24 }}>
         <Link to="/radio-manager" style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, textDecoration: 'none', color: colors.textMain, transition: 'transform 0.2s, border-color 0.2s' }} onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = '#94c748'; }} onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = colors.border; }}>
@@ -827,6 +851,8 @@ export const SettingsPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      </>)}
 
       <form id="parametres" onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 24, scrollMarginTop: 80 }}>
         <div style={{ background: colors.panelBg, padding: 24, borderRadius: 12, border: `1px solid ${colors.border}` }}>

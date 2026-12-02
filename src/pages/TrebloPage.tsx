@@ -24,7 +24,7 @@ interface Project {
 export const TrebloPage: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const isMobile = useIsMobile(900);
 
   const [mode, setMode] = useState<Mode>('generate');
@@ -192,12 +192,12 @@ export const TrebloPage: React.FC = () => {
     }
   };
 
-  if (!user) {
+  if (!isAdmin) {
     return (
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '60px 20px', color: colors.textMain, background: colors.bg, minHeight: '100vh', fontFamily: 'Inter, sans-serif', textAlign: 'center' }}>
-        <div style={{ fontSize: 40, marginBottom: 16 }}>🎵</div>
-        <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px 0' }}>Connecte-toi pour créer</h1>
-        <p style={{ color: colors.textMuted, fontSize: 14 }}>Tes créations et projets sont liés à ton compte.</p>
+        <div style={{ fontSize: 40, marginBottom: 16 }}>🔒</div>
+        <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px 0' }}>Accès réservé au développement</h1>
+        <p style={{ color: colors.textMuted, fontSize: 14 }}>Cette fonction est en cours de développement et n'est accessible qu'à l'administrateur.</p>
       </div>
     );
   }

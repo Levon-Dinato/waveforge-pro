@@ -1,21 +1,30 @@
 // src/pages/TrebloPage.tsx
-// Générateur de musique IA (Treblo Melodia v3).
+// Générateur de musique IA (Melodia v3) — white-label ELEKTRAQ.
 // INACTIF pour le grand public : la route existe mais n'est pas liée dans la nav.
+// Modes : générer (prompt), remixer (cover à partir d'un fichier), étendre (suite d'un morceau).
 import React, { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import { supabase, AUDIO_BUCKET } from '../lib/supabase';
 import { trebloGenerate, trebloStatus } from '../lib/treblo';
+
+type Mode = 'generate' | 'remix' | 'extend';
 
 export const TrebloPage: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { user } = useAuth();
 
+  const [mode, setMode] = useState<Mode>('generate');
   const [prompt, setPrompt] = useState('');
   const [lyrics, setLyrics] = useState('');
   const [tags, setTags] = useState('');
   const [instrumental, setInstrumental] = useState(false);
   const [showLyrics, setShowLyrics] = useState(false);
+
+  const [refFile, setRefFile] = useState<File | null>(null);
+  const [refUrl, setRefUrl] = useState('');
+  const [uploadingRef, setUploadingRef] = useState(false);
 
   const [generating, setGenerating] = useState(false);
   const [status, setStatus] = useState('');
@@ -42,18 +51,63 @@ export const TrebloPage: React.FC = () => {
     fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'Inter, sans-serif',
   };
 
+  const modes: { id: Mode; label: string; icon: string }[] = [
+    { id: 'generate', label: 'Générer', icon: '🎹' },
+    { id: 'remix', label: 'Remixer', icon: '🔀' },
+    { id: 'extend', label: 'Étendre', icon: '➕' },
+  ];
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setRefFile(file);
+    setRefUrl('');
+    setError('');
+    setUploadingRef(true);
+    try {
+      const ext = file.name.split('.').pop() || 'mp3';
+      const fileName = `${user?.id || 'anon'}/ia-ref-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from(AUDIO_BUCKET).upload(fileName, file);
+      if (upErr) throw upErr;
+      const { data: urlData } = supabase.storage.from(AUDIO_BUCKET).getPublicUrl(fileName);
+      setRefUrl(urlData.publicUrl);
+    } catch (err: any) {
+      setError('Upload échoué : ' + (err.message || err));
+    } finally {
+      setUploadingRef(false);
+    }
+  };
+
   const handleGenerate = async () => {
-    if (!prompt.trim() && !lyrics.trim()) { setError('Renseigne un prompt ou des paroles.'); return; }
     setError('');
     setAudioUrl('');
-    setGenerating(true);
-    setStatus('Démarrage…');
-    try {
-      const body: any = { prompt: prompt.trim() };
+
+    if (mode === 'generate' && !prompt.trim() && !lyrics.trim()) { setError('Renseigne un prompt ou des paroles.'); return; }
+    if ((mode === 'remix' || mode === 'extend') && !refUrl) { setError("Upload d'abord une piste à remixer/étendre."); return; }
+
+    const body: any = {};
+    if (mode === 'generate') {
+      body.mode = 'generate';
+      body.prompt = prompt.trim();
       if (!instrumental && lyrics.trim()) body.lyrics = lyrics.trim();
       if (tags.trim()) body.tags = tags.split(',').map((t) => t.trim()).filter(Boolean);
       if (instrumental) body.instrumental = true;
+    } else if (mode === 'remix') {
+      body.mode = 'reference';
+      body.reference_mode = 'cover';
+      body.audio_url = refUrl;
+      body.prompt = prompt.trim();
+      if (tags.trim()) body.tags = tags.split(',').map((t) => t.trim()).filter(Boolean);
+      if (instrumental) body.instrumental = true;
+    } else {
+      body.mode = 'extend';
+      body.audio_url = refUrl;
+      body.prompt = prompt.trim();
+    }
 
+    setGenerating(true);
+    setStatus('Démarrage…');
+    try {
       const data = await trebloGenerate(body);
       const taskId = data.task_id || data.task_ids?.[0];
       if (!taskId) throw new Error('Pas de task_id reçu');
@@ -91,15 +145,44 @@ export const TrebloPage: React.FC = () => {
         <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0, letterSpacing: '-0.5px' }}>🎵 Musique IA</h1>
         <span style={{ fontSize: 10, fontWeight: 900, color: colors.accent, border: `1px solid ${colors.accent}`, padding: '3px 10px', borderRadius: 20 }}>PRIVÉ · BÊTA</span>
       </div>
-      <p style={{ color: colors.textMuted, fontSize: 14, margin: '0 0 24px 0', lineHeight: 1.5 }}>
-        Décris ton morceau, choisis un style, et l'IA ELEKTRAQ le génère en quelques secondes. Fonction privée — accessible en direct uniquement.
+      <p style={{ color: colors.textMuted, fontSize: 14, margin: '0 0 20px 0', lineHeight: 1.5 }}>
+        Décris ton morceau, ou upload une piste pour la remixer / l'étendre. L'IA ELEKTRAQ génère en quelques secondes.
       </p>
 
+      {/* Sélecteur de mode */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+        {modes.map((m) => (
+          <button
+            key={m.id}
+            onClick={() => setMode(m.id)}
+            style={{
+              padding: '10px 18px', background: mode === m.id ? colors.accent : colors.panelBg,
+              color: mode === m.id ? '#000' : colors.textMain, border: `1px solid ${mode === m.id ? colors.accent : colors.border}`,
+              borderRadius: 10, fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+            }}
+          >
+            {m.icon} {m.label}
+          </button>
+        ))}
+      </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* Upload de la piste de référence (remix / extend) */}
+        {(mode === 'remix' || mode === 'extend') && (
+          <div style={{ background: colors.panelBg, border: `1px dashed ${colors.border}`, borderRadius: 12, padding: 16 }}>
+            <label style={{ fontSize: 13, fontWeight: 800, color: colors.textMain, display: 'block', marginBottom: 8 }}>
+              {mode === 'remix' ? '🔀 Piste à remixer (MP3/WAV/FLAC, max 40 Mo)' : '➕ Morceau à étendre'}
+            </label>
+            <input type="file" accept="audio/*" onChange={handleFileChange} style={{ fontSize: 13, color: colors.textMuted }} />
+            {uploadingRef && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 8 }}>⏳ Upload…</div>}
+            {refUrl && !uploadingRef && <div style={{ fontSize: 12, color: colors.accent, marginTop: 8, fontWeight: 700 }}>✓ Piste prête ({refFile?.name})</div>}
+          </div>
+        )}
+
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Décris ton morceau : « un house piano entraînant, vocal féminin, pour le club »"
+          placeholder={mode === 'remix' ? 'Décris la nouvelle version (ex : version house piano, plus lente…)' : mode === 'extend' ? 'Décris la suite (ex : ajoute un solo de guitare puis un dernier refrain)' : 'Décris ton morceau : « un house piano entraînant, vocal féminin, pour le club »'}
           rows={3}
           style={{ ...inputStyle, resize: 'vertical' }}
         />
@@ -115,12 +198,14 @@ export const TrebloPage: React.FC = () => {
             <input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} style={{ width: 16, height: 16, accentColor: colors.accent, cursor: 'pointer' }} />
             Instrumental
           </label>
-          <button onClick={() => setShowLyrics((v) => !v)} style={{ padding: '10px 14px', background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
-            {showLyrics ? 'Masquer paroles' : 'Mes paroles'}
-          </button>
+          {mode === 'generate' && (
+            <button onClick={() => setShowLyrics((v) => !v)} style={{ padding: '10px 14px', background: 'transparent', border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+              {showLyrics ? 'Masquer paroles' : 'Mes paroles'}
+            </button>
+          )}
         </div>
 
-        {showLyrics && !instrumental && (
+        {showLyrics && mode === 'generate' && !instrumental && (
           <textarea
             value={lyrics}
             onChange={(e) => setLyrics(e.target.value)}
@@ -132,10 +217,10 @@ export const TrebloPage: React.FC = () => {
 
         <button
           onClick={handleGenerate}
-          disabled={generating}
-          style={{ padding: '14px 24px', background: colors.accent, color: '#000', border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: generating ? 'default' : 'pointer', opacity: generating ? 0.7 : 1 }}
+          disabled={generating || uploadingRef}
+          style={{ padding: '14px 24px', background: colors.accent, color: '#000', border: 'none', borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: (generating || uploadingRef) ? 'default' : 'pointer', opacity: (generating || uploadingRef) ? 0.7 : 1 }}
         >
-          {generating ? 'Génération en cours…' : '🎹 Générer'}
+          {generating ? 'Génération en cours…' : mode === 'remix' ? '🔀 Remixer' : mode === 'extend' ? '➕ Étendre' : '🎹 Générer'}
         </button>
 
         {status && !audioUrl && (

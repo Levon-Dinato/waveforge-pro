@@ -16,13 +16,18 @@ export default async function handler(req, res) {
   };
 
   // POST → démarre une génération (renvoie task_id / task_ids)
+  // `mode` route vers : generate (défaut) | reference (cover/voice/style) | extend
   if (req.method === 'POST') {
     try {
       const body = req.body || {};
-      const r = await fetch(`${TREBLO_API}/generations/v3`, {
+      const { mode = 'generate', ...params } = body;
+      let endpoint = `${TREBLO_API}/generations/v3`;
+      if (mode === 'reference') endpoint = `${TREBLO_API}/generations/v3/reference`;
+      else if (mode === 'extend') endpoint = `${TREBLO_API}/generations/v3/extend`;
+      const r = await fetch(endpoint, {
         method: 'POST',
         headers,
-        body: JSON.stringify(body),
+        body: JSON.stringify(params),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {

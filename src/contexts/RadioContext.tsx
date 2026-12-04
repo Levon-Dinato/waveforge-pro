@@ -299,7 +299,7 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [isPlaying, saveStateToLocalStorage]);
 
   const transitionToTrack = useCallback((nextIndex: number) => {
-    if (isLive || tracks.length === 0) return;
+    if (isLive || liveUrl || tracks.length === 0) return;
     if (isCrossfadingRef.current) return;
     const nextTrack = tracks[nextIndex];
     if (!nextTrack) return;
@@ -355,26 +355,26 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setCurrentIndex(nextIndex);
       saveStateToLocalStorage({ currentIndex: nextIndex, progress: 0 });
     }, durationMs + 150);
-  }, [crossfadeEnabled, crossfadeDuration, isLive, isPlaying, tracks, currentTrack?.is_jingle, saveStateToLocalStorage]);
+  }, [crossfadeEnabled, crossfadeDuration, isLive, liveUrl, isPlaying, tracks, currentTrack?.is_jingle, saveStateToLocalStorage]);
 
   const playNext = useCallback(() => {
-    if (isLive || tracks.length === 0) return;
+    if (isLive || liveUrl || tracks.length === 0) return;
     transitionToTrack((currentIndex + 1) % tracks.length);
-  }, [isLive, tracks.length, currentIndex, transitionToTrack]);
+  }, [isLive, liveUrl, tracks.length, currentIndex, transitionToTrack]);
 
   const playPrev = useCallback(() => {
-    if (isLive || tracks.length === 0) return;
+    if (isLive || liveUrl || tracks.length === 0) return;
     transitionToTrack((currentIndex - 1 + tracks.length) % tracks.length);
-  }, [isLive, tracks.length, currentIndex, transitionToTrack]);
+  }, [isLive, liveUrl, tracks.length, currentIndex, transitionToTrack]);
 
   const seek = useCallback((time: number) => {
     const currentAudio = activePlayerRef.current === 'A' ? audioARef.current : audioBRef.current;
-    if (currentAudio && !isLive) {
+    if (currentAudio && !isLive && !liveUrl) {
       currentAudio.currentTime = time;
       setProgress(time);
       saveStateToLocalStorage({ progress: time });
     }
-  }, [isLive, saveStateToLocalStorage]);
+  }, [isLive, liveUrl, saveStateToLocalStorage]);
 
   const stopRadio = useCallback(() => {
     isActiveRef.current = false;
@@ -418,7 +418,7 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // ✅ En mode LIVE, currentTrack est undefined (tracks = []) : on lit le flux liveUrl.
     if (!currentAudio) return;
 
-    const desiredSrc = isLive ? liveUrl : (currentTrack?.audio_url || '');
+    const desiredSrc = (isLive || liveUrl) ? liveUrl : (currentTrack?.audio_url || '');
     if (!desiredSrc) return;
 
     if (currentAudio.src !== desiredSrc) {
@@ -496,7 +496,7 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }}>
       {children}
       {/* ✅ AJOUT DE LA CLÉ POUR FORCER LE CHANGEMENT D'ÉTAT AUDIO */}
-      <audio key={`audio-A-${currentTrack?.id || 'empty'}`} ref={audioARef} preload="auto" playsInline onTimeUpdate={handleTimeUpdate} onEnded={isLive ? undefined : playNext} crossOrigin="anonymous" />
+      <audio key={`audio-A-${currentTrack?.id || 'empty'}`} ref={audioARef} preload="auto" playsInline onTimeUpdate={handleTimeUpdate} onEnded={(isLive || liveUrl) ? undefined : playNext} crossOrigin="anonymous" />
       <audio key={`audio-B-${currentTrack?.id || 'empty'}`} ref={audioBRef} preload="auto" playsInline onTimeUpdate={() => { if (activePlayerRef.current === 'B') { setProgress(audioBRef.current?.currentTime || 0); setDuration(audioBRef.current?.duration || 0); } }} onEnded={() => { if (activePlayerRef.current === 'B') playNext(); }} crossOrigin="anonymous" />
     </RadioContext.Provider>
   );

@@ -247,7 +247,7 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const startRadio = useCallback((newTracks: any[], live: boolean, url: string, startIndex: number = 0, startTime?: number, force: boolean = false) => {
     // ✅ En mode forcé (chargement initial), on repositionne toujours sur le point calculé
     // par l'epoch pour une radio réellement synchronisée, même si l'état persisté dit "active".
-    if (!force && isActiveRef.current && tracks.length > 0) return;
+    if (!force && isActiveRef.current) return;
 
     isActiveRef.current = true;
     stopMainPlayer();
@@ -271,7 +271,7 @@ export const RadioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }));
     }, 500);
 
-  }, [stopMainPlayer, tracks.length]);
+  }, [stopMainPlayer]);
 
   const unlockAudio = useCallback(() => {
     setNeedsGesture(false);

@@ -67,7 +67,7 @@ export const RadioLayout: React.FC = () => {
   const [recentTracks, setRecentTracks] = useState<any[]>([]);
   const [activeSchedule, setActiveSchedule] = useState<string | null>(null);
 
-  const { listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
+  const { listeners, currentTitle, views, radioLikes, totalPlays: totalPlaysGlobal, isRadioLiked, toggleRadioLike } = useRadioStats(profile?.id);
 
   // ⏱️ Titre en cours : titre RÉEL du flux (currentTitle) prioritaire, sinon repli déterministe.
   useEffect(() => {
@@ -506,7 +506,7 @@ export const RadioLayout: React.FC = () => {
 
   const coverImage = customLogo || profile.avatar_url || '';
   const totalLikes = topTracks.reduce((a, t) => a + (t.likes_count || 0), 0);
-  const totalPlays = topTracks.reduce((a, t) => a + (Number(t.plays) || 0), 0);
+  const totalPlays = totalPlaysGlobal > 0 ? totalPlaysGlobal : topTracks.reduce((a, t) => a + (Number(t.plays) || 0), 0);
   const isOwner = user && user.id === profile.id;
   const currentUrl = window.location.href;
   const djLive = !!profile.is_live;

@@ -11,6 +11,7 @@ export interface RadioStats {
   currentTitle: string;
   views: number;
   radioLikes: number;
+  totalPlays: number;
   isRadioLiked: boolean;
   toggleRadioLike: () => void;
 }
@@ -23,6 +24,7 @@ export function useRadioStats(profileId?: string): RadioStats {
   const [currentTitle, setCurrentTitle] = useState('');
   const [views, setViews] = useState(0);
   const [radioLikes, setRadioLikes] = useState(0);
+  const [totalPlays, setTotalPlays] = useState(0);
   const [isRadioLiked, setIsRadioLiked] = useState(false);
 
   // Clé de présence stable par session (évite de recréer une identité à chaque rendu)
@@ -60,10 +62,11 @@ export function useRadioStats(profileId?: string): RadioStats {
   useEffect(() => {
     if (!profileId) return;
     const poll = async () => {
-      const { data } = await supabase.from('profiles').select('radio_current_listeners, radio_current_title').eq('id', profileId).single();
+      const { data } = await supabase.from('profiles').select('radio_current_listeners, radio_current_title, radio_total_plays').eq('id', profileId).single();
       if (data) {
         if (data.radio_current_listeners) setListeners(Math.max(1, data.radio_current_listeners));
         if (data.radio_current_title) setCurrentTitle(data.radio_current_title);
+        if (typeof data.radio_total_plays === 'number') setTotalPlays(data.radio_total_plays);
       }
     };
     poll();
@@ -151,5 +154,5 @@ export function useRadioStats(profileId?: string): RadioStats {
     })();
   }, [profileId, user, isRadioLiked]);
 
-  return { listeners, currentTitle, views, radioLikes, isRadioLiked, toggleRadioLike };
+  return { listeners, currentTitle, views, radioLikes, totalPlays, isRadioLiked, toggleRadioLike };
 }

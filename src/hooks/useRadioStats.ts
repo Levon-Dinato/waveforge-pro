@@ -70,7 +70,7 @@ export function useRadioStats(profileId?: string): RadioStats {
       }
     };
     poll();
-    const interval = setInterval(poll, 15000);
+    const interval = setInterval(poll, 5000);
     return () => clearInterval(interval);
   }, [profileId]);
 

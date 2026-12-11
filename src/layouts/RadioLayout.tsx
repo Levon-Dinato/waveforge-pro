@@ -62,6 +62,7 @@ export const RadioLayout: React.FC = () => {
   const [radioTracks, setRadioTracks] = useState<any[]>([]);
   const [nowPlaying, setNowPlaying] = useState<any>(null);
   const [topTracks, setTopTracks] = useState<any[]>([]);
+  const [allTracksLikes, setAllTracksLikes] = useState(0);
   const [latestReleases, setLatestReleases] = useState<any[]>([]);
   const [schedules, setSchedules] = useState<any[]>([]);
   const [recentTracks, setRecentTracks] = useState<any[]>([]);
@@ -353,6 +354,9 @@ export const RadioLayout: React.FC = () => {
           setTopTracks([...musicTracks].sort((a: any, b: any) => (b.likes_count || 0) - (a.likes_count || 0)));
           setLatestReleases([...musicTracks].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
 
+          const { data: allLikesData } = await supabase.from('tracks').select('likes_count').eq('user_id', profileData.id).eq('is_jingle', false);
+          if (allLikesData) setAllTracksLikes(allLikesData.reduce((a: any, t: any) => a + (Number(t.likes_count) || 0), 0));
+
           if (!isRadioStartedRef.current) {
             isRadioStartedRef.current = true;
             // ✅ Le flux Icecast (live_url) est la source unique : le site lit le flux
@@ -505,7 +509,7 @@ export const RadioLayout: React.FC = () => {
   // ✅ Radio et live accessibles à tous (paywall Premium retiré temporairement).
 
   const coverImage = customLogo || profile.avatar_url || '';
-  const totalLikes = topTracks.reduce((a, t) => a + (t.likes_count || 0), 0);
+  const totalLikes = allTracksLikes > 0 ? allTracksLikes : topTracks.reduce((a, t) => a + (t.likes_count || 0), 0);
   const totalPlays = totalPlaysGlobal > 0 ? totalPlaysGlobal : topTracks.reduce((a, t) => a + (Number(t.plays) || 0), 0);
   const isOwner = user && user.id === profile.id;
   const currentUrl = window.location.href;

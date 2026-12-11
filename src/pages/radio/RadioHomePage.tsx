@@ -154,7 +154,7 @@ export const RadioHomePage: React.FC = () => {
             </div>
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, borderTop: `1px solid ${colors.border}`, paddingTop: 28, maxWidth: 460 }}>
-              {[{ n: listeners, l: t('radio.listeners') }, { n: totalPlays, l: t('radio.plays') }, { n: radioLikes, l: t('radio.likes') }].map((s, i) => (
+              {[{ n: listeners, l: t('radio.listeners') }, { n: totalPlays, l: t('radio.plays') }, { n: totalLikes + radioLikes, l: t('radio.likes') }].map((s, i) => (
                 <div key={i}>
                   <div style={{ fontSize: 28, fontWeight: 900, color: titleColorStart }}>{s.n}</div>
                   <div style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700, marginTop: 4 }}>{s.l}</div>

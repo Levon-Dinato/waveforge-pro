@@ -418,7 +418,8 @@ export const RadioLayout: React.FC = () => {
   const handleOpenPlayer = () => {
     const url = `/player/${username}`;
     // ✅ On ouvre TOUJOURS le popup (même sur mobile, où window.open ouvre un nouvel onglet).
-    window.open(url, 'RadioPlayer', 'width=420,height=700,scrollbars=no,resizable=yes,status=no,location=no,toolbar=no,menubar=no');
+    const win = window.open(url, 'RadioPlayer', 'width=420,height=700,scrollbars=no,resizable=yes,status=no,location=no,toolbar=no,menubar=no');
+    if (!win) window.open(url, '_blank', 'noopener');
   };
 
   const handlePlayRadio = () => {

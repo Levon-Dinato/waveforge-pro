@@ -26,7 +26,7 @@ export const Snowfall: React.FC = () => {
         position: 'fixed',
         inset: 0,
         pointerEvents: 'none',
-        zIndex: 9999,
+        zIndex: 100,
         overflow: 'hidden',
       }}
     >

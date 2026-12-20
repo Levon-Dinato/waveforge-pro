@@ -15,7 +15,6 @@ import { PageTransition } from './components/PageTransition';
 import { PremiumGuard } from './components/PremiumGuard';
 import { PlayerPage } from './pages/PlayerPage';
 import { TrebloPage } from './pages/TrebloPage';
-import { Snowfall } from './components/Snowfall';
 
 // ✅ NOUVELLE ARCHITECTURE RADIO
 import { RadioLayout } from './layouts/RadioLayout';
@@ -171,8 +170,6 @@ export default function App() {
                 <WindowsProvider>
                   
                   {/* ✅ J'AI SUPPRIMÉ <CustomCursor /> ET <AmbientBackground /> ICI */}
-
-                  <Snowfall />
 
                   <Suspense fallback={<PageLoader />}>
                     <AnimatedRoutes />

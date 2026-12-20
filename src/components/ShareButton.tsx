@@ -120,7 +120,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
 
     if (shareUrl) {
-      window.open(shareUrl, '_blank', 'width=600,height=500,noopener,noreferrer');
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
       setMenuOpen(false);
     }
   };

@@ -445,7 +445,7 @@ export const TrackPage: React.FC = () => {
       case 'telegram': target = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`; break;
     }
     if (target) {
-      window.open(target, '_blank', 'width=600,height=500,noopener,noreferrer');
+      window.open(target, '_blank', 'noopener,noreferrer');
       setShareOpen(false);
     }
   };

@@ -120,7 +120,14 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
 
     if (shareUrl) {
-      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      // ✅ Lien réel cliqué programmatiquement : jamais bloqué par les anti-popup
+      const a = document.createElement('a');
+      a.href = shareUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       setMenuOpen(false);
     }
   };

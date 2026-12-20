@@ -445,7 +445,14 @@ export const TrackPage: React.FC = () => {
       case 'telegram': target = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`; break;
     }
     if (target) {
-      window.open(target, '_blank', 'noopener,noreferrer');
+      // ✅ Lien réel cliqué programmatiquement : jamais bloqué par les anti-popup (contrairement à window.open)
+      const a = document.createElement('a');
+      a.href = target;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       setShareOpen(false);
     }
   };

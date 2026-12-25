@@ -769,9 +769,9 @@ export const RadioLayout: React.FC = () => {
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: djLive ? '#fff' : (isDark ? '#ffffff' : '#111111'), animation: 'pulseLive 1s infinite' }} />
                 <span style={{ fontSize: 10, fontWeight: 900, color: djLive ? '#fff' : colors.textMain, letterSpacing: '0.5px' }}>{djLive ? 'ON AIR' : activeSchedule ? `PROG: ${activeSchedule}` : 'RADIO AUTO'}</span>
               </div>
-              <a href={`/player/${username}`} target="_blank" rel="noopener" className="rp-btn-3d" style={{ background: visualizerColor, color: iconColor, border: 'none', padding: '10px 22px', borderRadius: 12, fontSize: 12, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+              <button onClick={handleOpenPlayer} className="rp-btn-3d" style={{ background: visualizerColor, color: iconColor, border: 'none', padding: '10px 22px', borderRadius: 12, fontSize: 12, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> ÉCOUTER
-              </a>
+              </button>
             </div>
           </div>
           
@@ -857,7 +857,7 @@ export const RadioLayout: React.FC = () => {
               <button onClick={handleTogglePlay} style={{ width: 44, height: 44, borderRadius: '50%', background: visualizerColor, color: iconColor, border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: `0 4px 15px ${visualizerColor}60` }}>
                 {isPlaying ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: 3 }}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>}
               </button>
-              <a href={`/player/${username}`} target="_blank" rel="noopener" style={{ background: colors.chipBgStrong, color: colors.textMain, border: `1px solid ${colors.border}`, padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 800, cursor: 'pointer', display: isMobile ? 'none' : 'flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>Player ↗</a>
+              <button onClick={handleOpenPlayer} style={{ background: colors.chipBgStrong, color: colors.textMain, border: `1px solid ${colors.border}`, padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 800, cursor: 'pointer', display: isMobile ? 'none' : 'flex', alignItems: 'center', gap: 6 }}>Player ↗</button>
             </div>
           </div>
         </div>

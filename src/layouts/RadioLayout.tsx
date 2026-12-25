@@ -416,9 +416,9 @@ export const RadioLayout: React.FC = () => {
   };
 
   const handleOpenPlayer = () => {
-    const url = `/player/${username}`;
+    const url = `${window.location.origin}/player/${username}`;
     // ✅ On tente d'abord la petite fenêtre (popup).
-    const win = window.open(url, 'RadioPlayer', 'width=420,height=700,scrollbars=no,resizable=yes,status=no,location=no,toolbar=no,menubar=no');
+    const win = window.open(url, 'RadioPlayer', 'width=420,height=700,resizable=yes,scrollbars=yes');
     if (!win) {
       // ✅ Repli anti-blocage : vrai clic d'ancre, jamais bloqué (ouvre un onglet).
       const a = document.createElement('a');

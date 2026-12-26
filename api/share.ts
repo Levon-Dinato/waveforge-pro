@@ -7,6 +7,13 @@ export default async function handler(req: any, res: any) {
   const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2dXNyeGt1ZmFqdWd2a2JwY2lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5MzU1MDUsImV4cCI6MjEwNzUxMTUwNX0.iwjZ-9Lm8vRazk6KR7zi0BLmZ1RYRUP9dIwfyiW83_U';
   const baseUrl = 'https://dropzone-dj.vercel.app'; // ✅ Domaine réel déployé
   const normalizeUrl = (url: string) => (url && !url.startsWith('http') ? `${baseUrl}${url}` : url);
+  // ✅ Optimise l'image pour Facebook/OG : génère une version 1200x1200 (~250 Ko) au lieu de l'originale 3000x3000 (~3,5 Mo)
+  //    qui était trop lourde et déclarée en 1200x630 (mauvais ratio), ce qui cassait l'aperçu du partage.
+  const optimizeOgImage = (url: string): string => {
+    if (!url || !url.includes('/storage/v1/object/public/')) return url;
+    const clean = url.split('?')[0];
+    return clean.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + '?width=1200&height=1200&resize=cover';
+  };
 
   // ==========================================
   // 1️⃣ CAS : PAGE PREMIUM (Artiste)
@@ -31,6 +38,7 @@ export default async function handler(req: any, res: any) {
         title = `${data[0].username || premiumUsername} — Artiste ELEKTRAQ`;
         description = data[0].hero_description || `Découvre l'univers de ${data[0].username || premiumUsername} sur elektraq.dj`;
         coverUrl = normalizeUrl(data[0].avatar_url) || coverUrl;
+        coverUrl = optimizeOgImage(coverUrl);
       }
     } catch (e) {
       console.error('Supabase fetch error (Premium):', e);
@@ -141,6 +149,7 @@ export default async function handler(req: any, res: any) {
       title = data[0].title || title;
       artist = data[0].artist || artist;
       coverUrl = normalizeUrl(data[0].cover_url) || coverUrl;
+      coverUrl = optimizeOgImage(coverUrl);
       audioUrl = data[0].audio_url || '';
     }
   } catch (e) {
@@ -162,7 +171,8 @@ export default async function handler(req: any, res: any) {
     <meta property="og:description" content="Écoute ${safeTitle} par ${safeArtist} sur ELEKTRAQ 🎵" />
     <meta property="og:image" content="${coverUrl}" />
     <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:url" content="${baseUrl}/track/${trackId}" />
     ${audioUrl ? `<meta property="og:audio" content="${audioUrl}" />` : ''}
     <meta name="twitter:card" content="summary_large_image" />

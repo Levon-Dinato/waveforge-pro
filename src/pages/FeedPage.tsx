@@ -28,7 +28,7 @@ const Icons = {
 };
 
 interface DbEvent { id: string; title: string; event_date: string; location: string | null; city: string | null; url: string | null; image_url: string | null; created_at?: string; }
-interface Track { id: string; title: string; artist: string; genre: string; bpm: number; song_key: string | null; audio_url: string; cover_url: string | null; user_id: string; created_at: string; duration: number; peaks: number[]; likes_count?: number; plays?: number; downloads?: number; embed_code?: string; purchase_url?: string | null; }
+interface Track { id: string; title: string; artist: string; genre: string; bpm: number; song_key: string | null; audio_url: string; preview_url?: string | null; cover_url: string | null; user_id: string; created_at: string; duration: number; peaks: number[]; likes_count?: number; plays?: number; downloads?: number; embed_code?: string; purchase_url?: string | null; }
 interface Comment { id: string; user_id: string; content: string; created_at: string; profiles?: { username: string; avatar_url: string | null } }
 interface FollowedArtist { id: string; username: string; avatar_url: string | null; }
 
@@ -394,11 +394,6 @@ export const FeedPage: React.FC = () => {
 
   const handlePlayClick = async (e: React.MouseEvent, track: Track) => {
     e.stopPropagation();
-    if (!user) {
-      alert('🔒 Inscrivez-vous gratuitement pour écouter les morceaux en entier.');
-      navigate('/auth');
-      return;
-    }
 
     // ✅ Promo embed : extrait joué dans une fenêtre (comme la page Promos)
     if (!track.audio_url) {

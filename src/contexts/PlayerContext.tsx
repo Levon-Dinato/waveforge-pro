@@ -41,7 +41,7 @@ interface PlayerContextValue {
 const PlayerContext = createContext<PlayerContextValue | undefined>(undefined);
 
 export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { profile } = useAuth();
+  const { user } = useAuth();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentTrack, setCurrentTrack] = useState<PlayerTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -113,7 +113,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // ✅ Compteur d'écoutes : chaque lecture compte, partout sur le site
     supabase.rpc('increment_play_count', { track_id_param: track.id }).then(() => {}).catch(() => {});
 
-    const url = (track.preview_url && !profile?.is_premium) ? track.preview_url : track.audio_url;
+    const url = (track.preview_url && !user) ? track.preview_url : track.audio_url;
     const audio = new Audio(url);
     audio.volume = volumeRef.current;
     audioRef.current = audio;
@@ -128,6 +128,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
     audio.addEventListener('timeupdate', () => {
       setCurrentTime(audio.currentTime);
+      // ✅ Aperçu : si non connecté et pas de fichier 30s dédié, on coupe à 30 secondes
+      if (!user && !track.preview_url && audio.currentTime >= 30) {
+        audio.pause();
+        setIsPlaying(false);
+      }
     });
     audio.addEventListener('ended', () => {
       const q = queueRef.current;

@@ -87,16 +87,11 @@ export const DiscoverPage: React.FC = () => {
   }, []);
 
   const handlePlay = (track: any) => {
-    if (!user) {
-      alert(t('discover.login_required'));
-      navigate('/auth');
-      return;
-    }
     // ✅ Promo embed / sans audio : la fiche titre joue l'extrait officiel
     if (!track.audio_url) { window.location.href = '/track/' + track.id; return; }
 
     play({
-      id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url,
+      id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url, preview_url: track.preview_url,
       cover_url: track.cover_url, user_id: track.user_id, duration: track.duration,
       peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre,
       player_bg_image_url: track.player_bg_image_url, player_bg_color: track.player_bg_color

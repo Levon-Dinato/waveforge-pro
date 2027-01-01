@@ -52,7 +52,7 @@ const forceDownload = async (url: string, filename: string) => {
 
 interface Track {
   id: string; title: string; artist: string; genre: string; bpm: number; song_key: string | null; camelot: string | null;
-  likes_count: number; downloads: number; audio_url: string; duration: number; peaks: number[]; cover_url: string | null; created_at: string; user_id: string | null; purchase_url: string | null; embed_code?: string;
+  likes_count: number; downloads: number; audio_url: string; preview_url?: string | null; duration: number; peaks: number[]; cover_url: string | null; created_at: string; user_id: string | null; purchase_url: string | null; embed_code?: string;
 }
 
 const isNew = (createdAt: string): boolean => (Date.now() - new Date(createdAt).getTime()) < 24 * 60 * 60 * 1000;
@@ -264,18 +264,13 @@ export const NouveautesPage: React.FC = () => {
 
   const handlePlayTrack = (e: React.MouseEvent, track: Track) => {
     e.stopPropagation();
-    if (!user) {
-      alert("🔒 Inscrivez-vous gratuitement pour écouter les morceaux en entier.");
-      navigate('/auth');
-      return;
-    }
     if (!track.audio_url) {
       // ✅ Promo embed : extrait joué dans une fenêtre (comme la grille)
       if (track.embed_code) { setEmbedModalTrack(track); return; }
       if (track.purchase_url) { window.open(track.purchase_url, '_blank'); return; }
       return;
     }
-    play({ id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url, cover_url: track.cover_url, user_id: track.user_id || null, duration: track.duration, peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre });
+    play({ id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url, preview_url: track.preview_url, cover_url: track.cover_url, user_id: track.user_id || null, duration: track.duration, peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre });
   };
 
   // 🔍 Récupère titre/artiste/pochette depuis les balises méta de la page promo
@@ -325,7 +320,6 @@ export const NouveautesPage: React.FC = () => {
 
   // ▶️ Lecture depuis la grille (TrackGrid)
   const handleGridPlay = (track: any) => {
-    if (!user) { alert("🔒 Inscrivez-vous gratuitement pour écouter les morceaux en entier."); navigate('/auth'); return; }
     if (!track.audio_url) {
       // ✅ Promo avec embed : extrait joué directement dans une fenêtre sur la page Promos
       if (track.embed_code) { setEmbedModalTrack(track); return; }
@@ -334,7 +328,7 @@ export const NouveautesPage: React.FC = () => {
       else alert("Cette promo s'écoute sur la plateforme de l'artiste.");
       return;
     }
-    play({ id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url, cover_url: track.cover_url, user_id: track.user_id || null, duration: track.duration, peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre });
+    play({ id: track.id, title: track.title, artist: track.artist, audio_url: track.audio_url, preview_url: track.preview_url, cover_url: track.cover_url, user_id: track.user_id || null, duration: track.duration, peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre });
   };
 
   const handleDownloadClick = (e: React.MouseEvent, track: Track) => {
@@ -342,11 +336,6 @@ export const NouveautesPage: React.FC = () => {
     if (!user) {
       alert("🔒 Connecte-toi pour télécharger.");
       navigate('/auth');
-      return;
-    }
-    if (!profile?.is_premium && profile?.dj_verification_status !== 'approved') {
-      alert("⭐ Le téléchargement est réservé aux membres Premium ou aux DJs vérifiés.");
-      navigate('/premium');
       return;
     }
     forceDownload(track.audio_url, `${track.artist} - ${track.title}.mp3`);
@@ -600,11 +589,6 @@ export const NouveautesPage: React.FC = () => {
   // ▶️ Lecture d'une liste (avec option shuffle)
   // ⚠️ Lance uniquement le premier son. Pour l'enchaînement, étendre PlayerContext avec une queue.
   const playTrackList = (list: Track[], shuffle = false) => {
-    if (!user) {
-      alert('🔒 Inscrivez-vous gratuitement pour écouter les morceaux.');
-      navigate('/auth');
-      return;
-    }
     if (!list.length) return;
 
     const ordered = [...list];
@@ -620,7 +604,7 @@ export const NouveautesPage: React.FC = () => {
 
     play({
       id: first.id, title: first.title, artist: first.artist,
-      audio_url: first.audio_url, cover_url: first.cover_url,
+      audio_url: first.audio_url, preview_url: first.preview_url, cover_url: first.cover_url,
       user_id: first.user_id || null, duration: first.duration,
       peaks: first.peaks, bpm: first.bpm, song_key: first.song_key, genre: first.genre,
     });

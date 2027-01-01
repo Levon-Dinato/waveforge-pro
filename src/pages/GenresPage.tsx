@@ -100,6 +100,7 @@ export const GenresPage: React.FC = () => {
       title: track.title,
       artist: track.artist,
       audio_url: track.audio_url,
+      preview_url: track.preview_url,
       cover_url: track.cover_url,
       user_id: track.user_id,
       duration: track.duration,

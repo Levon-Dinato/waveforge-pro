@@ -54,7 +54,6 @@ export const GlobalPlayer: React.FC<GlobalPlayerProps> = ({ currentTrack, isPlay
 
   const handleDownload = () => {
     if (!user) { alert('🔒 Connecte-toi pour télécharger.'); navigate('/auth'); return; }
-    if (!profile?.is_premium) { alert('⭐ Le téléchargement est réservé aux membres Premium.'); navigate('/premium'); return; }
     forceDownload(currentTrack.audio_url, `${currentTrack.artist} - ${currentTrack.title}.mp3`, currentTrack.id);
   };
   

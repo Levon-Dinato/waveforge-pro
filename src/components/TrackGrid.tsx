@@ -11,6 +11,7 @@ export interface Track {
   artist: string;
   cover_url: string | null;
   audio_url: string;
+  preview_url?: string | null;
   genre: string;
   bpm: number;
   plays: number;
@@ -65,7 +66,6 @@ export const TrackGrid: React.FC<TrackGridProps> = ({ tracks, onPlay }) => {
     e.preventDefault();
     e.stopPropagation();
     if (!user) { alert('🔒 Connecte-toi pour télécharger.'); navigate('/auth'); return; }
-    if (!profile?.is_premium) { alert('⭐ Le téléchargement est réservé aux membres Premium.'); navigate('/premium'); return; }
     const filename = `${track.artist} - ${track.title}.mp3`;
     fetch(track.audio_url)
       .then((r) => r.blob())

@@ -230,7 +230,7 @@ export const TrackPage: React.FC = () => {
   };
 
   const buildTrackObject = () => ({
-    id: track.id, title: track.title, artist: track.artist || artist?.username, audio_url: track.audio_url,
+    id: track.id, title: track.title, artist: track.artist || artist?.username, audio_url: track.audio_url, preview_url: track.preview_url,
     cover_url: track.cover_url, user_id: track.user_id, duration: track.duration,
     peaks: track.peaks, bpm: track.bpm, song_key: track.song_key, genre: track.genre,
     player_bg_image_url: track.player_bg_image_url, player_bg_color: track.player_bg_color
@@ -316,8 +316,6 @@ export const TrackPage: React.FC = () => {
   };
 
   const handlePlay = () => {
-    if (!user) { navigate('/auth'); return; }
-    
     // ✅ Promo sans audio direct : on ouvre la page officielle de l'artiste
     if (!track.audio_url) {
       if (track.purchase_url) window.open(track.purchase_url, '_blank');

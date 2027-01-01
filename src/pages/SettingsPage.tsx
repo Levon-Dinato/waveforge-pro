@@ -451,7 +451,7 @@ export const SettingsPage: React.FC = () => {
             <h2 style={{ fontSize: 20, fontWeight: 900, color: colors.textMain, margin: 0 }}>DJ Vérifié</h2>
             {djVerif.status === 'approved' && <span style={{ fontSize: 10, fontWeight: 900, color: '#000', background: '#94c748', padding: '3px 10px', borderRadius: 20 }}>✓ VÉRIFIÉ</span>}
           </div>
-          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 18px 0', lineHeight: 1.5 }}>Déclare ton club ou ta sonorisation pour accéder aux téléchargements du record pool. Réservé aux DJs professionnels.</p>
+          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 18px 0', lineHeight: 1.5 }}>Déclare ton club ou ta sonorisation pour obtenir le badge DJ Vérifié et renforcer ta crédibilité professionnelle.</p>
           {djVerif.status === 'none' || djVerif.status === 'rejected' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {djVerif.status === 'rejected' && <div style={{ fontSize: 12, color: '#ff5c7a', fontWeight: 700 }}>⚠️ Ta demande a été refusée. Corrige et renvoie.</div>}
@@ -464,7 +464,7 @@ export const SettingsPage: React.FC = () => {
           ) : djVerif.status === 'pending' ? (
             <div style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700, padding: 14, background: 'rgba(251,191,36,0.1)', borderRadius: 10 }}>⏳ Demande en cours de vérification par un admin…</div>
           ) : (
-            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700, padding: 14, background: 'rgba(148,199,72,0.1)', borderRadius: 10 }}>✓ Profil vérifié — tu as accès aux téléchargements.</div>
+            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700, padding: 14, background: 'rgba(148,199,72,0.1)', borderRadius: 10 }}>✓ Profil vérifié — badge DJ Vérifié activé.</div>
           )}
         </div>
 
@@ -510,7 +510,7 @@ export const SettingsPage: React.FC = () => {
       {!isPremium && (
         <div style={{ background: colors.panelBg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: 20, marginBottom: 24 }}>
           <h2 style={{ fontSize: 18, fontWeight: 900, color: colors.textMain, margin: '0 0 6px 0' }}>🎧 DJ Vérifié</h2>
-          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 14px 0' }}>Déclare ton club ou ta sonorisation pour accéder aux téléchargements.</p>
+          <p style={{ fontSize: 13, color: colors.textMuted, margin: '0 0 14px 0' }}>Déclare ton club ou ta sonorisation pour obtenir le badge DJ Vérifié.</p>
           {djVerif.status === 'none' || djVerif.status === 'rejected' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <input value={djVerif.club_name} onChange={(e) => setDjVerif(prev => ({ ...prev, club_name: e.target.value }))} placeholder="Nom du club / structure" style={{ padding: '11px 14px', background: colors.inputBg, border: `1px solid ${colors.border}`, borderRadius: 10, color: colors.textMain, fontSize: 14, outline: 'none' }} />
@@ -522,7 +522,7 @@ export const SettingsPage: React.FC = () => {
           ) : djVerif.status === 'pending' ? (
             <div style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700 }}>⏳ Demande en cours de vérification…</div>
           ) : (
-            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700 }}>✓ Profil vérifié — accès aux téléchargements.</div>
+            <div style={{ fontSize: 13, color: '#94c748', fontWeight: 700 }}>✓ Profil vérifié — badge DJ Vérifié activé.</div>
           )}
           <div style={{ marginTop: 16, padding: 14, background: `${form.theme_color}10`, border: `1px solid ${form.theme_color}30`, borderRadius: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 800, color: colors.textMain }}>✨ Passe Premium pour débloquer ta radio, le mastering et plus.</div>
